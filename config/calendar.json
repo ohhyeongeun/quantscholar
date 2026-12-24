@@ -1,0 +1,8 @@
+{
+  "_설명": "직접 관리하는 일정표. importance는 1~3, 날짜·시간은 한국 시간. example: true인 줄은 형식을 보여 주는 예시라 화면에 '예시' 표시가 붙습니다. 실제 발표일을 확인해 고치고 example을 지우세요.",
+  "events": [
+    { "date": "2027-01-08", "time": "22:30", "title": "미국 고용보고서", "region": "미국", "kind": "경제지표", "importance": 3, "example": true },
+    { "date": "2027-01-13", "time": "22:30", "title": "미국 소비자물가(CPI)", "region": "미국", "kind": "경제지표", "importance": 3, "example": true },
+    { "date": "2027-01-15", "time": "10:00", "title": "한국은행 기준금리 결정", "region": "한국", "kind": "금리", "importance": 3, "example": true }
+  ]
+}

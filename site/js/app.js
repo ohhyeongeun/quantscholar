@@ -1,0 +1,324 @@
+import { renderLab } from './lab.js';
+import { ago, bigKr, bigUs, dir, escapeHtml as h, gaugePoint, intensity, pct, price, searchStocks, sparkPath, ymdLabel } from './format.js';
+
+const state = { market: null, news: null, stocks: [], calendar: [], rankMarket: 'kr', rankKind: 'volume' };
+const WATCH_KEY = 'quantscholar-watchlist';
+const $ = (sel) => document.querySelector(sel);
+
+const KIND_LABELS = { volume: '거래량', turnover: '거래대금', gainers: '상승률', losers: '하락률', marketCap: '시가총액' };
+
+function watchlist() {
+  try {
+    return JSON.parse(localStorage.getItem(WATCH_KEY)) ?? [];
+  } catch {
+    return [];
+  }
+}
+function toggleWatch(code) {
+  const list = watchlist();
+  const i = list.indexOf(code);
+  if (i >= 0) list.splice(i, 1);
+  else list.push(code);
+  localStorage.setItem(WATCH_KEY, JSON.stringify(list));
+  renderWatch();
+  renderRank();
+}
+const star = (code) =>
+  `<button class="star" data-watch="${h(code)}" aria-label="관심 종목 ${watchlist().includes(code) ? '빼기' : '담기'}">${watchlist().includes(code) ? '★' : '☆'}</button>`;
+
+const safeHref = (url) => (/^https?:\/\//.test(url ?? '') ? h(url) : '#');
+
+async function load(name) {
+  const res = await fetch(`data/${name}.json`, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${name}.json을 읽지 못했습니다`);
+  return res.json();
+}
+
+function spark(values, d) {
+  const path = sparkPath(values, 100, 30);
+  return path ? `<svg class="spark ${d}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" /></svg>` : '';
+}
+
+function renderStrip() {
+  const { kr, us } = state.market;
+  const items = [
+    ...kr.indices.map((i) => ({ ...i, market: 'KR', label: i.name })),
+    ...us.strip.map((s) => ({ ...s, market: 'US', label: `${s.code} · ${s.name}` }))
+  ];
+  $('#strip').innerHTML = items
+    .map((i) => {
+      const d = dir(i.changePct);
+      return `<div class="tick">
+        <div class="tick-name">${h(i.label)}</div>
+        <div class="tick-price">${price(i.close, i.market)}</div>
+        <div class="chg ${d}">${pct(i.changePct)}</div>
+        ${spark(i.spark, d)}
+      </div>`;
+    })
+    .join('');
+}
+
+function renderBrief() {
+  const b = state.market.kr.briefing;
+  $('#brief').innerHTML = `<h2>오늘의 요약 <small>${ymdLabel(state.market.asOf.kr)} 종가 기준</small></h2>
+    <p class="headline">${h(b.headline)}</p>
+    <ul class="bullets">${b.bullets.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
+    <p class="fine">${h(b.disclaimer)}</p>`;
+}
+
+function renderSentiment() {
+  const s = state.market.kr.sentiment;
+  const el = $('#sentiment');
+  if (!s) {
+    el.innerHTML = '<h2>시장 심리</h2><p class="hint">계산할 데이터가 아직 없습니다.</p>';
+    return;
+  }
+  const p = gaugePoint(s.score);
+  el.innerHTML = `<h2>시장 심리</h2>
+    <svg class="gauge" viewBox="0 0 200 115" role="img" aria-label="시장 심리 ${s.score}점, ${h(s.label)}">
+      <path class="g-bg" d="M20,100 A80,80 0 0 1 180,100" />
+      <path class="g-fg" d="M20,100 A80,80 0 0 1 ${p.x},${p.y}" />
+      <circle class="g-dot" cx="${p.x}" cy="${p.y}" r="7" />
+      <text x="100" y="88" class="g-num">${s.score}</text>
+      <text x="100" y="108" class="g-label">${h(s.label)}</text>
+    </svg>
+    <div class="gauge-ends"><span>0 겁먹음</span><span>들뜸 100</span></div>
+    <ul class="parts">${s.parts.map((x) => `<li><span>${h(x.label)}</span><b>${x.score}</b></li>`).join('')}</ul>
+    <p class="fine">공식은 저장소 README에 공개돼 있습니다.</p>`;
+}
+
+function renderBreadth() {
+  const b = state.market.kr.breadth;
+  const cells = b.cells
+    .map((c) => {
+      const a = intensity(c.changePct).toFixed(2);
+      return `<span class="cell ${c.dir}" style="--a:${a}" title="${h(c.name)} ${pct(c.changePct)}"></span>`;
+    })
+    .join('');
+  $('#breadth').innerHTML = `<h2>큰 종목 ${b.total}개의 오늘</h2>
+    <p class="counts"><span class="up">오름 ${b.up}</span> · <span class="down">내림 ${b.down}</span> · <span class="flat">그대로 ${b.flat}</span></p>
+    <div class="waffle" role="img" aria-label="시가총액 상위 ${b.total}개 중 ${b.up}개 오름, ${b.down}개 내림">${cells}</div>
+    <p class="fine">칸 하나가 종목 하나, 색이 진할수록 많이 움직였습니다. 칸에 마우스를 올리면 이름이 보입니다.</p>`;
+}
+
+function themeRow(t) {
+  const d = dir(t.avgChangePct);
+  return `<li class="theme ${d}" style="--a:${intensity(t.avgChangePct, 3).toFixed(2)}">
+    <span>${h(t.name)}</span><b>${pct(t.avgChangePct)}</b>
+    <small>${h(t.leader.name)} ${pct(t.leader.changePct)}</small></li>`;
+}
+
+function renderThemes() {
+  const t = state.market.kr.themes;
+  $('#themes').innerHTML = `<h2>테마</h2>
+    <div class="two"><div><h3>많이 오른</h3><ul class="themes">${t.up.map(themeRow).join('') || '<li class="hint">없음</li>'}</ul></div>
+    <div><h3>많이 내린</h3><ul class="themes">${t.down.map(themeRow).join('') || '<li class="hint">없음</li>'}</ul></div></div>
+    <p class="fine">바구니에 든 종목의 평균 등락률. 바구니는 config/themes.json에서 고칩니다.</p>`;
+}
+
+function renderHeatmap() {
+  const cells = state.market.kr.heatmap
+    .map(
+      (s) => `<div class="hm ${dir(s.changePct)}" style="--a:${intensity(s.changePct).toFixed(2)}">
+        <span>${h(s.name)}</span><b>${pct(s.changePct)}</b></div>`
+    )
+    .join('');
+  $('#heatmap').innerHTML = `<h2>시가총액 상위</h2><div class="heat">${cells}</div>`;
+}
+
+function newsItem(n) {
+  return `<li><a href="${safeHref(n.url)}" target="_blank" rel="noopener noreferrer">${h(n.title)}</a>
+    <span class="meta">${h(n.source)} · ${ago(n.publishedAt)}</span></li>`;
+}
+
+function renderLatest() {
+  $('#latest').innerHTML = `<h2>최신 뉴스</h2><ul class="news compact">${state.news.items.slice(0, 6).map(newsItem).join('')}</ul>
+    <button class="more" data-goto="news">뉴스 전체 보기 ›</button>`;
+}
+
+function upcomingEvents(limit) {
+  const today = new Date().toISOString().slice(0, 10);
+  return state.calendar.filter((e) => e.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, limit);
+}
+
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+function eventRow(e) {
+  return `<li class="${e.date < new Date().toISOString().slice(0, 10) ? 'past' : ''}">
+    <span class="when">${h(e.date.slice(5).replace('-', '/'))} ${h(e.time ?? '')}</span>
+    <span class="what">${h(e.title)} ${e.example ? '<em class="tag">예시</em>' : ''}</span>
+    <span class="imp" aria-label="중요도 ${e.importance}">${stars(e.importance ?? 1)}</span></li>`;
+}
+
+function renderUpcoming() {
+  const list = upcomingEvents(5);
+  $('#upcoming').innerHTML = `<h2>다가오는 일정</h2><ul class="events">${list.map(eventRow).join('') || '<li class="hint">등록된 일정이 없습니다.</li>'}</ul>
+    <button class="more" data-goto="calendar">일정 전체 보기 ›</button>`;
+}
+
+function rankColumns(market) {
+  return market === 'kr'
+    ? ['종목', '현재가', '등락률', '거래량', '거래대금', '시가총액']
+    : ['종목', '현재가', '등락률', '거래량', '거래대금'];
+}
+
+function stockRow(s, market, i) {
+  const big = market === 'us' ? bigUs : bigKr;
+  return `<tr><td>${star(s.code)}</td><td class="num">${i + 1}</td>
+    <td><b>${h(s.name)}</b> <small>${h(s.code)}</small></td>
+    <td class="num">${price(s.close, market === 'us' ? 'US' : 'KR')}</td>
+    <td class="num chg ${dir(s.changePct)}">${pct(s.changePct)}</td>
+    <td class="num">${big(s.volume)}</td><td class="num">${big(s.turnover)}</td>
+    ${market === 'kr' ? `<td class="num">${bigKr(s.marketCap)}</td>` : ''}</tr>`;
+}
+
+function renderRank() {
+  if (!state.market) return;
+  const m = state.rankMarket;
+  const rankings = state.market[m].rankings;
+  if (!rankings[state.rankKind]) state.rankKind = 'volume';
+  $('#rank-kind').innerHTML = Object.keys(rankings)
+    .map((k) => `<button data-kind="${k}" class="${k === state.rankKind ? 'on' : ''}">${KIND_LABELS[k]}</button>`)
+    .join('');
+  document.querySelectorAll('#rank-market button').forEach((b) => b.classList.toggle('on', b.dataset.market === m));
+  const rows = rankings[state.rankKind];
+  $('#rank-table').innerHTML = `<thead><tr><th></th><th>#</th>${rankColumns(m).map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((s, i) => stockRow(s, m, i)).join('') || `<tr><td colspan="8" class="hint">데이터가 없습니다.</td></tr>`}</tbody>`;
+}
+
+function renderNews() {
+  const q = $('#news-q').value.trim().toLowerCase();
+  const src = $('#news-source').value;
+  const theme = $('#news-theme').value;
+  const items = state.news.items.filter(
+    (n) => (!q || n.title.toLowerCase().includes(q)) && (!src || n.sourceId === src) && (!theme || (n.themes ?? []).includes(theme))
+  );
+  $('#news-list').innerHTML = items.map(newsItem).join('') || '<li class="hint">맞는 뉴스가 없습니다.</li>';
+}
+
+function setupNewsFilters() {
+  const sources = [...new Map(state.news.items.map((n) => [n.sourceId, n.source])).entries()];
+  $('#news-source').innerHTML = `<option value="">모든 출처</option>${sources.map(([id, name]) => `<option value="${h(id)}">${h(name)}</option>`).join('')}`;
+  $('#news-theme').innerHTML = `<option value="">모든 테마</option>${state.market.kr.themes.all
+    .map((t) => `<option value="${h(t.id)}">${h(t.name)}</option>`)
+    .join('')}`;
+}
+
+function renderCalendar() {
+  const groups = new Map();
+  for (const e of [...state.calendar].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))) {
+    if (!groups.has(e.date)) groups.set(e.date, []);
+    groups.get(e.date).push(e);
+  }
+  $('#calendar').innerHTML =
+    [...groups.entries()].map(([d, list]) => `<h3>${h(ymdLabel(d))}</h3><ul class="events">${list.map(eventRow).join('')}</ul>`).join('') ||
+    '<p class="hint">config/calendar.json에 일정을 넣으세요.</p>';
+}
+
+function renderWatch() {
+  const codes = watchlist();
+  const byCode = new Map(state.stocks.map((s) => [s.c, s]));
+  const rows = codes
+    .map((c) => byCode.get(c))
+    .filter(Boolean)
+    .map((s, i) => {
+      const market = s.m === 'US' ? 'us' : 'kr';
+      return stockRow({ code: s.c, name: s.n, close: s.p, changePct: s.r, volume: s.v, turnover: s.t, marketCap: s.k }, market, i);
+    });
+  $('#watch-table').innerHTML = `<thead><tr><th></th><th>#</th>${rankColumns('kr').map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+    <tbody>${rows.join('') || '<tr><td colspan="8" class="hint">아직 담은 종목이 없습니다.</td></tr>'}</tbody>`;
+}
+
+function renderBanner() {
+  const { demo } = state.market;
+  const parts = [demo.kr && '한국 시세', demo.us && '미국 시세', demo.news && '뉴스'].filter(Boolean);
+  const el = $('#demo-banner');
+  if (parts.length) {
+    el.hidden = false;
+    el.textContent = `${parts.join(', ')}는 실제 시세가 아닌 예시 데이터입니다. 인증키를 넣고 다시 만들면 실제 데이터로 바뀝니다.`;
+  }
+}
+
+function renderMeta() {
+  const m = state.market;
+  $('#asof').textContent = `한국 ${ymdLabel(m.asOf.kr)} · 미국 ${ymdLabel(m.asOf.us)} 기준 · ${ago(m.generatedAt)} 갱신`;
+  $('#sources').innerHTML =
+    '데이터: ' +
+    m.sources
+      .map((s) => (s.url ? `<a href="${safeHref(s.url)}" target="_blank" rel="noopener">${h(s.name)}</a>` : h(s.name)) + (s.demo ? ' (지금은 예시)' : ''))
+      .join(' · ');
+}
+
+function show(view) {
+  document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== `view-${view}`));
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  history.replaceState(null, '', `#${view}`);
+}
+
+function setupSearch() {
+  const input = $('#q');
+  const results = $('#results');
+  input.addEventListener('input', () => {
+    const found = searchStocks(state.stocks, input.value, 8);
+    results.hidden = found.length === 0;
+    results.innerHTML = found
+      .map(
+        (s) => `<li role="option"><span><b>${h(s.n)}</b> <small>${h(s.c)}</small></span>
+        <span class="chg ${dir(s.r)}">${pct(s.r)}</span>${star(s.c)}</li>`
+      )
+      .join('');
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search')) results.hidden = true;
+  });
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-watch],[data-view],[data-goto],[data-market],[data-kind]');
+  if (!t) return;
+  if (t.dataset.watch) {
+    toggleWatch(t.dataset.watch);
+    t.textContent = watchlist().includes(t.dataset.watch) ? '★' : '☆';
+  } else if (t.dataset.view) show(t.dataset.view);
+  else if (t.dataset.goto) show(t.dataset.goto);
+  else if (t.dataset.market) {
+    state.rankMarket = t.dataset.market;
+    renderRank();
+  } else if (t.dataset.kind) {
+    state.rankKind = t.dataset.kind;
+    renderRank();
+  }
+});
+
+async function main() {
+  renderLab(document.getElementById('view-lab'));
+  try {
+    [state.market, state.news, state.stocks, state.calendar] = await Promise.all([load('market'), load('news'), load('stocks'), load('calendar')]);
+  } catch (err) {
+    document.getElementById('view-home').innerHTML = `<p class="error">${h(err.message)} 먼저 <code>npm run build:demo</code>로 데이터를 만드세요. 연구실 탭은 데이터 없이도 쓸 수 있습니다.</p>`;
+    const initial = location.hash.slice(1);
+    if (document.getElementById(`view-${initial}`)) show(initial);
+    return;
+  }
+  renderBanner();
+  renderMeta();
+  renderStrip();
+  renderBrief();
+  renderSentiment();
+  renderBreadth();
+  renderThemes();
+  renderHeatmap();
+  renderLatest();
+  renderUpcoming();
+  renderRank();
+  setupNewsFilters();
+  renderNews();
+  renderCalendar();
+  renderWatch();
+  setupSearch();
+  ['#news-q', '#news-source', '#news-theme'].forEach((s) => $(s).addEventListener('input', renderNews));
+  const initial = location.hash.slice(1);
+  if (document.getElementById(`view-${initial}`)) show(initial);
+}
+
+main();

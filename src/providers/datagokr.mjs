@@ -1,0 +1,117 @@
+// 공공데이터포털(data.go.kr) 금융위원회 주식시세정보·지수시세정보.
+// 무료 인증키가 필요합니다. 하루 한 번(전 영업일 기준) 갱신되는 확정 종가입니다.
+
+const toNum = (v) => {
+  if (v == null || v === '') return null;
+  const n = Number(String(v).replace(/,/g, ''));
+  return Number.isFinite(n) ? n : null;
+};
+
+// 응답 모양: { response: { header: { resultCode }, body: { items: { item: [...] | {...} }, totalCount } } }
+export function extractItems(json) {
+  const header = json?.response?.header;
+  if (header && header.resultCode && header.resultCode !== '00') {
+    throw new Error(`공공데이터포털 오류 ${header.resultCode}: ${header.resultMsg ?? ''}`.trim());
+  }
+  const raw = json?.response?.body?.items?.item;
+  if (!raw) return { items: [], totalCount: toNum(json?.response?.body?.totalCount) ?? 0 };
+  return { items: Array.isArray(raw) ? raw : [raw], totalCount: toNum(json.response.body.totalCount) ?? 0 };
+}
+
+export function normalizeStock(item) {
+  return {
+    code: String(item.srtnCd ?? '').replace(/^A/, ''),
+    isin: item.isinCd ?? null,
+    name: item.itmsNm ?? '',
+    market: item.mrktCtg ?? null,
+    date: item.basDt ?? null,
+    close: toNum(item.clpr),
+    change: toNum(item.vs),
+    changePct: toNum(item.fltRt),
+    open: toNum(item.mkp),
+    high: toNum(item.hipr),
+    low: toNum(item.lopr),
+    volume: toNum(item.trqu),
+    turnover: toNum(item.trPrc),
+    shares: toNum(item.lstgStCnt),
+    marketCap: toNum(item.mrktTotAmt)
+  };
+}
+
+export function normalizeIndex(item) {
+  return {
+    name: item.idxNm ?? '',
+    date: item.basDt ?? null,
+    close: toNum(item.clpr),
+    change: toNum(item.vs),
+    changePct: toNum(item.fltRt)
+  };
+}
+
+function ymd(d) {
+  return d.toISOString().slice(0, 10).replace(/-/g, '');
+}
+
+async function getJson(fetchImpl, url) {
+  const res = await fetchImpl(url, { headers: { Accept: 'application/json' } });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`HTTP ${res.status} (${url.split('?')[0]})`);
+  try {
+    return JSON.parse(text);
+  } catch {
+    // 키가 틀리면 XML 오류가 올 때가 많습니다.
+    const msg = text.match(/<returnAuthMsg>([^<]*)</)?.[1] ?? text.slice(0, 120);
+    throw new Error(`JSON이 아닌 응답: ${msg}`);
+  }
+}
+
+function buildUrl(endpoint, params) {
+  const u = new URL(endpoint);
+  for (const [k, v] of Object.entries(params)) if (v != null) u.searchParams.set(k, String(v));
+  return u.toString();
+}
+
+// 가장 최근 영업일의 전 종목 시세를 가져옵니다. 오늘부터 하루씩 거슬러 올라가며 찾습니다.
+export async function fetchLatestStocks({ serviceKey, config, fetchImpl = fetch, today = new Date() }) {
+  const lookback = config.lookbackDays ?? 10;
+  for (let i = 0; i < lookback; i++) {
+    const d = new Date(today.getTime() - i * 86400000);
+    const all = [];
+    let page = 1;
+    for (;;) {
+      const url = buildUrl(config.stockEndpoint, {
+        serviceKey,
+        resultType: 'json',
+        numOfRows: 1000,
+        pageNo: page,
+        basDt: ymd(d)
+      });
+      const { items, totalCount } = extractItems(await getJson(fetchImpl, url));
+      all.push(...items);
+      if (items.length === 0 || all.length >= totalCount) break;
+      page += 1;
+      if (page > 10) break;
+    }
+    if (all.length) return all.map(normalizeStock).filter((s) => s.code && s.close != null);
+  }
+  return [];
+}
+
+// 지수 하나의 최근 기록 (오래된 것 → 최근 순)
+export async function fetchIndexHistory({ serviceKey, config, name, fetchImpl = fetch, today = new Date() }) {
+  const begin = new Date(today.getTime() - (config.historyDays ?? 90) * 86400000);
+  const url = buildUrl(config.indexEndpoint, {
+    serviceKey,
+    resultType: 'json',
+    numOfRows: 500,
+    pageNo: 1,
+    idxNm: name,
+    beginBasDt: ymd(begin),
+    endBasDt: ymd(new Date(today.getTime() + 86400000))
+  });
+  const { items } = extractItems(await getJson(fetchImpl, url));
+  return items
+    .map(normalizeIndex)
+    .filter((r) => r.name === name && r.close != null)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}

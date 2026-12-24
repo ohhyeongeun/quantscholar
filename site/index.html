@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuantScholar · 공개 데이터 증시 대시보드와 퀀트 연구실</title>
+  <meta name="description" content="공개 데이터로 만든 한국·미국 증시 대시보드, 뉴스 모음, 교과서 금융 모형 계산기" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◧</span>
+      <strong>QuantScholar</strong>
+      <span class="asof" id="asof"></span>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="종목 이름이나 코드 찾기" autocomplete="off" aria-label="종목 찾기" />
+      <ul id="results" class="results" role="listbox" hidden></ul>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="home" aria-selected="true">시장 한눈에</button>
+    <button role="tab" data-view="rank">순위</button>
+    <button role="tab" data-view="news">뉴스</button>
+    <button role="tab" data-view="calendar">일정</button>
+    <button role="tab" data-view="watch">관심 종목</button>
+    <button role="tab" data-view="lab">연구실</button>
+  </nav>
+  <div id="demo-banner" class="banner" hidden></div>
+
+  <main>
+    <section id="view-home" class="view">
+      <div id="strip" class="strip" aria-label="지수와 대표 ETF"></div>
+      <div class="grid">
+        <article class="card wide" id="brief"></article>
+        <article class="card" id="sentiment"></article>
+        <article class="card wide" id="breadth"></article>
+        <article class="card" id="themes"></article>
+        <article class="card" id="heatmap"></article>
+        <article class="card" id="latest"></article>
+        <article class="card" id="upcoming"></article>
+      </div>
+    </section>
+
+    <section id="view-rank" class="view" hidden>
+      <div class="toolbar">
+        <div class="seg" id="rank-market">
+          <button data-market="kr" class="on">한국</button>
+          <button data-market="us">미국</button>
+        </div>
+        <div class="seg" id="rank-kind"></div>
+      </div>
+      <div class="table-wrap"><table id="rank-table"></table></div>
+    </section>
+
+    <section id="view-news" class="view" hidden>
+      <div class="toolbar">
+        <input id="news-q" type="search" placeholder="뉴스 제목 검색" aria-label="뉴스 제목 검색" />
+        <select id="news-source" aria-label="출처"></select>
+        <select id="news-theme" aria-label="테마"></select>
+      </div>
+      <ul id="news-list" class="news"></ul>
+    </section>
+
+    <section id="view-calendar" class="view" hidden>
+      <div id="calendar"></div>
+    </section>
+
+    <section id="view-watch" class="view" hidden>
+      <p class="hint">별표(☆)를 누르거나 위 검색창에서 종목을 골라 담으세요. 이 브라우저에만 저장됩니다.</p>
+      <div class="table-wrap"><table id="watch-table"></table></div>
+    </section>
+
+    <section id="view-lab" class="view" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <p>숫자로 자동 계산한 정보입니다. 투자 권유가 아니며 투자 판단과 책임은 본인에게 있습니다.</p>
+    <p id="sources"></p>
+  </footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

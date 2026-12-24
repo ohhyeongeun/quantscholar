@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "이 소프트웨어를 인용할 때 아래 정보를 써 주세요."
+title: "QuantScholar: 공개 데이터 증시 대시보드와 교과서 금융 모형 엔진"
+type: software
+authors:
+  - name: "QuantScholar contributors"
+version: 0.1.0
+date-released: 2026-12-24
+license: Apache-2.0
+keywords: [quantitative finance, option pricing, portfolio optimization, bonds, Korea, open data]
