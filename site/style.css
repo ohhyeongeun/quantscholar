@@ -126,3 +126,33 @@ td small { color: var(--muted); }
 .frontier .tan { fill: rgb(var(--up)); }
 .error { color: rgb(var(--up)); }
 @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+
+/* 연구실 추가 */
+.fld.wide { grid-column: 1 / -1; display: block; }
+.fld.wide input, .fld.wide textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .85rem; }
+.curve.ghost { stroke: var(--muted); stroke-dasharray: 4 3; }
+.wide-all { grid-column: 1 / -1; }
+/* 교차 보도 */
+.cor { padding: 0 6px; border-radius: 8px; font-size: .75rem; }
+.cor.single { background: #fdecc8; color: #7a4b00; }
+.cor.two { background: #e3eefc; color: #1d4f91; }
+.cor.multi { background: #dcf3e3; color: #19603a; }
+.chk { display: inline-flex; gap: 4px; align-items: center; font-size: .85rem; }
+.fine { color: var(--muted); font-size: .78rem; }
+/* 검증실 */
+.verify-grid { grid-template-columns: 1fr; }
+table.edit { border-collapse: collapse; width: 100%; font-size: .82rem; }
+table.edit th, table.edit td { padding: 3px; border-bottom: 1px solid var(--line); text-align: left; }
+table.edit input, table.edit select { width: 100%; min-width: 70px; box-sizing: border-box; font: inherit; }
+.table-wrap { overflow-x: auto; }
+button.mini { font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line); background: transparent; border-radius: 6px; cursor: pointer; color: inherit; }
+.verdict { display: flex; gap: 14px; align-items: center; margin: 10px 0; }
+.verdict .big { font-size: 2.2rem; font-weight: 700; }
+.flags { margin: 6px 0; padding-left: 18px; font-size: .85rem; }
+.flags li { margin: 3px 0; }
+.bar { display: inline-block; width: 90px; height: 8px; background: var(--line); border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+.bar i { display: block; height: 100%; background: #c0504d; border-radius: 4px; }
+.checks { list-style: none; padding: 0; font-size: .88rem; }
+.checks li { margin: 5px 0; }
+.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.fld.narrow { max-width: 260px; }

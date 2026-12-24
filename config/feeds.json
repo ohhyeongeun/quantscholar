@@ -1,11 +1,47 @@
 {
-  "_설명": "뉴스 RSS. 제목·링크·시간만 저장하고 본문은 저장하지 않습니다. 각 언론사의 RSS 이용 조건을 확인하고 쓰세요.",
+  "_설명": "뉴스 RSS. 제목·링크·시간만 저장하고 본문은 저장하지 않습니다. 각 언론사의 RSS 이용 조건을 확인하고 쓰세요. outlet이 같은 피드는 교차 보도 확인에서 한 매체로 셉니다.",
   "feeds": [
-    { "id": "yna-economy", "name": "연합뉴스 경제", "url": "https://www.yna.co.kr/rss/economy.xml", "region": "국내" },
-    { "id": "yna-market", "name": "연합뉴스 마켓+", "url": "https://www.yna.co.kr/rss/market.xml", "region": "국내" },
-    { "id": "hankyung-finance", "name": "한국경제 증권", "url": "https://www.hankyung.com/feed/finance", "region": "국내" },
-    { "id": "mk-stock", "name": "매일경제 증권", "url": "https://www.mk.co.kr/rss/50200011/", "region": "국내" },
-    { "id": "marketwatch", "name": "MarketWatch", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories", "region": "해외" },
-    { "id": "cnbc-markets", "name": "CNBC Markets", "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html", "region": "해외" }
+    {
+      "id": "yna-economy",
+      "name": "연합뉴스 경제",
+      "url": "https://www.yna.co.kr/rss/economy.xml",
+      "region": "국내",
+      "outlet": "연합뉴스"
+    },
+    {
+      "id": "yna-market",
+      "name": "연합뉴스 마켓+",
+      "url": "https://www.yna.co.kr/rss/market.xml",
+      "region": "국내",
+      "outlet": "연합뉴스"
+    },
+    {
+      "id": "hankyung-finance",
+      "name": "한국경제 증권",
+      "url": "https://www.hankyung.com/feed/finance",
+      "region": "국내",
+      "outlet": "한국경제"
+    },
+    {
+      "id": "mk-stock",
+      "name": "매일경제 증권",
+      "url": "https://www.mk.co.kr/rss/50200011/",
+      "region": "국내",
+      "outlet": "매일경제"
+    },
+    {
+      "id": "marketwatch",
+      "name": "MarketWatch",
+      "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+      "region": "해외",
+      "outlet": "MarketWatch"
+    },
+    {
+      "id": "cnbc-markets",
+      "name": "CNBC Markets",
+      "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
+      "region": "해외",
+      "outlet": "CNBC"
+    }
   ]
 }

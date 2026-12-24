@@ -148,7 +148,7 @@ function portfolioCard() {
   return card(
     'lab-port',
     '포트폴리오',
-    '마코위츠 효율적 투자선 · 접점 포트폴리오',
+    '마코위츠 · 위험균형 · 공매도 없는 최소분산',
     `<div class="port-in"><table class="kv"><tr><th>자산</th><th>기대수익률 %</th><th>변동성 %</th></tr>${rows}</table>
       <div class="fields">${field('p-rho', '주식끼리 상관계수', 0.6)}${field('p-rb', '주식–채권 상관계수', -0.1)}${field('p-rg', '금과 나머지 상관계수', 0.1)}${field('p-rf', '무위험이자율', 3, 'any', '%')}</div>
     </div>${out('p-out')}`
@@ -210,9 +210,96 @@ function calcPortfolio() {
             ['접점 비중', wRow(wT)],
             ['접점 수익률 / 변동성 / 샤프', `${pc(tan.ret)} / ${pc(tan.vol)} / ${f((tan.ret - rf) / tan.vol, 3)}`]
           ]
-        : [['접점', '무위험이자율이 최소분산 수익률보다 높아 정의되지 않습니다']])
+        : [['접점', '무위험이자율이 최소분산 수익률보다 높아 정의되지 않습니다']]),
+      ...[
+        ['공매도 없는 최소분산', Q.minVarianceLongOnly(cov)],
+        ['위험균형(위험 기여도 같게)', Q.riskParity(cov)],
+        ['변동성 역가중', Q.inverseVolatility(vols)]
+      ].map(([k, w]) => {
+        const st = Q.portfolioStats(w, mu, cov);
+        return [k, `${wRow(w)}<br/><small>수익률 ${pc(st.ret)} · 변동성 ${pc(st.vol)}</small>`];
+      })
     ]) +
-    '<p class="fine">공매도(음수 비중)를 허용한 해석해입니다. 입력값은 예시이며 실제 기대수익률이 아닙니다.</p>'
+    '<p class="fine">마코위츠 두 줄은 공매도(음수 비중)를 허용한 해석해입니다. 위험균형과 변동성 역가중은 기대수익률을 쓰지 않습니다. 입력값은 예시이며 실제 기대수익률이 아닙니다.</p>'
+  );
+}
+
+// ── 자료 분석·백테스트 ──
+function exampleSeries() {
+  // 예시 자료: 기하 브라운 운동 4년치(1,000거래일). 실제 종목 가격이 아닙니다.
+  return Q.gbmPaths({ s0: 100, mu: 0.08, sigma: 0.25, t: 4, steps: 1000, paths: 1, seed: 11 })[0].map((v) => +v.toFixed(2));
+}
+function dataCard() {
+  return card(
+    'lab-data',
+    '자료 분석·백테스트',
+    '통계 검정 · GARCH · VaR 네 방식 · 전략 백테스트',
+    `<label class="fld wide"><span>종가(일별, 오래된 것부터, 쉼표나 줄바꿈으로 구분) <small>처음엔 예시 자료가 들어 있습니다</small></span>
+      <textarea id="d-prices" rows="3" spellcheck="false">${exampleSeries().join(', ')}</textarea></label>
+     <div class="fields">
+      <label class="fld"><span>전략</span><select id="d-strat">
+        <option value="smaCrossover">이동평균 교차 (20/60)</option>
+        <option value="momentum">시계열 모멘텀 (120일)</option>
+        <option value="bollingerReversion">볼린저 평균회귀 (20일, 2σ)</option>
+        <option value="volTarget">변동성 목표 (연 15%)</option>
+      </select></label>
+      ${field('d-cost', '거래비용', 0.1, 'any', '% 편도')}
+      ${field('d-rf', '현금 금리', 3, 'any', '연 %')}
+      ${field('d-conf', 'VaR 신뢰수준', 99, 'any', '%')}
+     </div>${out('d-out')}`
+  );
+}
+function equitySvg(a, b) {
+  const W = 420;
+  const H = 180;
+  const pad = 30;
+  const all = [...a, ...b];
+  const lo = Math.min(...all);
+  const hi = Math.max(...all);
+  const x = (i) => pad + (i / (a.length - 1)) * (W - pad - 8);
+  const y = (v) => H - 20 - ((v - lo) / (hi - lo || 1)) * (H - 30);
+  const path = (s) => s.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="frontier" role="img" aria-label="누적 성과 그림">
+    <line x1="${pad}" y1="${H - 20}" x2="${W - 8}" y2="${H - 20}" class="axis"/>
+    <path d="${path(b)}" class="curve ghost"/><path d="${path(a)}" class="curve"/>
+    <text x="${pad}" y="12" class="lbl">실선: 전략, 점선: 계속 보유 (1에서 시작)</text></svg>`;
+}
+function calcData() {
+  const prices = document.getElementById('d-prices').value.split(/[\s,;]+/).filter(Boolean).map(Number);
+  if (prices.some((v) => !(v > 0))) throw new RangeError('가격은 0보다 큰 숫자여야 합니다');
+  if (prices.length < 80) throw new RangeError('분석하려면 가격이 80개 이상 필요합니다');
+  const r = Q.logReturns(prices);
+  const conf = num('d-conf') / 100;
+  const rf = num('d-rf') / 100;
+  const jb = Q.jarqueBera(r);
+  const lb = Q.ljungBox(r, 10);
+  const adf = Q.adfTest(prices.map(Math.log), 1);
+  const g = Q.garch11(r);
+  const sqrtA = Math.sqrt(252);
+  const mc = Q.monteCarloVaR({ mu: Q.mean(r), sigma: Q.stdev(r), confidence: conf, paths: 20000 });
+  const name = document.getElementById('d-strat').value;
+  const w = Q.strategies[name](prices);
+  const bt = Q.backtest(prices, w, { cost: num('d-cost') / 100, rfPerYear: rf });
+  const bh = Q.backtest(prices, Q.strategies.buyAndHold(prices), { rfPerYear: rf });
+  const perf = (p) => `연 ${pc(p.cagr)} · 변동성 ${pc(p.vol)} · 샤프 ${f(p.sharpe, 2)} · 최대낙폭 ${pc(-p.maxDrawdown)}`;
+  return (
+    table([
+      ['관측치', `${prices.length}개 가격 → ${r.length}개 로그수익률`],
+      ['연 변동성 (표본 / EWMA)', `${pc(Q.stdev(r) * sqrtA)} / ${pc(Q.ewmaVolatility(r).at(-1) * sqrtA)}`],
+      ['왜도 / 초과첨도', `${f(Q.skewness(r), 3)} / ${f(Q.excessKurtosis(r), 3)}`],
+      ['정규성 (자크–베라)', `통계량 ${f(jb.stat, 2)}, p ${f(jb.pValue, 3)} → ${jb.pValue < 0.05 ? '정규분포가 아님' : '정규분포와 어긋나지 않음'}`],
+      ['자기상관 (륭–박스 10시차)', `p ${f(lb.pValue, 3)} → ${lb.pValue < 0.05 ? '수익률에 자기상관 있음' : '뚜렷한 자기상관 없음'}`],
+      ['단위근 (ADF, 로그가격)', `통계량 ${f(adf.stat, 2)} (5% 임계 −2.86) → ${adf.rejectAt5 ? `평균회귀 성향, 반감기 ${f(adf.halfLife, 1)}일` : '랜덤워크를 기각 못 함'}`],
+      ['GARCH(1,1)', `α ${f(g.alpha, 3)} · β ${f(g.beta, 3)} · 지속성 ${f(g.persistence, 3)} · 장기 연변동성 ${pc(g.longRunVol * sqrtA)}`],
+      ['GARCH 내일 / 20일 뒤 일변동성', `${pc(g.forecast(1))} / ${pc(g.forecast(20))}`],
+      [`1일 VaR ${pc(conf, 0)} (손실률)`, `역사적 ${pc(Q.historicalVaR(r, conf))} · 정규 ${pc(Q.parametricVaR(r, conf))} · 코니시–피셔 ${pc(Q.cornishFisherVaR(r, conf))} · 몬테카를로 ${pc(mc.var)}`],
+      [`1일 CVaR ${pc(conf, 0)}`, `역사적 ${pc(Q.historicalCVaR(r, conf))} · 몬테카를로 ${pc(mc.cvar)}`],
+      ['전략 성과 (비용 반영)', perf(bt)],
+      ['계속 보유', perf(bh)],
+      ['연 회전율 / 평균 노출', `${f(bt.turnoverPerYear, 1)}회 / ${pc(bt.exposure, 0)}`]
+    ]) +
+    equitySvg(bt.equity, bh.equity) +
+    '<p class="fine">신호는 그날 종가로 정하고 다음 날 수익률에만 적용합니다(미래 정보 차단). 과거 성과는 앞날을 보장하지 않으며, 같은 자료로 여러 전략을 고르면 과최적화될 수 있습니다.</p>'
   );
 }
 
@@ -220,12 +307,13 @@ const CALCS = [
   ['lab-option', calcOption, 'o-out'],
   ['lab-bond', calcBond, 'b-out'],
   ['lab-value', calcValuation, 'v-out'],
-  ['lab-port', calcPortfolio, 'p-out']
+  ['lab-port', calcPortfolio, 'p-out'],
+  ['lab-data', calcData, 'd-out']
 ];
 
 export function renderLab(root) {
   root.innerHTML = `<p class="hint">교과서에 나오는 기본 모형을 직접 구현한 계산기입니다. 수식과 가정은 저장소의 docs/models.md에 있습니다. 교육용이며 투자 권유가 아닙니다.</p>
-    <div class="grid lab-grid">${optionCard()}${bondCard()}${valuationCard()}${portfolioCard()}</div>`;
+    <div class="grid lab-grid">${optionCard()}${bondCard()}${valuationCard()}${portfolioCard()}${dataCard()}</div>`;
   for (const [id, fn, target] of CALCS) {
     const el = document.getElementById(id);
     el.addEventListener('input', () => guard(target, fn));

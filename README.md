@@ -1,6 +1,6 @@
 # QuantScholar
 
-공개 데이터로 만든 **한국·미국 증시 대시보드와 뉴스 모음**, 그리고 금융 교과서의 기본 모형을 직접 구현한 **퀀트 연구 엔진**입니다. 설치할 것이 없는 정적 웹 페이지와, 데이터를 모으는 작은 Node 스크립트로 되어 있습니다.
+공개 데이터로 만든 **한국·미국 증시 대시보드와 뉴스 모음**, 금융 교과서와 실무에서 쓰는 기법을 직접 구현한 **퀀트 연구 엔진**, 그리고 정보 분석의 사실 검증 절차를 옮긴 **검증실**입니다. 설치할 것이 없는 정적 웹 페이지와, 데이터를 모으는 작은 Node 스크립트로 되어 있습니다.
 
 > 숫자로 자동 계산한 정보입니다. 투자 권유가 아니며 투자 판단과 책임은 본인에게 있습니다.
 > 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없고, 그 이름·로고·문구·데이터를 쓰지 않습니다.
@@ -16,6 +16,7 @@
 **순위·뉴스·일정·관심 종목**
 - 한국·미국 거래량, 거래대금, 상승률, 하락률, 시가총액 순위
 - 언론사 RSS 모음: 제목 검색, 출처·테마 필터, 종목 이름 자동 꼬리표
+- 교차 보도 표시: 같은 소식을 독립된 매체 몇 곳이 전했는지 (`한 곳만 보도`, `2개 매체`, `3개 이상`), 여러 매체가 함께 전한 소식 모음
 - 경제 일정 (`config/calendar.json`에 직접 적는 방식)
 - 관심 종목 (브라우저에만 저장)
 
@@ -24,7 +25,22 @@
 - 채권: 가격, 만기수익률, 맥컬리·수정 듀레이션, 볼록성, DV01, 수익률곡선 부트스트랩
 - 기업가치: DCF, 2단계 배당할인, 고든 성장, 잔여이익, WACC
 - 포트폴리오: 최소분산·접점 포트폴리오, 효율적 투자선 그림, CAPM 회귀, 샤프·소르티노·MDD
-- 위험: 역사적·정규 VaR와 CVaR
+- 자산배분: 위험균형(위험 기여도 같게), 변동성 역가중, 공매도 없는 최소분산, 블랙–리터만, 켈리 비율
+- 통계·시계열: 왜도·첨도, 자크–베라, OLS(뉴이–웨스트 표준오차), 스피어만, 륭–박스, ADF 단위근 검정과 평균회귀 반감기, EWMA, GARCH(1,1) 최우추정과 변동성 예측
+- 백테스트: 이동평균 교차, 시계열 모멘텀, 볼린저 평균회귀, 변동성 목표 전략; 거래비용, 미래 정보 차단, 회전율, 워크포워드(표본 밖) 검증
+- 팩터: 윈저화·표준화, 분위 포트폴리오, IC·IC IR, 롱숏 수익과 t값, 다요인 회귀
+- 선물·헤지: 보유비용 선도가격, 환율 선도, 블랙76, 최소분산 헤지비율, 베타 헤지 계약 수
+- 위험: 역사적·정규·코니시–피셔·몬테카를로 VaR, CVaR, 구성요소 VaR, 스트레스 시험
+- 연구실 화면의 "자료 분석·백테스트" 카드에 종가를 붙여 넣으면 위 검정·VaR·전략 성과를 한꺼번에 봅니다
+
+**검증실 (정보 사실 검증)**
+
+투자 판단을 흔드는 소문·보도·공시를 정보 분석에서 쓰는 절차로 따져 봅니다. 입력은 브라우저에만 저장됩니다.
+- 출처·정보 따로 평가: NATO 정보 교리의 Admiralty 체계(출처 신뢰도 A~F, 정보 신빙성 1~6)
+- 주장 검증: 보고마다 출처 등급·1차 원천·입장을 적으면 베이즈 방식으로 확률을 고칩니다. 같은 1차 원천을 되풀이한 보도(순환 보고)는 한 번만 세고, 단일 출처·오래된 정보·뒷받침과 반박의 충돌·약한 출처만의 뒷받침을 경고합니다
+- 경쟁가설 분석(ACH): Heuer의 방법대로 "가장 많이 뒷받침된" 가설이 아니라 "가장 덜 반박된" 가설을 고르고, 진단력 없는 증거와 결론을 뒤집을 수 있는 핵심 증거를 표시합니다
+- 확률 표현: 미국 ODNI 분석 기준(ICD 203)의 7단계 표현과 판단 근거의 단단함을 따로 보여 줍니다
+- 판단 점검표: 확증 편향, 기준점 효과, 거울 이미지, 집단사고, 기만 가능성, 기저율 무시, 핵심 가정
 
 수식과 가정, 참고한 교과서 주제는 [docs/models.md](docs/models.md)에 있습니다. 엔진은 `site/js/quant/`의 의존성 없는 ES 모듈이라 브라우저와 Node 양쪽에서 씁니다.
 
@@ -40,7 +56,7 @@ Node 22 이상이 필요합니다. 설치할 패키지는 없습니다.
 ```bash
 npm run build:demo   # 예시 데이터로 site/data/*.json 만들기 (네트워크 안 씀)
 npm run serve        # http://127.0.0.1:8080
-npm test             # 시험 28개
+npm test             # 시험 59개
 ```
 
 예시 데이터는 이름 뒤에 "(예시)"가 붙은 가짜 종목이고, 화면 위에 예시라는 띠가 뜹니다.
@@ -72,8 +88,9 @@ config/          지수·테마·피드·일정 설정
 src/build.mjs    데이터 모으기 → site/data/*.json
 src/providers/   공공데이터포털, Twelve Data, 예시 데이터
 src/lib/         RSS 파서, 순위·시장 폭·심리지수·브리핑 계산
-site/            정적 웹 (index.html, js/app.js, js/lab.js)
+site/            정적 웹 (index.html, js/app.js, js/lab.js, js/verify.js)
 site/js/quant/   퀀트 엔진
+site/js/intel/   정보 사실 검증 (등급, 주장 검증, 경쟁가설 분석, 교차 보도)
 docs/models.md   모형 설명서
 tests/           node:test 시험
 ```
@@ -92,4 +109,4 @@ tests/           node:test 시험
 
 ## English summary
 
-QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr, Twelve Data, publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, CAPM regression, DCF/DDM/residual income, and VaR/CVaR. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.
+QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr, Twelve Data, publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.

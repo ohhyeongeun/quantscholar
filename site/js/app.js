@@ -1,4 +1,6 @@
 import { renderLab } from './lab.js';
+import { renderVerify } from './verify.js';
+import { corroborationLabel } from './intel/corroboration.js';
 import { ago, bigKr, bigUs, dir, escapeHtml as h, gaugePoint, intensity, pct, price, searchStocks, sparkPath, ymdLabel } from './format.js';
 
 const state = { market: null, news: null, stocks: [], calendar: [], rankMarket: 'kr', rankKind: 'volume' };
@@ -127,8 +129,20 @@ function renderHeatmap() {
 }
 
 function newsItem(n) {
+  const c = n.outlets ? corroborationLabel(n.outlets) : null;
+  const badge = c ? ` · <span class="cor ${c.level}" title="같은 소식을 전한 독립 매체 수. 여러 곳이 같은 통신사 기사를 받아 썼을 수도 있습니다.">${h(c.text)}</span>` : '';
   return `<li><a href="${safeHref(n.url)}" target="_blank" rel="noopener noreferrer">${h(n.title)}</a>
-    <span class="meta">${h(n.source)} · ${ago(n.publishedAt)}</span></li>`;
+    <span class="meta">${h(n.source)} · ${ago(n.publishedAt)}${badge}</span></li>`;
+}
+function renderStories() {
+  const stories = state.market.stories ?? [];
+  $('#stories').innerHTML = stories.length
+    ? `<h2>여러 매체가 함께 전한 소식 <small>교차 보도 확인</small></h2><ul class="news compact">${stories
+        .slice(0, 6)
+        .map((s) => `<li>${h(s.headline)}<span class="meta">${s.outlets.map(h).join(' · ')}</span></li>`)
+        .join('')}</ul><p class="fine">여러 곳 보도가 곧 사실 확인은 아닙니다. 같은 통신사 기사를 받아 쓴 경우도 있습니다. 검증실에서 출처별로 따져 볼 수 있습니다.</p>`
+    : '';
+  $('#stories').hidden = !stories.length;
 }
 
 function renderLatest() {
@@ -190,8 +204,13 @@ function renderNews() {
   const q = $('#news-q').value.trim().toLowerCase();
   const src = $('#news-source').value;
   const theme = $('#news-theme').value;
+  const multi = $('#news-multi').checked;
   const items = state.news.items.filter(
-    (n) => (!q || n.title.toLowerCase().includes(q)) && (!src || n.sourceId === src) && (!theme || (n.themes ?? []).includes(theme))
+    (n) =>
+      (!q || n.title.toLowerCase().includes(q)) &&
+      (!src || n.sourceId === src) &&
+      (!theme || (n.themes ?? []).includes(theme)) &&
+      (!multi || (n.outlets ?? 1) > 1)
   );
   $('#news-list').innerHTML = items.map(newsItem).join('') || '<li class="hint">맞는 뉴스가 없습니다.</li>';
 }
@@ -292,6 +311,7 @@ document.addEventListener('click', (e) => {
 
 async function main() {
   renderLab(document.getElementById('view-lab'));
+  renderVerify(document.getElementById('view-verify'));
   try {
     [state.market, state.news, state.stocks, state.calendar] = await Promise.all([load('market'), load('news'), load('stocks'), load('calendar')]);
   } catch (err) {
@@ -309,6 +329,7 @@ async function main() {
   renderThemes();
   renderHeatmap();
   renderLatest();
+  renderStories();
   renderUpcoming();
   renderRank();
   setupNewsFilters();
@@ -316,7 +337,7 @@ async function main() {
   renderCalendar();
   renderWatch();
   setupSearch();
-  ['#news-q', '#news-source', '#news-theme'].forEach((s) => $(s).addEventListener('input', renderNews));
+  ['#news-q', '#news-source', '#news-theme', '#news-multi'].forEach((s) => $(s).addEventListener('input', renderNews));
   const initial = location.hash.slice(1);
   if (document.getElementById(`view-${initial}`)) show(initial);
 }

@@ -159,6 +159,9 @@ test('빌드 전 과정 (가짜 서버): 키가 있으면 실제 경로를 타�
     assert.equal(market.kr.indices.length, 3);
     const history = JSON.parse(await readFile(join(out, 'history.json'), 'utf8'));
     assert.ok(history.days['20261223']);
+    const news = JSON.parse(await readFile(join(out, 'news.json'), 'utf8'));
+    assert.ok(news.items.length > 0 && news.items.every((n) => Number.isInteger(n.outlets) && Number.isInteger(n.storyId)));
+    assert.ok(Array.isArray(market.stories));
     assert.ok(calls.every((c) => !c.includes('apikey=t') || c.startsWith('https://api.twelvedata.com/')));
   } finally {
     await rm(out, { recursive: true, force: true });

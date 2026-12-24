@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import * as A from './lib/analytics.mjs';
 import { addSnapshot, closesByCode } from './lib/history.mjs';
 import { mergeNews, parseFeed, tagNews } from './lib/rss.mjs';
+import { clusterStories } from '../site/js/intel/corroboration.js';
 import { fetchIndexHistory, fetchLatestStocks } from './providers/datagokr.mjs';
 import { demoData } from './providers/demo.mjs';
 import { fetchSeriesList } from './providers/twelvedata.mjs';
@@ -142,6 +143,9 @@ export async function build({
     }
   }
   news = tagNews(news, { themes, stocks: A.topByMarketCap(krStocks, 300) });
+  const clustered = clusterStories(news);
+  news = clustered.items;
+  const stories = clustered.stories.slice(0, 15);
 
   // 4) 계산
   const topN = sources.breadthTopN ?? 200;
@@ -191,7 +195,8 @@ export async function build({
       briefing: brief
     },
     us: { strip: usStrip, rankings: usRankings },
-    feeds: feedStatus
+    feeds: feedStatus,
+    stories
   };
 
   const stockIndex = krStocks

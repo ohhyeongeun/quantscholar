@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>QuantScholar · 공개 데이터 증시 대시보드와 퀀트 연구실</title>
-  <meta name="description" content="공개 데이터로 만든 한국·미국 증시 대시보드, 뉴스 모음, 교과서 금융 모형 계산기" />
+  <meta name="description" content="공개 데이터로 만든 한국·미국 증시 대시보드, 교차 보도 확인 뉴스, 퀀트 연구실, 정보 사실 검증 도구" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -26,6 +26,7 @@
     <button role="tab" data-view="calendar">일정</button>
     <button role="tab" data-view="watch">관심 종목</button>
     <button role="tab" data-view="lab">연구실</button>
+    <button role="tab" data-view="verify">검증실</button>
   </nav>
   <div id="demo-banner" class="banner" hidden></div>
 
@@ -39,6 +40,7 @@
         <article class="card" id="themes"></article>
         <article class="card" id="heatmap"></article>
         <article class="card" id="latest"></article>
+        <article class="card" id="stories" hidden></article>
         <article class="card" id="upcoming"></article>
       </div>
     </section>
@@ -59,6 +61,7 @@
         <input id="news-q" type="search" placeholder="뉴스 제목 검색" aria-label="뉴스 제목 검색" />
         <select id="news-source" aria-label="출처"></select>
         <select id="news-theme" aria-label="테마"></select>
+        <label class="chk"><input id="news-multi" type="checkbox" /> 여러 매체가 전한 것만</label>
       </div>
       <ul id="news-list" class="news"></ul>
     </section>
@@ -73,6 +76,8 @@
     </section>
 
     <section id="view-lab" class="view" hidden></section>
+
+    <section id="view-verify" class="view" hidden></section>
   </main>
 
   <footer class="foot">
