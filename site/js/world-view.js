@@ -108,7 +108,7 @@ export function mountWorld(el) {
     const groups = [...new Set(st.idx.indicators.map((i) => i.group))];
     box.innerHTML = `<h2>${h(koName(c))} <small>${h(c.name)} · ${h(regionKo(c.region))}</small></h2>${groups
       .map(
-        (g) => `<h3>${h(g)}</h3><table class="kv">${st.idx.indicators
+        (g) => `<h3>${h(g)}</h3><table class="kv fixed"><colgroup><col class="c-label"><col class="c-val"><col class="c-unit"></colgroup>${st.idx.indicators
           .filter((i) => i.group === g)
           .map((i) => `<tr><th>${h(i.label)}</th><td class="num">${latest[i.id] ? fmtNum(latest[i.id][1]) : '–'}</td><td><small>${h(i.unit)}${latest[i.id] ? ` · ${h(latest[i.id][0])}` : ''}</small></td></tr>`)
           .join('')}</table>`

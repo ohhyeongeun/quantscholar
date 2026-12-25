@@ -116,6 +116,10 @@ td small { color: var(--muted); }
 .kv th { color: var(--muted); font-weight: 500; }
 .kv.three td { text-align: right; }
 .kv small { color: var(--muted); }
+.kv.fixed { table-layout: fixed; }
+.kv.fixed .c-label { width: 52%; }
+.kv.fixed .c-val { width: 22%; }
+.kv.fixed td.num { text-align: right; }
 .frontier { width: 100%; height: auto; margin-bottom: 8px; }
 .frontier .axis { stroke: var(--line); }
 .frontier .curve { fill: none; stroke: var(--accent); stroke-width: 2; }
