@@ -157,7 +157,9 @@ button.mini { font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line)
 .bar i { display: block; height: 100%; background: #c0504d; border-radius: 4px; }
 .checks { list-style: none; padding: 0; font-size: .88rem; }
 .checks li { margin: 5px 0; }
-.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 20px; }
+.ref > table.kv { min-width: 0; width: 100%; table-layout: auto; }
+.ref > table.kv th { width: 42%; }
 .fld.narrow { max-width: 260px; }
 
 /* 질문 다듬기 */
@@ -178,7 +180,10 @@ button.mini { font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line)
 .fld.chk { flex-direction: row; align-items: center; gap: 6px; }
 table.mini { width: 100%; border-collapse: collapse; font-size: .85rem; }
 table.mini td { padding: 4px 2px; border-bottom: 1px solid var(--line); vertical-align: top; }
-table.mini td.num { text-align: right; white-space: nowrap; }
+table.mini, table.kv { table-layout: fixed; }
+table.mini td, table.kv th, table.kv td { white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
+table.mini td.num { text-align: right; white-space: nowrap; width: 1%; }
+table.kv td.num { white-space: nowrap; width: 1%; }
 .card.personal { border-style: dashed; }
 
 /* ───────── 한국거래소·경제 지표·세계 탭 (DESIGN.md 규칙) ───────── */
@@ -224,6 +229,7 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
 /* 화면 너비별 (compact < 600px, medium < 900px) */
 @media (max-width: 900px) {
   .split { grid-template-columns: 1fr; }
+  .ref { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   main { padding: var(--space-200) var(--space-150) var(--space-500); }
