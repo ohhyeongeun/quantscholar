@@ -15,6 +15,7 @@
     "build:demo": "node src/build.mjs --demo",
     "serve": "node src/serve.mjs",
     "personal": "node src/personal.mjs && node src/serve.mjs --personal",
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "tokens": "node src/tokens.mjs"
   }
 }

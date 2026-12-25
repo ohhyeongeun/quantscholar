@@ -1,0 +1,179 @@
+// 세계 탭: 세계은행 세계개발지표(WDI, CC BY 4.0)로 나라별 지표를 비교합니다. 키가 필요 없습니다.
+import { escapeHtml as h } from './format.js';
+import { fmtNum, mountChart } from './chart.js';
+
+const KO = {
+  KOR: '한국', USA: '미국', CHN: '중국', JPN: '일본', DEU: '독일', GBR: '영국', FRA: '프랑스', ITA: '이탈리아', CAN: '캐나다',
+  IND: '인도', BRA: '브라질', RUS: '러시아', AUS: '호주', MEX: '멕시코', IDN: '인도네시아', TUR: '튀르키예', SAU: '사우디아라비아',
+  ARG: '아르헨티나', ZAF: '남아프리카공화국', ESP: '스페인', NLD: '네덜란드', CHE: '스위스', SWE: '스웨덴', NOR: '노르웨이',
+  SGP: '싱가포르', HKG: '홍콩', VNM: '베트남', THA: '태국', MYS: '말레이시아', PHL: '필리핀', PRK: '북한', ISR: '이스라엘',
+  POL: '폴란드', BEL: '벨기에', AUT: '오스트리아', IRL: '아일랜드', DNK: '덴마크', FIN: '핀란드', NZL: '뉴질랜드', EGY: '이집트',
+  NGA: '나이지리아', CHL: '칠레', COL: '콜롬비아', PER: '페루', ARE: '아랍에미리트', KAZ: '카자흐스탄', MNG: '몽골',
+  UKR: '우크라이나', PRT: '포르투갈', GRC: '그리스', CZE: '체코', HUN: '헝가리', PAK: '파키스탄', BGD: '방글라데시',
+  LUX: '룩셈부르크', ISL: '아이슬란드', QAT: '카타르', KWT: '쿠웨이트', IRN: '이란', IRQ: '이라크', UZB: '우즈베키스탄',
+  KHM: '캄보디아', LAO: '라오스', MMR: '미얀마', NPL: '네팔', LKA: '스리랑카', KEN: '케냐', ETH: '에티오피아', MAR: '모로코'
+};
+const REGION_KO = [
+  ['East Asia', '동아시아·태평양'],
+  ['Europe', '유럽·중앙아시아'],
+  ['Latin America', '중남미·카리브'],
+  ['Middle East', '중동·북아프리카'],
+  ['North America', '북미'],
+  ['South Asia', '남아시아'],
+  ['Sub-Saharan', '사하라 이남 아프리카']
+];
+const DEFAULT_PICK = ['KOR', 'USA', 'CHN', 'JPN', 'DEU'];
+const MAX_PICK = 6;
+
+export const koName = (c) => KO[c.id] ?? c.name;
+export const regionKo = (r) => REGION_KO.find(([en]) => String(r ?? '').startsWith(en))?.[1] ?? r ?? '';
+
+export function rankCountries(countries, latest, ind, { region = '', q = '' } = {}) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return countries
+    .filter((c) => !region || regionKo(c.region) === region)
+    .filter((c) => words.every((w) => `${koName(c)} ${c.name} ${c.id}`.toLowerCase().includes(w)))
+    .map((c) => ({ c, v: latest[c.id]?.[ind] ?? null }))
+    .sort((a, b) => (b.v?.[1] ?? -Infinity) - (a.v?.[1] ?? -Infinity));
+}
+
+export function mountWorld(el) {
+  const st = { idx: null, ind: null, region: '', q: '', pick: [...DEFAULT_PICK], cache: {}, profile: null, loaded: false, shown: 60 };
+  el.innerHTML = `
+    <div class="view-head">
+      <h1>세계</h1>
+      <p class="hint">세계은행 세계개발지표(World Development Indicators)를 나라별로 비교합니다. 연간 자료라 최신 값은 1~2년 전일 수 있습니다.</p>
+    </div>
+    <div class="toolbar">
+      <select id="w-ind" aria-label="지표"></select>
+      <select id="w-region" aria-label="지역"><option value="">모든 지역</option>${REGION_KO.map(([, ko]) => `<option>${ko}</option>`).join('')}</select>
+      <input id="w-q" type="search" placeholder="나라 찾기 (예: 베트남, VNM)" aria-label="나라 찾기" />
+    </div>
+    <div class="split">
+      <article class="card"><h2 id="w-title">비교</h2><p class="hint">표에서 나라를 골라 최대 ${MAX_PICK}개까지 겹쳐 봅니다.</p><div id="w-chart"></div><p class="cite" id="w-cite"></p></article>
+      <article class="card" id="w-profile" hidden></article>
+    </div>
+    <div class="table-wrap"><table id="w-table" class="data"></table></div>
+    <button class="more" id="w-more" hidden>더 보기</button>`;
+  const $ = (s) => el.querySelector(s);
+  const country = (id) => st.idx.countries.find((c) => c.id === id);
+  const indicator = (id) => st.idx.indicators.find((i) => i.id === id);
+
+  async function series(ind) {
+    if (!st.cache[ind]) {
+      const res = await fetch(`data/world/${encodeURIComponent(ind)}.json`, { cache: 'no-cache' });
+      st.cache[ind] = res.ok ? await res.json() : {};
+    }
+    return st.cache[ind];
+  }
+
+  async function renderChart() {
+    const ind = indicator(st.ind);
+    $('#w-title').textContent = ind.label;
+    const data = await series(st.ind);
+    mountChart(
+      $('#w-chart'),
+      st.pick.filter((id) => data[id]?.length && country(id)).map((id) => ({ name: koName(country(id)), points: data[id] })),
+      { yearly: true, unit: ind.unit }
+    );
+    $('#w-cite').innerHTML = `출처: The World Bank: World Development Indicators: ${h(ind.id)} (CC BY 4.0) · <a href="https://data.worldbank.org/indicator/${encodeURIComponent(ind.id)}" target="_blank" rel="noopener">세계은행에서 보기</a>`;
+  }
+
+  function renderTable() {
+    const ind = indicator(st.ind);
+    const rows = rankCountries(st.idx.countries, st.idx.latest, st.ind, st);
+    $('#w-table').innerHTML = `<thead><tr><th>비교</th><th>나라</th><th class="hide-sm">지역</th><th class="num">${h(ind.label)}</th><th class="num">연도</th></tr></thead><tbody>${rows
+      .slice(0, st.shown)
+      .map(
+        ({ c, v }) => `<tr>
+          <td><input type="checkbox" data-pick="${h(c.id)}" ${st.pick.includes(c.id) ? 'checked' : ''} aria-label="${h(koName(c))} 비교에 넣기" /></td>
+          <td class="wrap"><button class="link" data-profile="${h(c.id)}">${h(koName(c))}</button> <small>${h(c.id)}</small></td>
+          <td class="hide-sm"><small>${h(regionKo(c.region))}</small></td>
+          <td class="num">${v ? fmtNum(v[1]) : '–'}</td>
+          <td class="num"><small>${v ? h(v[0]) : ''}</small></td></tr>`
+      )
+      .join('')}</tbody>`;
+    $('#w-more').hidden = rows.length <= st.shown;
+  }
+
+  function renderProfile() {
+    const box = $('#w-profile');
+    const c = st.profile && country(st.profile);
+    if (!c) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const latest = st.idx.latest[c.id] ?? {};
+    const groups = [...new Set(st.idx.indicators.map((i) => i.group))];
+    box.innerHTML = `<h2>${h(koName(c))} <small>${h(c.name)} · ${h(regionKo(c.region))}</small></h2>${groups
+      .map(
+        (g) => `<h3>${h(g)}</h3><table class="kv">${st.idx.indicators
+          .filter((i) => i.group === g)
+          .map((i) => `<tr><th>${h(i.label)}</th><td class="num">${latest[i.id] ? fmtNum(latest[i.id][1]) : '–'}</td><td><small>${h(i.unit)}${latest[i.id] ? ` · ${h(latest[i.id][0])}` : ''}</small></td></tr>`)
+          .join('')}</table>`
+      )
+      .join('')}`;
+  }
+
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-profile],#w-more');
+    if (!t) return;
+    if (t.id === 'w-more') {
+      st.shown += 60;
+      renderTable();
+    } else {
+      st.profile = t.dataset.profile;
+      renderProfile();
+      $('#w-profile').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+  el.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.pick) {
+      const id = t.dataset.pick;
+      if (t.checked && st.pick.length >= MAX_PICK) {
+        t.checked = false;
+        return;
+      }
+      st.pick = t.checked ? [...st.pick, id] : st.pick.filter((x) => x !== id);
+      renderChart();
+    } else if (t.id === 'w-ind') {
+      st.ind = t.value;
+      st.shown = 60;
+      renderTable();
+      renderChart();
+    } else if (t.id === 'w-region') {
+      st.region = t.value;
+      st.shown = 60;
+      renderTable();
+    }
+  });
+
+  return async function onShow() {
+    if (st.loaded) return;
+    st.loaded = true;
+    try {
+      const res = await fetch('data/world/index.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error();
+      st.idx = await res.json();
+    } catch {
+      $('#w-table').innerHTML = '<tbody><tr><td class="hint">세계 지표가 아직 만들어지지 않았습니다. 다음 데이터 갱신 때 생깁니다.</td></tr></tbody>';
+      return;
+    }
+    const groups = [...new Set(st.idx.indicators.map((i) => i.group))];
+    $('#w-ind').innerHTML = groups
+      .map((g) => `<optgroup label="${h(g)}">${st.idx.indicators.filter((i) => i.group === g).map((i) => `<option value="${h(i.id)}">${h(i.label)}</option>`).join('')}</optgroup>`)
+      .join('');
+    st.ind = st.idx.indicators[0]?.id;
+    if (!st.ind) return;
+    $('#w-q').addEventListener('input', (e) => {
+      st.q = e.target.value;
+      renderTable();
+    });
+    st.profile = 'KOR';
+    renderTable();
+    renderProfile();
+    renderChart();
+  };
+}

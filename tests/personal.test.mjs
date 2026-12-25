@@ -23,7 +23,7 @@ test('개인용 데이터는 site/ 밖, personal/ 안에만 쓴다', () => {
 
 test('personal/ 폴더는 git에서 빠지고, 공개 빌드·Actions는 개인용 코드를 쓰지 않는다', async () => {
   const gi = await readFile(join(ROOT, '.gitignore'), 'utf8');
-  assert.match(gi, /^personal\/$/m);
+  assert.match(gi, /^\/personal\/$/m); // 저장소 맨 위 personal/ 만 (src/personal/ 코드는 올라가야 함)
   const build = await readFile(join(ROOT, 'src', 'build.mjs'), 'utf8');
   assert.doesNotMatch(build, /from '\.\/personal/);
   for (const wf of ['update.yml', 'pages.yml']) {

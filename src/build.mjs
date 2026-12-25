@@ -3,9 +3,10 @@
 //   node src/build.mjs            인증키가 있는 부분은 실제 데이터, 없는 부분은 예시 데이터
 //   node src/build.mjs --demo     모두 예시 데이터 (네트워크를 쓰지 않음)
 // 환경변수: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding), FRED_API_KEY, TWELVE_DATA_KEY(선택)
+// 세계은행 지표는 키 없이 받습니다(예시 모드에서는 받지 않음).
 // 개인용 출처(야후·구글 시트 등)는 여기서 절대 읽지 않습니다. src/personal.mjs만 씁니다.
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as A from './lib/analytics.mjs';
@@ -17,6 +18,9 @@ import { demoData } from './providers/demo.mjs';
 import { fetchSeriesList } from './providers/twelvedata.mjs';
 import { fetchEtfCloses, fetchLatestEtfs, pickEtfs } from './providers/kretf.mjs';
 import { FRED_NOTICE, FRED_TERMS_URL, fetchFredIndicators } from './providers/fred.mjs';
+import { fetchFredCatalog } from './providers/fred-catalog.mjs';
+import { fetchKrxAll } from './providers/krx-all.mjs';
+import { WB_TERMS_URL, fetchWorld } from './providers/worldbank.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -189,6 +193,51 @@ export async function build({
     if (macro.length === 0) macro = null;
   }
 
+  // 3-3) FRED 분야별 목록 (공공 자료 태그가 있는 시리즈만)
+  let fredCatalog = null;
+  if (fredKey) {
+    const cfg = await readJson(join(configDir, 'fred-catalog.json'), null);
+    if (cfg) {
+      log('FRED 분야별 목록을 만듭니다…');
+      try {
+        fredCatalog = await fetchFredCatalog({ apiKey: fredKey, config: cfg, fetchImpl, today: now, log, wait });
+        log(`  시리즈 ${fredCatalog.index.length}개, 저작권·조건 때문에 뺀 것 ${fredCatalog.skipped}개`);
+        if (fredCatalog.index.length === 0) fredCatalog = null;
+      } catch (err) {
+        log(`  ! FRED 목록: ${String(err.message).split(fredKey).join('***')}`);
+      }
+    }
+  }
+
+  // 3-4) 한국거래소 상장 자료 전체 (공공데이터포털, 공공누리 제1유형)
+  let krx = null;
+  if (krKey) {
+    log('공공데이터포털에서 지수 전체·ETF·ETN·ELW를 가져옵니다…');
+    try {
+      krx = await fetchKrxAll({ serviceKey: krKey, config: sources.datagokr, fetchImpl, today: now, log });
+      log(`  지수 ${krx.indices.length}개, ETF ${krx.etf.length}개, ETN ${krx.etn.length}개, ELW ${krx.elw.length}개`);
+      if (!krx.indices.length && !krx.etf.length && !krx.etn.length && !krx.elw.length) krx = null;
+    } catch (err) {
+      log(`  ! 한국거래소 전체: ${err.message}`);
+    }
+  }
+
+  // 3-5) 세계 각국 지표 (세계은행, CC BY 4.0 지표만)
+  let world = null;
+  if (!demo) {
+    const cfg = await readJson(join(configDir, 'world.json'), null);
+    if (cfg) {
+      log('세계은행에서 나라별 지표를 가져옵니다…');
+      try {
+        world = await fetchWorld({ config: cfg, fetchImpl, today: now, log, wait });
+        log(`  나라 ${world.countries.length}곳, 지표 ${world.indicators.length}개`);
+        if (world.indicators.length === 0) world = null;
+      } catch (err) {
+        log(`  ! 세계은행: ${err.message}`);
+      }
+    }
+  }
+
   // 4) 계산
   const topN = sources.breadthTopN ?? 200;
   const breadthStats = A.breadth(krStocks, topN);
@@ -226,10 +275,16 @@ export async function build({
     sources: [
       { part: '한국 종목·지수', name: '공공데이터포털 금융위원회 주식시세정보·지수시세정보', url: 'https://www.data.go.kr/data/15094808/openapi.do', demo: krDemo },
       { part: usStripRows ? '미국 시장(국내 상장 ETF, 원화)' : '미국 ETF·종목', name: usSource.name, url: usSource.url, demo: usDemo },
-      ...(macro ? [{ part: '미국 경제 지표', name: 'FRED®, Federal Reserve Bank of St. Louis (원자료: 각 지표의 기관)', url: 'https://fred.stlouisfed.org/', demo: false }] : []),
+      ...(macro || fredCatalog ? [{ part: '미국 경제 지표', name: 'FRED®, Federal Reserve Bank of St. Louis (원자료: 각 지표의 기관)', url: 'https://fred.stlouisfed.org/', demo: false }] : []),
+      ...(krx ? [{ part: '한국거래소 지수·상장상품 전체', name: '공공데이터포털 금융위원회 지수시세정보·증권상품시세정보(공공누리 제1유형)', url: 'https://www.data.go.kr/data/15094807/openapi.do', demo: false }] : []),
+      ...(world ? [{ part: '세계 각국 지표', name: 'The World Bank: World Development Indicators (CC BY 4.0)', url: 'https://data.worldbank.org/', demo: false }] : []),
       { part: '뉴스', name: '각 언론사 RSS (제목·링크만)', url: null, demo: newsDemo }
     ],
-    notices: macro ? [{ text: FRED_NOTICE, url: FRED_TERMS_URL, terms: 'FRED® API 이용 약관' }] : [],
+    notices: [
+      ...(macro || fredCatalog ? [{ text: FRED_NOTICE, url: FRED_TERMS_URL, terms: 'FRED® API 이용 약관' }] : []),
+      ...(world ? [{ text: 'World Bank data are used under the Creative Commons Attribution 4.0 International License (CC BY 4.0).', url: WB_TERMS_URL, terms: '세계은행 데이터 이용 조건' }] : [])
+    ],
+    extras: { fred: Boolean(fredCatalog), krx: Boolean(krx), world: Boolean(world) },
     kr: {
       indices: krIndices,
       breadth: breadthStats,
@@ -254,6 +309,39 @@ export async function build({
   await writeFile(join(out, 'stocks.json'), JSON.stringify(stockIndex));
   await writeFile(join(out, 'calendar.json'), JSON.stringify(calendar.events ?? []));
   if (!krDemo) await writeFile(historyPath, JSON.stringify(history));
+  if (fredCatalog) {
+    const dir = join(out, 'fred');
+    await rm(dir, { recursive: true, force: true });
+    await mkdir(join(dir, 's'), { recursive: true });
+    await writeFile(join(dir, 'index.json'), JSON.stringify({ generatedAt: market.generatedAt, topics: fredCatalog.topics, items: fredCatalog.index }));
+    for (const [id, points] of Object.entries(fredCatalog.series)) {
+      if (/^[A-Za-z0-9_.]{1,40}$/.test(id)) await writeFile(join(dir, 's', `${id}.json`), JSON.stringify(points));
+    }
+  }
+  if (krx) {
+    const p = (x) => ({ c: x.code, n: x.name, b: x.base || undefined, p: x.close, r: x.changePct, v: x.volume, t: x.turnover, k: x.marketCap, a: x.netAssets ?? undefined, e: x.expiry ?? undefined, s: x.strike ?? undefined });
+    await writeFile(join(out, 'krx.json'), JSON.stringify({
+      generatedAt: market.generatedAt,
+      date: krx.etf[0]?.date ?? krx.indices[0]?.date ?? null,
+      indices: krx.indices.map((x) => ({ k: x.kind, g: x.group, n: x.name, p: x.close, d: x.change, r: x.changePct })),
+      etf: krx.etf.map(p),
+      etn: krx.etn.map(p),
+      elw: krx.elw.map(p)
+    }));
+  }
+  if (world) {
+    const dir = join(out, 'world');
+    await rm(dir, { recursive: true, force: true });
+    await mkdir(dir, { recursive: true });
+    const latest = {};
+    for (const [ind, byCountry] of Object.entries(world.data)) {
+      for (const [iso, rows] of Object.entries(byCountry)) (latest[iso] ??= {})[ind] = rows[rows.length - 1];
+    }
+    await writeFile(join(dir, 'index.json'), JSON.stringify({ generatedAt: market.generatedAt, countries: world.countries, indicators: world.indicators, latest }));
+    for (const [ind, byCountry] of Object.entries(world.data)) {
+      if (/^[A-Za-z0-9_.]{1,40}$/.test(ind)) await writeFile(join(dir, `${ind}.json`), JSON.stringify(byCountry));
+    }
+  }
   log(`완료: ${out}`);
   return market;
 }

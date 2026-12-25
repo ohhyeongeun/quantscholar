@@ -1,0 +1,25 @@
+{
+  "_설명": "FRED® 분야별 목록. 분야마다 search 말로 FRED를 찾아 인기순으로 perTopic개까지 받습니다. 공공 자료(public domain) 태그가 있는 시리즈만 공개 사이트에 올립니다. 분야를 더하거나 search 말을 바꾸면 됩니다.",
+  "perTopic": 12,
+  "gapMs": 550,
+  "staleDays": 730,
+  "maxPoints": 600,
+  "topics": [
+    { "id": "rates", "label": "금리", "search": "interest rate" },
+    { "id": "treasury", "label": "국채 수익률", "search": "treasury constant maturity" },
+    { "id": "prices", "label": "물가", "search": "consumer price index" },
+    { "id": "labor", "label": "고용", "search": "employment unemployment" },
+    { "id": "gdp", "label": "성장(GDP)", "search": "gross domestic product" },
+    { "id": "production", "label": "생산·경기", "search": "industrial production" },
+    { "id": "housing", "label": "주택", "search": "housing" },
+    { "id": "consumption", "label": "소비·소득", "search": "personal consumption income" },
+    { "id": "money", "label": "통화·은행", "search": "money stock bank" },
+    { "id": "fx", "label": "환율", "search": "exchange rate" },
+    { "id": "commodities", "label": "원자재", "search": "crude oil price" },
+    { "id": "credit", "label": "신용·금융 여건", "search": "financial conditions credit" },
+    { "id": "debt", "label": "정부 재정", "search": "federal debt deficit" },
+    { "id": "trade", "label": "무역", "search": "trade balance exports imports" },
+    { "id": "korea", "label": "한국", "search": "Korea" },
+    { "id": "intl", "label": "해외 주요국", "search": "euro area japan china" }
+  ]
+}

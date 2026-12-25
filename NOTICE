@@ -7,12 +7,18 @@ https://creativecommons.org/licenses/by/4.0/
 
 시세 데이터는 각 제공처의 이용 조건을 따릅니다.
 - 공공데이터포털 금융위원회 주식시세정보·지수시세정보 (공공누리/이용허락 범위는 포털 안내 참고)
-- 공공데이터포털 금융위원회 증권상품시세정보 (공공누리 제1유형, 출처표시)
+- 공공데이터포털 금융위원회 증권상품시세정보 (ETF·ETN·ELW, 공공누리 제1유형, 출처표시)
+- 한국거래소 정보데이터시스템(data.krx.co.kr)과 KRX Open API는 약관상 제3자 제공·재배포가 허용되지 않아 쓰지 않습니다.
 - FRED®, Federal Reserve Bank of St. Louis (저작권 표시 없는 시리즈만, 원자료 기관 표시). This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
+- The World Bank: World Development Indicators, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  지표마다 메타데이터의 라이선스를 확인해 CC BY 4.0인 것만 씁니다. 이용 조건: https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets
+  The World Bank does not endorse this project.
 - Twelve Data (선택. 무료 요금제는 공개 표시 불가, 이용 약관 참고)
 뉴스는 각 언론사 RSS의 제목과 링크만 저장하며, 기사 본문은 저장하지 않습니다.
 
 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없습니다.
+
+디자인(DESIGN.md, design-tokens.json)은 IBM Carbon, Microsoft Fluent 2, Atlassian Design System, Ant Design, Apple HIG, Google Material 3, 범정부 디자인 시스템(KRDS)의 공개 문서와 토스·삼성전자 홈페이지를 보고 원리만 참고해 새로 정했습니다. 로고·글꼴·그림·화면을 복사하지 않았으며, 각 이름과 상표는 그 소유자의 것입니다.
 
 질문 다듬기(site/js/inquiry/, docs/inquiry.md)는 다음 작업의 아이디어를 참고해 새로 작성했습니다. 이 저장소에 그 코드나 문구를 포함하지 않습니다.
 - pstack, Lauren Tan (poteto): reframe·sharpen 스킬, https://github.com/cursor/plugins/tree/main/pstack (MIT, cursor/plugins README 기준)

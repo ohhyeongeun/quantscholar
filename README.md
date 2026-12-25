@@ -13,6 +13,17 @@
 - 심리지수(0~100) 게이지와 네 요소 점수 ([계산식](docs/models.md#7-시장-화면의-심리지수-srclibanalyticsmjs))
 - 시가총액 상위 200종목 등락 바둑판, 테마별 등락판(반도체·2차전지·자동차·바이오·인터넷·금융·방산·전력), 대형주 히트맵
 
+**한국거래소**
+- 공공데이터포털 금융위원회 자료로 코스피·코스닥 전 종목, 주가·채권·파생 지수, ETF·ETN·ELW 전 종목 시세를 표로 봅니다. 머리줄을 눌러 정렬하고 이름·코드로 찾습니다.
+- 한국거래소 정보데이터시스템과 KRX Open API는 약관상 제3자 제공·재배포가 막혀 있어 쓰지 않습니다.
+
+**경제 지표 (FRED®)**
+- 금리·국채·물가·고용·성장·통화·환율·주택·산업·심리 등 16개 분야에서 많이 보는 지표를 Actions가 미리 받아 둡니다. 분야를 고르거나 찾고, 줄을 누르면 긴 기간 차트와 출처가 나옵니다.
+- 저작권 표시가 있는 시리즈는 공개 사이트에 싣지 않습니다(FRED 약관). FRED의 80만 개가 넘는 시리즈 전체는 개인용 모드에서 내 키로 찾아봅니다.
+
+**세계**
+- 세계은행 세계개발지표(CC BY 4.0)로 200여 나라의 성장률·물가·실업·무역·부채·인구 등 지표를 순위표, 나라 비교 차트, 나라별 요약으로 봅니다. 지표마다 라이선스를 확인해 CC BY 4.0인 것만 씁니다.
+
 **순위·뉴스·일정·관심 종목**
 - 한국·미국 거래량, 거래대금, 상승률, 하락률, 시가총액 순위
 - 언론사 RSS 모음: 제목 검색, 출처·테마 필터, 종목 이름 자동 꼬리표
@@ -102,13 +113,20 @@ DATA_GO_KR_KEY=… FRED_API_KEY=… npm run build
 
 FRED 지표를 쓰면 화면 아래에 FRED 안내 문구와 약관 링크가 나옵니다. FRED API 약관이 요구하는 내용입니다.
 
+개인용 설정에 FRED 키(`fred.key`)를 넣으면 "경제 지표" 탭에서 FRED 전체를 검색해 차트로 볼 수 있습니다. 키는 내 컴퓨터의 서버 안에만 있고 브라우저로 가지 않습니다.
+
+### 디자인
+
+화면 규칙과 참고한 디자인 시스템은 [DESIGN.md](DESIGN.md)에 있습니다. 색·간격·글자 크기 값은 `design-tokens.json` 한 곳에만 두고 `npm run tokens`로 `site/tokens.css`를 만듭니다.
+
 ## 폴더
 
 ```
 config/          지수·테마·피드·일정 설정
 src/build.mjs    데이터 모으기 → site/data/*.json
-src/providers/   공공데이터포털(주식·지수·ETF), FRED, Twelve Data(선택), 예시 데이터
-src/personal/    개인용 모드 어댑터(Finnhub, 구글 시트, CSV). 공개 빌드는 쓰지 않음
+src/providers/   공공데이터포털(주식·지수·증권상품), FRED(대표 지표·분야별 목록), 세계은행, Twelve Data(선택), 예시 데이터
+src/personal/    개인용 모드 어댑터(Finnhub, 구글 시트, CSV)와 FRED 검색 중계기. 공개 빌드는 쓰지 않음
+src/tokens.mjs   design-tokens.json → site/tokens.css
 src/lib/         RSS 파서, 순위·시장 폭·심리지수·브리핑 계산
 site/            정적 웹 (index.html, js/app.js, js/lab.js, js/verify.js, js/inquiry-view.js)
 site/js/quant/   퀀트 엔진
@@ -133,4 +151,4 @@ tests/           node:test 시험
 
 ## English summary
 
-QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr stock, index and ETF prices, with US markets shown through Korea-listed US index ETFs; publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. A "question refiner" turns vague questions into expert concepts and deeper checks; it is an independent, rule-based reimplementation of ideas from Lauren Tan's pstack `reframe`/`sharpen` skills (MIT) and devninjadev's NinjaAssist/NinjaStudy (no license found, so no text or code was copied). See docs/inquiry.md for sources. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.
+QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr stock, index, ETF/ETN/ELW prices for the whole Korea Exchange; a categorized FRED® catalog of public-domain series; World Bank WDI indicators for 200+ countries under CC BY 4.0; with US markets shown through Korea-listed US index ETFs; publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. A "question refiner" turns vague questions into expert concepts and deeper checks; it is an independent, rule-based reimplementation of ideas from Lauren Tan's pstack `reframe`/`sharpen` skills (MIT) and devninjadev's NinjaAssist/NinjaStudy (no license found, so no text or code was copied). See docs/inquiry.md for sources. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.

@@ -1,6 +1,9 @@
 import { renderLab } from './lab.js';
 import { renderVerify } from './verify.js';
 import { renderInquiry } from './inquiry-view.js';
+import { mountFred } from './fred-view.js';
+import { mountKrx } from './krx-view.js';
+import { mountWorld } from './world-view.js';
 import { corroborationLabel } from './intel/corroboration.js';
 import { ago, bigKr, bigUs, dir, escapeHtml as h, gaugePoint, intensity, pct, price, searchStocks, sparkPath, ymdLabel } from './format.js';
 
@@ -8,6 +11,7 @@ const state = { market: null, news: null, stocks: [], calendar: [], rankMarket: 
 const WATCH_KEY = 'quantscholar-watchlist';
 const $ = (sel) => document.querySelector(sel);
 
+const onShow = {};
 const KIND_LABELS = { volume: '거래량', turnover: '거래대금', gainers: '상승률', losers: '하락률', marketCap: '시가총액' };
 
 function watchlist() {
@@ -330,6 +334,7 @@ function show(view) {
   document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== `view-${view}`));
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
   history.replaceState(null, '', `#${view}`);
+  onShow[view]?.();
 }
 
 function setupSearch() {
@@ -371,6 +376,9 @@ async function main() {
   renderLab(document.getElementById('view-lab'));
   renderVerify(document.getElementById('view-verify'));
   renderInquiry(document.getElementById('view-inquiry'));
+  onShow.fred = mountFred(document.getElementById('view-fred'));
+  onShow.krx = mountKrx(document.getElementById('view-krx'), () => state.stocks);
+  onShow.world = mountWorld(document.getElementById('view-world'));
   try {
     [state.market, state.news, state.stocks, state.calendar] = await Promise.all([load('market'), load('news'), load('stocks'), load('calendar')]);
   } catch (err) {

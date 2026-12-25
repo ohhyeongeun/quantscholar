@@ -6,10 +6,12 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>QuantScholar · 공개 데이터 증시 대시보드와 퀀트 연구실</title>
-  <meta name="description" content="공개 데이터로 만든 한국·미국 증시 대시보드, 교차 보도 확인 뉴스, 퀀트 연구실, 정보 사실 검증 도구" />
+  <meta name="description" content="공개 데이터로 만든 한국·미국 증시 대시보드, 한국거래소 전 종목, FRED 경제 지표, 세계 각국 지표, 교차 보도 확인 뉴스, 퀀트 연구실, 정보 사실 검증 도구" />
+  <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <a class="skip" href="#main">본문 바로가기</a>
   <header class="top">
     <div class="brand">
       <span class="logo" aria-hidden="true">◧</span>
@@ -23,6 +25,9 @@
   </header>
   <nav class="tabs" role="tablist">
     <button role="tab" data-view="home" aria-selected="true">시장 한눈에</button>
+    <button role="tab" data-view="krx">한국거래소</button>
+    <button role="tab" data-view="fred">경제 지표</button>
+    <button role="tab" data-view="world">세계</button>
     <button role="tab" data-view="rank">순위</button>
     <button role="tab" data-view="news">뉴스</button>
     <button role="tab" data-view="calendar">일정</button>
@@ -33,7 +38,7 @@
   </nav>
   <div id="demo-banner" class="banner" hidden></div>
 
-  <main>
+  <main id="main">
     <section id="view-home" class="view">
       <div id="strip" class="strip" aria-label="지수와 대표 ETF"></div>
       <div class="grid">
@@ -49,6 +54,12 @@
         <article class="card" id="macro" hidden></article>
       </div>
     </section>
+
+    <section id="view-krx" class="view" hidden></section>
+
+    <section id="view-fred" class="view" hidden></section>
+
+    <section id="view-world" class="view" hidden></section>
 
     <section id="view-rank" class="view" hidden>
       <div class="toolbar">

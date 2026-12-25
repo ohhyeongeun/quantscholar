@@ -1,0 +1,27 @@
+{
+  "_설명": "세계 탭 지표(세계은행 World Development Indicators). 지표마다 라이선스를 확인해 CC BY 4.0인 것만 씁니다. id는 세계은행 지표 코드입니다.",
+  "fromYear": 1990,
+  "gapMs": 300,
+  "indicators": [
+    { "id": "NY.GDP.MKTP.KD.ZG", "label": "경제성장률", "unit": "%", "group": "성장" },
+    { "id": "NY.GDP.PCAP.CD", "label": "1인당 GDP", "unit": "$", "group": "성장" },
+    { "id": "NY.GDP.MKTP.CD", "label": "GDP(달러)", "unit": "$", "group": "성장" },
+    { "id": "NV.IND.MANF.ZS", "label": "제조업 비중(GDP 대비)", "unit": "%", "group": "성장" },
+    { "id": "FP.CPI.TOTL.ZG", "label": "물가 상승률", "unit": "%", "group": "물가·금리" },
+    { "id": "FR.INR.LEND", "label": "대출 금리", "unit": "%", "group": "물가·금리" },
+    { "id": "FR.INR.RINR", "label": "실질 금리", "unit": "%", "group": "물가·금리" },
+    { "id": "PA.NUS.FCRF", "label": "공식 환율(달러당 현지 통화)", "unit": "", "group": "물가·금리" },
+    { "id": "SL.UEM.TOTL.ZS", "label": "실업률", "unit": "%", "group": "고용·인구" },
+    { "id": "SP.POP.TOTL", "label": "인구", "unit": "명", "group": "고용·인구" },
+    { "id": "SP.POP.GROW", "label": "인구 증가율", "unit": "%", "group": "고용·인구" },
+    { "id": "SP.DYN.TFRT.IN", "label": "합계출산율", "unit": "명", "group": "고용·인구" },
+    { "id": "SP.DYN.LE00.IN", "label": "기대수명", "unit": "세", "group": "고용·인구" },
+    { "id": "BN.CAB.XOKA.GD.ZS", "label": "경상수지(GDP 대비)", "unit": "%", "group": "대외" },
+    { "id": "NE.EXP.GNFS.ZS", "label": "수출(GDP 대비)", "unit": "%", "group": "대외" },
+    { "id": "NE.IMP.GNFS.ZS", "label": "수입(GDP 대비)", "unit": "%", "group": "대외" },
+    { "id": "BX.KLT.DINV.WD.GD.ZS", "label": "외국인 직접투자 순유입(GDP 대비)", "unit": "%", "group": "대외" },
+    { "id": "GC.DOD.TOTL.GD.ZS", "label": "중앙정부 부채(GDP 대비)", "unit": "%", "group": "재정·저축" },
+    { "id": "NY.GNS.ICTR.ZS", "label": "총저축률(GDP 대비)", "unit": "%", "group": "재정·저축" },
+    { "id": "CM.MKT.LCAP.GD.ZS", "label": "상장 시가총액(GDP 대비)", "unit": "%", "group": "금융" }
+  ]
+}

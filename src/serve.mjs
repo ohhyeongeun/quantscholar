@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // 내 컴퓨터에서 화면을 보는 작은 정적 서버: node src/serve.mjs [포트]
 // 내 컴퓨터(127.0.0.1)에서만 열리고, site/ 폴더 밖의 파일은 주지 않습니다.
-// --personal을 붙이면 data/personal.json 요청에 personal/data/personal.json(개인용 모드 결과)을 줍니다.
+// --personal을 붙이면
+//   - data/personal.json 요청에 personal/data/personal.json(개인용 모드 결과)을 주고
+//   - /api/fred/… 로 내 FRED 키를 써서 FRED 전체를 찾아봅니다(키는 이 서버 안에만 있음).
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createFredProxy, isLocalHost } from './personal/fred-proxy.mjs';
 
 export const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -24,10 +27,35 @@ export function resolveRequest(url, root = SITE) {
 }
 
 export const PERSONAL_FILE = resolve(SITE, '..', 'personal', 'data', 'personal.json');
+export const PERSONAL_CONFIG = resolve(SITE, '..', 'personal', 'config.json');
 
-export function startServer(port = 8080, { personal = false } = {}) {
+/** 개인용 설정이나 환경변수에서 FRED 키 찾기 */
+export async function personalFredKey(env = process.env, file = PERSONAL_CONFIG) {
+  try {
+    const cfg = JSON.parse(await readFile(file, 'utf8'));
+    const key = cfg.fred?.key;
+    if (key && !/여기에/.test(key)) return String(key);
+  } catch {}
+  return env.FRED_API_KEY || null;
+}
+
+export function startServer(port = 8080, { personal = false, fredKey = null, fetchImpl = fetch } = {}) {
+  const fred = personal ? createFredProxy({ apiKey: fredKey, fetchImpl }) : null;
   return createServer(async (req, res) => {
-    const path = (() => { try { return new URL(req.url, 'http://x').pathname; } catch { return ''; } })();
+    let url;
+    try {
+      url = new URL(req.url, 'http://x');
+    } catch {
+      return res.writeHead(400).end();
+    }
+    const path = url.pathname;
+    if (path.startsWith('/api/')) {
+      if (!fred || !isLocalHost(req.headers.host) || req.method !== 'GET') return res.writeHead(404).end();
+      const out = await fred(path, url.searchParams);
+      return res
+        .writeHead(out.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
+        .end(JSON.stringify(out.body));
+    }
     const file = personal && path === '/data/personal.json' ? PERSONAL_FILE : resolveRequest(req.url);
     if (!file) return res.writeHead(403).end();
     try {
@@ -44,5 +72,8 @@ export function startServer(port = 8080, { personal = false } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   const port = Number(args.find((a) => /^\d+$/.test(a)) ?? 8080);
-  startServer(port, { personal: args.includes('--personal') });
+  const personal = args.includes('--personal');
+  const fredKey = personal ? await personalFredKey() : null;
+  if (personal) console.log(fredKey ? 'FRED 전체 찾아보기: 켜짐 (내 키, 이 컴퓨터 안에서만)' : 'FRED 전체 찾아보기: 꺼짐 (personal/config.json의 fred.key가 비어 있음)');
+  startServer(port, { personal, fredKey });
 }

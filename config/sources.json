@@ -1,5 +1,5 @@
 {
-  "_설명": "데이터 출처 주소. 공공데이터포털 주소가 바뀌면 여기만 고치면 됩니다.",
+  "_설명": "데이터 출처 주소. 공공데이터포털 주소가 바뀌면 여기만 고치면 됩니다. *Endpoints는 차례로 시험하는 후보 주소입니다.",
   "datagokr": {
     "indices": [
       "코스피",
@@ -24,6 +24,30 @@
       "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
       "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getETFPriceInfo_V3",
       "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService/getETFPriceInfo"
+    ],
+    "bondIndexEndpoints": [
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getBondMarketIndex_V3",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getBondMarketIndex",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getBondMarketIndex_V2",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService/getBondMarketIndex"
+    ],
+    "derivIndexEndpoints": [
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getDerivationProductMarketIndex_V3",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getDerivationProductMarketIndex",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getDerivationProductMarketIndex_V2",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService/getDerivationProductMarketIndex"
+    ],
+    "etnEndpoints": [
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getETNPriceInfo_V3",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getETNPriceInfo",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETNPriceInfo_V2",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService/getETNPriceInfo"
+    ],
+    "elwEndpoints": [
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getELWPriceInfo_V3",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getELWPriceInfo",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getELWPriceInfo_V2",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService/getELWPriceInfo"
     ]
   },
   "twelvedata": {
