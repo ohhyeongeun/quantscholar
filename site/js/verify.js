@@ -93,26 +93,26 @@ function claimResult() {
 function achTable() {
   const hs = S.ach.hypotheses;
   const head = hs
-    .map((x, j) => `<th><input data-h="${j}" value="${h(x)}" aria-label="가설 ${j + 1}" />${hs.length > 2 ? `<button class="mini" data-act="del-hyp" data-i="${j}" aria-label="가설 지우기">✕</button>` : ''}</th>`)
+    .map((x, j) => `<th class="ach-hyp"><div class="ach-hyp-head"><input data-h="${j}" value="${h(x)}" aria-label="가설 ${j + 1}" />${hs.length > 2 ? `<button class="mini" data-act="del-hyp" data-i="${j}" aria-label="가설 지우기">✕</button>` : ''}</div></th>`)
     .join('');
   const lvl = (k, v) => `<option value="${k}"${k === v ? ' selected' : ''}>${{ H: '높음', M: '보통', L: '낮음' }[k]}</option>`;
   const rows = S.ach.evidence
     .map(
-      (e, i) => `<tr><td><input data-e="text" data-i="${i}" value="${h(e.text)}" aria-label="증거 ${i + 1}" /></td>
-      <td><select data-e="credibility" data-i="${i}" aria-label="신빙성">${['H', 'M', 'L'].map((k) => lvl(k, e.credibility)).join('')}</select></td>
-      <td><select data-e="relevance" data-i="${i}" aria-label="관련성">${['H', 'M', 'L'].map((k) => lvl(k, e.relevance)).join('')}</select></td>
+      (e, i) => `<tr><td class="ach-ev"><textarea data-e="text" data-i="${i}" rows="3" placeholder="근거·출처·사실 내용을 입력하세요" aria-label="증거 ${i + 1}">${h(e.text)}</textarea></td>
+      <td class="ach-lvl"><select data-e="credibility" data-i="${i}" aria-label="신빙성">${['H', 'M', 'L'].map((k) => lvl(k, e.credibility)).join('')}</select></td>
+      <td class="ach-lvl"><select data-e="relevance" data-i="${i}" aria-label="관련성">${['H', 'M', 'L'].map((k) => lvl(k, e.relevance)).join('')}</select></td>
       ${hs
         .map(
-          (_, j) => `<td><select data-r="${j}" data-i="${i}" aria-label="평가">${Object.entries(ACH_LABELS)
+          (_, j) => `<td class="ach-rate"><select data-r="${j}" data-i="${i}" aria-label="평가">${Object.entries(ACH_LABELS)
             .map(([k, v]) => `<option value="${k}"${e.ratings[j] === k ? ' selected' : ''}>${v}</option>`)
             .join('')}</select></td>`
         )
         .join('')}
-      <td><button class="mini" data-act="del-ev" data-i="${i}" aria-label="증거 지우기">✕</button></td></tr>`
+      <td class="ach-del"><button class="mini" data-act="del-ev" data-i="${i}" aria-label="증거 지우기">✕</button></td></tr>`
     )
     .join('');
-  return `<div class="table-wrap"><table class="edit"><thead><tr><th>증거</th><th>신빙성</th><th>관련성</th>${head}<th></th></tr></thead><tbody>${rows}</tbody></table></div>
-    <button class="mini" data-act="add-ev">+ 증거 추가</button> <button class="mini" data-act="add-hyp">+ 가설 추가</button>`;
+  return `<div class="table-wrap"><table class="edit ach-table"><thead><tr><th class="ach-ev">증거</th><th class="ach-lvl">신빙성</th><th class="ach-lvl">관련성</th>${head}<th class="ach-del"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="ach-actions"><button class="mini" data-act="add-ev">+ 증거 추가</button> <button class="mini" data-act="add-hyp">+ 가설 추가</button></div>`;
 }
 function achResult() {
   const r = analyzeACH(S.ach);
