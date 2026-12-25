@@ -140,6 +140,7 @@ docs/models.md   모형 설명서
 docs/inquiry.md  질문 다듬기 설명과 출처
 docs/global-markets.md  해외 거래소 시세 출처별 정리
 docs/roadmap.md  OpenBB·Fincept·BIS·BlackRock·Bloomberg를 참고한 발전 계획과 라이선스
+AGENTS.md        AI 에이전트(agy, Claude, Codex, Copilot) 공통 규칙과 맡길 일
 tests/           node:test 시험
 ```
 
