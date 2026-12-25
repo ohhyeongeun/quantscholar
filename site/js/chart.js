@@ -53,7 +53,8 @@ export function mountChart(el, series, { yearly = false, unit = '', height = 260
     el.innerHTML = '<p class="hint">그릴 값이 없습니다.</p>';
     return;
   }
-  const W = 640;
+  // 상자 실제 너비로 그려 글자가 화면 크기에 따라 커지거나 작아지지 않게 합니다.
+  const W = Math.max(300, Math.round(el.clientWidth || 640));
   const H = height;
   const pad = { l: 56, r: 12, t: 12, b: 28 };
   const xs = data.flatMap((s) => s.pts.map((p) => p[0]));
