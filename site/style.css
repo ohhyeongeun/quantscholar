@@ -440,3 +440,6 @@ th.num .th-sort { text-align: right; }
 .lang { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: var(--radius-md); padding: var(--space-075) var(--space-100); font: inherit; font-size: var(--fs-sm); cursor: pointer; max-width: 9rem; }
 .lang:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
 @media (max-width: 600px) { .lang { max-width: 6.5rem; } }
+/* 영어·중국어는 기준일 문구가 길어 머리글이 두 줄로 밀리지 않게 */
+.top > .brand { flex: 1 1 0; min-width: 0; }
+.top > .top-actions { flex: 0 0 auto; }
