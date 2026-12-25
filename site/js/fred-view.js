@@ -110,7 +110,7 @@ export function mountFred(el) {
 
   function citation(source, id, units, freq) {
     return `<p class="cite">출처: ${h(source || 'FRED®')}, retrieved from FRED®, Federal Reserve Bank of St. Louis · ${h(units ?? '')}${freq ? ` · ${h(freq)}` : ''}
-      · <a href="${fredLink(id)}" target="_blank" rel="noopener">FRED에서 보기</a></p>`;
+      · <a href="${fredLink(id)}" target="_blank" rel="noopener noreferrer">FRED에서 보기</a></p>`;
   }
 
   async function setupPersonal() {
