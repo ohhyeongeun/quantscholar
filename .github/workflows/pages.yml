@@ -49,6 +49,11 @@ jobs:
           persist-credentials: false
       - name: 데이터가 없으면 예시 데이터로 채우기
         run: test -f site/data/market.json || node src/build.mjs --demo
+      - name: 새 배포의 CSS·JS를 브라우저가 바로 받게 (주소에 버전 붙이기)
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i -E "s#href=\"(tokens|style)\.css\"#href=\"\\1.css?v=$v\"#; s#src=\"js/app\.js\"#src=\"js/app.js?v=$v\"#" site/index.html
+          grep -n "?v=" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
