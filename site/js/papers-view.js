@@ -1,6 +1,7 @@
-// 논문 탭: arXiv 계량금융 새 논문과, 고전 논문의 성질을 엔진으로 다시 계산해 보는 재현표(repro.js).
+// 논문 탭: arXiv 계량금융 새 논문과 그 모형(frontier-view.js), 고전 논문의 성질을 엔진으로 다시 계산해 보는 재현표(repro.js).
 import { escapeHtml as h, ymdLabel } from './format.js';
 import { REPRO, runRepro } from './repro.js';
+import { mountFrontier } from './frontier-view.js';
 
 const PAGE = 20;
 const SRC = 'https://github.com/ohhyeongeun/quantscholar/blob/main/site/js/quant/';
@@ -26,11 +27,13 @@ export function reproHtml() {
 
 export function mountPapers(el) {
   const st = { data: null, tab: 'new', q: '', cat: '', shown: PAGE, loaded: false };
-  el.innerHTML = `<div class="view-head"><h1>논문</h1><p class="hint">계량금융 분야의 새 논문을 모으고, 고전 논문의 핵심을 이 사이트의 계산 엔진으로 확인합니다.</p></div>
-    <div class="toolbar"><div class="seg"><button type="button" data-ptab="new" class="on" aria-pressed="true">새 논문</button><button type="button" data-ptab="repro" aria-pressed="false">고전 재현</button></div>
+  el.innerHTML = `<div class="view-head"><h1>논문</h1><p class="hint">계량금융 분야의 새 논문을 모으고, 그 안의 모형을 이 사이트의 자료로 직접 계산합니다. 고전 논문의 핵심도 계산 엔진으로 확인합니다.</p></div>
+    <div class="toolbar"><div class="seg"><button type="button" data-ptab="new" class="on" aria-pressed="true">새 논문</button><button type="button" data-ptab="models" aria-pressed="false">최신 논문 모형</button><button type="button" data-ptab="repro" aria-pressed="false">고전 재현</button></div>
       <input id="pp-q" type="search" placeholder="제목·초록·저자 찾기" aria-label="논문 찾기" /><select id="pp-cat" aria-label="분야"></select><span class="hint" id="pp-count"></span></div>
-    <div id="pp-body"></div>`;
+    <div id="pp-body"></div><div id="pp-models" hidden></div>`;
   const $ = (s) => el.querySelector(s);
+  const showModels = mountFrontier($('#pp-models'));
+  let modelsReady = false;
 
   function render() {
     el.querySelectorAll('[data-ptab]').forEach((b) => {
@@ -39,6 +42,13 @@ export function mountPapers(el) {
     });
     const isNew = st.tab === 'new';
     for (const s of ['#pp-q', '#pp-cat', '#pp-count']) $(s).hidden = !isNew;
+    $('#pp-body').hidden = st.tab === 'models';
+    $('#pp-models').hidden = st.tab !== 'models';
+    if (st.tab === 'models') {
+      if (!modelsReady) showModels();
+      modelsReady = true;
+      return;
+    }
     if (!isNew) {
       $('#pp-body').innerHTML = reproHtml();
       return;

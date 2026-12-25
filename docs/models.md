@@ -68,6 +68,22 @@
 
 참고: Hull (이색옵션, 확률변동성, 점프); Black (1976), Garman & Kohlhagen (1983), Merton (1976), Heston (1993), Reiner & Rubinstein (1991).
 
+## 2-2. 최신 논문의 모형 (`frontier-options.js`, `frontier-portfolio.js`)
+
+2026년 12월 arXiv에 올라온 논문에서 식을 읽어 새로 짰습니다. 모두 동료 심사 전의 논문입니다. 대조표는 `site/js/frontier.js`에 있고 `tests/frontier.test.mjs`와 화면이 함께 씁니다.
+
+| 논문 | 함수 | 대조 | 논문과 다른 점 |
+|---|---|---|---|
+| [2612.39067](https://arxiv.org/abs/2612.39067) 경계까지의 거리 | `driftMonitor` | 4/4 | 5년 대신 1년 기록, 등위 회귀 보정 없음 |
+| [2612.41262](https://arxiv.org/abs/2612.41262) 자산배분의 열역학 | `freeEnergyPortfolio` | 4/5 | 온도의 단위는 자산 변동성의 평균으로 해석. 수익률 온도 예제는 (.545, .417, .038)로 논문의 (.57, .42, 0)과 다름 |
+| [2612.08778](https://arxiv.org/abs/2612.08778) 위험 척도별 위험 예산 | `riskBudget` | 성질 2/2 | 논문 자료가 없어 표는 재현하지 못함. 커널은 정규, 폭은 실버만 규칙 |
+| [2612.21867](https://arxiv.org/abs/2612.21867) 변동성 스왑 | `volSwapStrike` | 3/3 | 석 달이 넘는 만기는 논문의 확인 범위 밖 |
+| [2612.34912](https://arxiv.org/abs/2612.34912) 바실리에 SSVI | `fitBssvi` | 4/4 | 만기별로 따로 맞춤. 만기 사이 조건과 q 확장형은 없음 |
+| [2612.26498](https://arxiv.org/abs/2612.26498) 버뮤다 풋 상한 | `bermudanPutBound` | 3/3 | 선형계획 대신 황금분할. 배당·금리는 정해진 현금흐름으로 봄 |
+| [2612.07739](https://arxiv.org/abs/2612.07739) 비트코인 준비금 우선주 | `perpetualPreferred` | 4/4 | 값은 사용자가 넣음 |
+
+자유에너지 논문은 CC BY-NC-ND라 글과 그림은 쓰지 않고 식만 구현했습니다.
+
 ## 3. 채권 (`bonds.js`)
 
 - **가격**: 이표 C/f를 f번씩 받는 채권의 가격 = Σ (C/f)/(1+y/f)ᵏ + 액면/(1+y/f)ⁿ.

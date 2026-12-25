@@ -46,6 +46,7 @@
 
 **논문 (arXiv q-fin)**
 - 계량금융 8개 분야의 새 논문을 모아 검색합니다.
+- 최신 논문 모형: 2026년 12월 arXiv 논문 일곱 편(변동성 스왑, 바실리에 SSVI, 버뮤다 풋 상한, 경계까지의 거리, 자산배분의 열역학, 위험 척도별 위험 예산, 비트코인 준비금 우선주)의 식을 직접 구현해 사이트 자료로 계산합니다. 논문에 실린 숫자와의 대조표를 함께 보여 줍니다.
 - 고전 재현: 블랙–숄즈(1973)부터 위험균형(2010)까지 8편의 핵심 결과를 브라우저에서 바로 다시 계산해 맞는지 보여 줍니다.
 
 **모의투자**
@@ -121,7 +122,7 @@ Node 22 이상이 필요합니다. 설치할 패키지는 없습니다.
 ```bash
 npm run build:demo   # 예시 데이터로 site/data/*.json 만들기 (네트워크 안 씀)
 npm run serve        # http://127.0.0.1:8080
-npm test             # 시험 172개
+npm test             # 시험 188개
 ```
 
 예시 데이터는 이름 뒤에 "(예시)"가 붙은 가짜 종목이고, 화면 위에 예시라는 띠가 뜹니다.
@@ -138,6 +139,8 @@ npm test             # 시험 172개
 | 논문 | [arXiv API](https://info.arxiv.org/help/api/index.html) | 없음. 제목·저자·초록만 저장하고 본문은 링크합니다 |
 | 나라별 국채 금리, 미국 국채 목록 | [미국 재무부](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve), [Fiscal Data](https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/), [일본 재무성](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm), [분데스방크](https://www.bundesbank.de/en/statistics/money-and-capital-markets/interest-rates-and-yields), [노르웨이 중앙은행](https://www.norges-bank.no/en/topics/Statistics/Interest-rates/) | 없음 |
 | 대만 주식, 지수 선물·옵션 | 대만 정부 데이터 포털 [11549](https://data.gov.tw/dataset/11549), [11370](https://data.gov.tw/dataset/11370), [11319](https://data.gov.tw/dataset/11319), [11320](https://data.gov.tw/dataset/11320), [11321](https://data.gov.tw/dataset/11321) | 없음. 출처 표시 |
+| 환율 29개 통화 | [유럽중앙은행](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) 기준환율 | 없음 |
+| 미국 상장 세계 기업 종가 (선택, 2주~한 달 늦음) | [SEC 결제 불이행 자료](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data) | `SEC_USER_AGENT`("이름 연락처"). SEC가 연락처 없는 자동 접속을 막습니다 |
 | 한국 채권 (선택) | [공공데이터포털 금융위원회 채권시세정보](https://www.data.go.kr/data/15094784/openapi.do) | 한국 종목과 같은 인증키, 활용신청 따로 |
 | 뉴스 | `config/feeds.json`의 각 언론사 RSS | 없음. 제목·링크·시간만 저장하고 본문은 저장하지 않습니다 |
 

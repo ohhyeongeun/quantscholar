@@ -9,6 +9,10 @@ import { INDUSTRIES, mergeStocks, normalizeDerivatives, pickIndices, rocDate, th
 import { fetchKrBonds, normalizeKrBond } from '../src/providers/krbonds.mjs';
 import { buildMarkets } from '../src/build.mjs';
 import { curveTable, tenorLabel } from '../site/js/bonds-view.js';
+import { deflateRawSync } from 'node:zlib';
+import { parseEcb, toKrw } from '../src/providers/ecbfx.mjs';
+import { fetchUsListed, halfMonths, unzipFirst } from '../src/providers/uslisted.mjs';
+import { fxHtml, usListedHtml } from '../site/js/fx-view.js';
 import { filterTaiwan } from '../site/js/taiwan-view.js';
 import { EXTRA_DEFAULTS, PRICERS } from '../site/js/quant/pricers.js';
 import { MODEL_INFO, STRATEGIES } from '../site/js/deriv-view.js';
@@ -105,7 +109,7 @@ test('갱신: 못 받은 자료는 지난번 파일을 그대로 두고, 키를 
     throw new Error(`막힘 ${url}`);
   };
   const done = await buildMarkets({ out, env: { DATA_GO_KR_KEY: 'SECRETKEY' }, fetchImpl, log: (s) => logs.push(s), today: new Date('2026-12-25T00:00:00Z') });
-  assert.deepEqual(done, { bonds: true, taiwan: false, derivatives: false });
+  assert.deepEqual(done, { bonds: true, taiwan: false, derivatives: false, fx: false, uslisted: false });
   const b = JSON.parse(await readFile(join(out, 'bonds.json'), 'utf8'));
   assert.deepEqual(b.curves.map((c) => c.id), ['US']);
   assert.equal(await readFile(join(out, 'taiwan.json'), 'utf8'), '{"old":true}');
@@ -130,4 +134,59 @@ test('화면: 채권 표, 만기 이름, 대만 종목 거르기, 모형 설명'
   assert.deepEqual(Object.keys(MODEL_INFO), Object.keys(PRICERS));
   assert.ok(Object.values(PRICERS).every((p) => p.extra.every((k) => k in EXTRA_DEFAULTS)));
   assert.equal(Object.keys(STRATEGIES).length, 6);
+});
+
+test('환율: 유로 환율 둘을 나눠 원화 값을 만들고, 빠진 통화는 뺀다', () => {
+  const day = (d, usd, krw) => `<Cube time="${d}"><Cube currency="USD" rate="${usd}"/><Cube currency="JPY" rate="170"/><Cube currency="KRW" rate="${krw}"/></Cube>`;
+  const days = parseEcb(`<Cube>${day('2026-12-24', 1.07, 1498)}${day('2026-12-23', 1.0, 1400)}</Cube>`);
+  assert.deepEqual(days.map((d) => d.date), ['2026-12-23', '2026-12-24']);
+  const fx = toKrw(days);
+  const of = (c) => fx.items.find((x) => x.code === c);
+  assert.equal(fx.date, '2026-12-24');
+  assert.ok(Math.abs(of('USD').krw - 1400) < 1e-9 && Math.abs(of('USD').change) < 1e-12);
+  assert.ok(Math.abs(of('JPY').krw - (1498 / 170) * 100) < 1e-9);
+  assert.ok(Math.abs(of('EUR').change - 0.07) < 1e-12);
+  assert.equal(of('GBP'), undefined);
+  assert.ok(fxHtml(fx).includes('미국 달러'));
+});
+
+/** 시험용 ZIP 하나 만들기 */
+function zip(text) {
+  const [name, body] = [Buffer.from('a.txt'), deflateRawSync(Buffer.from(text))];
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(name.length, 26);
+  const dirRow = Buffer.alloc(46);
+  dirRow.writeUInt32LE(0x02014b50, 0);
+  dirRow.writeUInt16LE(8, 10);
+  dirRow.writeUInt32LE(body.length, 20);
+  dirRow.writeUInt16LE(name.length, 28);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt32LE(local.length + name.length + body.length, 16);
+  return Buffer.concat([local, name, body, dirRow, name, end]);
+}
+
+test('미국 상장 세계 기업: 적힌 값은 전날 종가라 앞 결제일로 옮기고, 아직 없는 반달은 건너뛴다', async () => {
+  assert.deepEqual(halfMonths(new Date('2026-01-10T00:00:00Z'), 3), ['202601a', '202512b', '202512a']);
+  const head = 'SETTLEMENT DATE|CUSIP|SYMBOL|QUANTITY (FAILS)|DESCRIPTION|PRICE\n';
+  const files = {
+    '202611b': `${head}20261117|1|AAPL|5|APPLE INC|210.00\n20261118|1|AAPL|5|APPLE INC|220.00\n20261118|2|ZZZZ|5|OTHER|.\n`,
+    '202611a': `${head}20261113|1|AAPL|5|APPLE INC|.\n20261116|1|AAPL|5|APPLE INC|200.00\n`
+  };
+  const asked = [];
+  const fetchImpl = async (url, { headers }) => {
+    asked.push(headers['User-Agent']);
+    const f = files[/cnsfails(\w+)\.zip/.exec(url)[1]];
+    return f ? { ok: true, status: 200, arrayBuffer: async () => { const b = zip(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } } : { ok: false, status: 404 };
+  };
+  const companies = [{ ticker: 'AAPL', name: 'Apple', country: 'USA' }, { ticker: 'NONE', name: 'None', country: 'USA' }];
+  const d = await fetchUsListed({ companies, userAgent: 'test', fetchImpl, today: new Date('2026-12-25T00:00:00Z') });
+  assert.equal(d.items.length, 1);
+  assert.deepEqual([d.date, d.items[0].close, d.items[0].from], ['2026-11-17', 220, '2026-11-13']);
+  assert.ok(Math.abs(d.items[0].change - 0.1) < 1e-12);
+  assert.ok(asked.every((x) => x === 'test'));
+  assert.ok(usListedHtml(d, () => '미국').includes('Apple'));
+  await assert.rejects(fetchUsListed({ companies, userAgent: 'x', fetchImpl: async () => ({ ok: false, status: 403 }) }), /403/);
+  assert.throws(() => unzipFirst(Buffer.from('<html>막힘</html>')), /ZIP/);
 });

@@ -89,6 +89,8 @@ main { padding: var(--space-250) var(--space-250) var(--space-600); max-width: v
 .spark.up path { stroke: rgb(var(--up)); }
 .spark.down path { stroke: rgb(var(--down)); }
 .spark.flat path { stroke: rgb(var(--flat)); }
+td .spark { width: 100px; height: 24px; }
+.table-wrap.tall { max-height: 440px; overflow: auto; }
 .chg { font-variant-numeric: tabular-nums; }
 .chg.up, .up { color: rgb(var(--up)); }
 .chg.down, .down { color: rgb(var(--down)); }
@@ -175,7 +177,7 @@ td small { color: var(--muted); font-size: var(--fs-xs); }
 .fld.narrow { max-width: 260px; }
 .fld.wide { grid-column: 1 / -1; display: block; }
 .fld.wide input, .fld.wide textarea { width: 100%; font-size: var(--fs-md); }
-.fld select, .fld textarea, .fld.wide input { min-height: var(--size-control); padding: var(--space-075) var(--space-100); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; font-size: var(--fs-md); }
+.fld select, .fld textarea, .fld.wide input, #pp-models .fld input { min-height: var(--size-control); padding: var(--space-075) var(--space-100); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; font-size: var(--fs-md); }
 .fld.chk { flex-direction: row; align-items: center; gap: var(--space-075); }
 .lab input, .lab textarea, .lab select {
   padding: var(--space-075) var(--space-100);
@@ -385,7 +387,9 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
 .forecast .fc-slot .cite { margin-top: var(--space-100); }
 
 /* 위험 한 장 */
-#view-risk .fields { align-items: end; }
+#view-risk .fields, #pp-models .fields { align-items: end; }
+#pp-models .fields { margin-top: var(--space-150); }
+@media (min-width: 700px) { #pp-models .chips { flex-wrap: wrap; } }
 #view-risk .fields .fld:first-child { grid-column: span 2; }
 #view-risk .bar i { background: var(--c1); }
 

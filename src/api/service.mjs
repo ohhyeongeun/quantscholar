@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { FIELDS, MARKETS, screen } from '../../site/js/screen.js';
 import { searchStocks } from '../../site/js/format.js';
 import { REPRO, runRepro } from '../../site/js/repro.js';
+import { FRONTIER, runChecks } from '../../site/js/frontier.js';
 import { filterTaiwan } from '../../site/js/taiwan-view.js';
 import { BARRIERS, EXTRA_DEFAULTS, PRICERS, priceOption } from '../../site/js/quant/pricers.js';
 import * as Q from '../../site/js/quant/index.js';
@@ -57,6 +58,16 @@ const pick = (s, date) => ({
   currency: s.m === 'US' ? (s.cur ?? 'USD') : 'KRW',
   date
 });
+
+/** 1년 종가 기록이 있는 종목만 고릅니다. */
+async function pickStocks(read, symbols) {
+  const by = new Map((await read('risk')).stocks.map((s) => [s.c, s]));
+  const codes = [...new Set(symbols.split(','))];
+  const bad = codes.filter((c) => !by.has(c));
+  if (bad.length) throw new ApiError(422, `1년 기록이 없는 종목입니다: ${bad.join(', ')}`);
+  if (codes.length < 2) throw new ApiError(422, '서로 다른 종목이 두 개 이상 필요합니다');
+  return codes.map((c) => by.get(c));
+}
 
 export const ROUTES = [
   {
@@ -175,6 +186,12 @@ export const ROUTES = [
     }
   },
   {
+    path: '/research/models', tool: 'research_models', tag: '연구', summary: '최신 arXiv 논문의 모형 목록과 논문 값과의 대조',
+    async run() {
+      return FRONTIER.flatMap((m) => runChecks(m).map((c) => ({ paper: `${m.authors} (${m.published.slice(0, 4)}) ${m.title}`, url: `https://arxiv.org/abs/${m.arxiv}`, claim: c.label, value: c.value, expected: c.paper, tolerance: c.tol, ok: c.ok, own_check: c.own, function: m.fn })));
+    }
+  },
+  {
     path: '/company/list', tool: 'company_list', tag: '기업', summary: '미국 기업 재무 비율 비교 (SEC EDGAR)',
     async run(_, read) {
       const { items } = await read('company/index');
@@ -241,6 +258,20 @@ export const ROUTES = [
     }
   },
   {
+    path: '/currency/rates', tool: 'currency_rates', tag: '경제', summary: '유럽중앙은행 기준환율로 계산한 원화 환율',
+    async run(_, read) {
+      const { date, items } = await read('fx');
+      return items.map((x) => ({ currency: x.code, unit: x.unit, krw: x.krw, change_percent: x.change, change_percent_20d: x.change20, date }));
+    }
+  },
+  {
+    path: '/equity/us-delayed', tool: 'us_listed_delayed', tag: '주식', summary: '미국에 상장된 세계 기업 종가 (SEC 자료, 2주~한 달 늦음)',
+    async run(_, read) {
+      const { items } = await read('uslisted');
+      return items.map((x) => ({ symbol: x.ticker, name: x.name, country: x.country, close: x.close, currency: 'USD', change_percent: x.change, period_start: x.from, date: x.date }));
+    }
+  },
+  {
     path: '/equity/taiwan', tool: 'taiwan_equities', tag: '주식', summary: '대만 상장·장외 보통주 하루 시세',
     params: { query: str('이름이나 코드', { default: '' }), exchange: str('거래소', { enum: ['TWSE', 'TPEx'] }), limit: int('최대 개수', 50) },
     async run({ query, exchange, limit }, read) {
@@ -280,6 +311,65 @@ export const ROUTES = [
     required: ['spot', 'strike', 'years'],
     async run(a) {
       return { model: a.model, type: a.type, ...priceOption(a.model, { type: a.type, S: a.spot, K: a.strike, T: a.years, r: a.rate, q: a.dividend, sigma: a.volatility, sigmaN: a.normal_volatility, payout: a.payout, H: a.barrier, barrier: a.barrier_type, n: a.observations, lambda: a.jumps_per_year, jumpMean: a.jump_mean, jumpVol: a.jump_volatility, kappa: a.kappa, theta: a.theta, xi: a.xi, rho: a.rho }) };
+    }
+  },
+  {
+    path: '/derivatives/smile', tool: 'option_smile_models', tag: '파생', summary: '대만 지수옵션 만기별 변동성 스왑 행사가와 바실리에 SSVI (arXiv 2612.21867, 2612.34912)',
+    async run(_, read) {
+      const d = await read('derivatives');
+      return d.options.chains.map((c) => {
+        const m = Q.chainModels(c);
+        return { contract: m.month, expiration: m.expiry, days: m.days, implied_forward: m.F, atm_volatility: m.atm.atm, atm_skew: m.atm.skew, atm_curvature: m.atm.curvature, volatility_swap_strike: m.swap.corrected, ssvi_theta: m.smile.theta, ssvi_rho: m.smile.rho, ssvi_phi: m.smile.phi, butterfly_bound: m.smile.bound, fit_error: m.smile.rmse, date: d.date };
+      });
+    }
+  },
+  {
+    path: '/derivatives/bermudan-bound', tool: 'bermudan_put_bound', tag: '파생', summary: '대만 지수옵션 스마일과 맞는 버뮤다 풋의 가장 높은 값 (arXiv 2612.26498)',
+    params: { strike: num('행사가 (선도가격의 70~130%)', { exclusiveMinimum: 0 }), contract: str('첫 행사일의 만기 (예: 202701)', { pattern: '^\\d{6}\\w{0,2}$' }), dates: { type: 'integer', description: '행사일 수', default: 3, minimum: 2, maximum: 4 } }, required: ['strike'],
+    async run({ strike, contract, dates }, read) {
+      const d = await read('derivatives');
+      const { chains } = d.options;
+      const at = contract ? chains.findIndex((c) => c.month === contract) : Math.max(0, chains.findIndex((c) => c.days >= 20));
+      if (at < 0 || chains.length - at < 2) throw new ApiError(404, `그 만기로는 계산할 수 없습니다. 있는 만기: ${chains.slice(0, -1).map((x) => x.month).join(', ')}`);
+      const used = chains.slice(at, at + dates).map(Q.chainModels);
+      if (!(strike > used[0].F * 0.7 && strike < used[0].F * 1.3)) throw new ApiError(422, '행사가는 선도가격의 70~130% 안이어야 합니다');
+      const r = Q.bermudanFromSmiles({ expiries: used, K: strike });
+      return { upper_bound: r.value, best_european: r.bestEuropean, calendar_repair: r.lifted, dates: used.map((m, i) => ({ contract: m.month, expiration: m.expiry, european_put: r.european[i], exercised_by: r.exercised[i] ?? null })), date: d.date };
+    }
+  },
+  {
+    path: '/quant/drift', tool: 'drift_monitor', tag: '계산', summary: '경계까지의 거리와 넘을 확률이 큰 한국 종목 (arXiv 2612.39067)',
+    params: { review_days: { type: 'integer', description: '다시 살펴보는 기간(거래일)', default: 20, minimum: 5, maximum: 60 }, target: num('그 안에 경계를 넘을 목표 확률', { default: 0.1, minimum: 0.01, maximum: 0.5 }), horizon: { type: 'integer', description: '앞으로 볼 기간(거래일)', default: 5, minimum: 1, maximum: 30 }, limit: int('최대 개수', 20, 60) },
+    async run({ review_days: T, target: alpha, horizon: h, limit }, read) {
+      const d = await read('risk');
+      const r = Q.driftMonitor(d.stocks, { T, alpha, h });
+      return { check: r.check, items: r.rows.slice(0, limit).map((x) => ({ symbol: x.code, name: x.name, cycle_start: iso(d.dates[x.start]), move: x.move, lower_boundary: x.down, upper_boundary: x.up, distance: x.distance, crossing_probability: x.probability, median_days: x.median })), date: iso(d.dates[d.dates.length - 1]) };
+    }
+  },
+  {
+    path: '/quant/risk-budget', tool: 'risk_budget_metrics', tag: '계산', summary: '위험 척도 여섯 가지로 구한 위험균형 비중 (arXiv 2612.08778)',
+    params: { symbols: str('종목 코드 2~15개를 쉼표로 (시가총액 상위 60종목)', { maxLength: 200, pattern: '^[0-9A-Za-z]+(,[0-9A-Za-z]+){1,14}$' }) }, required: ['symbols'],
+    async run({ symbols }, read) {
+      const top = await pickStocks(read, symbols);
+      return Q.compareRiskBudgets(Q.returnsOf(top).series).map((r) => ({ metric: r.metric, moved_from_std: r.moved, largest_gap: r.gap, weights: Object.fromEntries(top.map((s, i) => [s.c, r.weights[i]])) }));
+    }
+  },
+  {
+    path: '/quant/free-energy', tool: 'free_energy_portfolio', tag: '계산', summary: '두 온도로 나누는 비중. 기대수익률은 0으로 둠 (arXiv 2612.41262)',
+    params: { symbols: str('종목 코드 2~15개를 쉼표로 (시가총액 상위 60종목)', { maxLength: 200, pattern: '^[0-9A-Za-z]+(,[0-9A-Za-z]+){1,14}$' }), risk_aversion: num('위험 회피', { default: 1, minimum: 0, maximum: 10 }), allocation_temperature: num('할당 온도', { default: 1, minimum: 0, maximum: 100 }), return_temperature: num('수익률 온도', { default: 0, minimum: 0, maximum: 10 }) }, required: ['symbols'],
+    async run(a, read) {
+      const top = await pickStocks(read, a.symbols);
+      const { series, cov } = Q.returnsOf(top);
+      const r = Q.freeEnergyPortfolio({ mu: top.map(() => 0), cov, B: a.risk_aversion, tAlloc: a.allocation_temperature, tReturn: a.return_temperature, tails: Q.tailCumulants(series) });
+      return { weights: Object.fromEntries(top.map((s, i) => [s.c, r.weights[i]])), volatility: r.volatility, effective_assets: r.effective, tail_skew: r.skew, tail_kurtosis: r.kurt };
+    }
+  },
+  {
+    path: '/quant/perpetual-preferred', tool: 'perpetual_preferred', tag: '계산', summary: '비트코인 준비금 영구 우선주의 값과 하한까지의 거리 (arXiv 2612.07739)',
+    params: { coverage_years: num('준비금 ÷ 한 해 배당', { minimum: 1 }), dividend: num('액면 100에 대한 한 해 배당', { exclusiveMinimum: 0, default: 10 }), volatility: num('준비금의 변동성', { exclusiveMinimum: 0, maximum: 5, default: 0.5 }), rate: num('할인율', { exclusiveMinimum: 0, maximum: 1, default: 0.044 }), loss_rate: num('하한에 닿을 때 잃는 비율', { minimum: 0, maximum: 1, default: 1 }), years: num('살펴볼 기간(년)', { exclusiveMinimum: 0, maximum: 100, default: 5 }) }, required: ['coverage_years'],
+    async run(a) {
+      const v = Q.perpetualPreferred({ cover: a.coverage_years, dividend: a.dividend, sigma: a.volatility, r: a.rate, lossRate: a.loss_rate, T: a.years });
+      return { price: v.price, perpetuity_value: v.ceiling, current_yield: Number.isFinite(v.currentYield) ? v.currentYield : null, distance_to_breach: v.distance, breach_probability: v.breachProbability, beta: v.beta };
     }
   },
   {

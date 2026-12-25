@@ -16,7 +16,8 @@ export const MODELS = {
   'research.paper': '논문 제목·초록',
   'fixedincome.curve': '나라별 국채 수익률 곡선',
   'fixedincome.bond': '채권 한 종목(표면이율·만기·시세)',
-  'derivatives.quote': '선물·옵션 결제가'
+  'derivatives.quote': '선물·옵션 결제가',
+  'currency.rate': '환율(하루)'
 };
 
 // use: public = 공개 사이트에 씀, personal = 내 컴퓨터(개인용 모드)에서만, off = 넣지 않음
@@ -37,6 +38,8 @@ export const PROVIDERS = [
   { id: 'twse', name: '대만증권거래소·타이베이거래소', models: ['equity.quote', 'index.quote'], use: 'public', credential: null, license: '대만 정부 데이터 개방 라이선스 1.0(출처 표시)', url: 'https://data.gov.tw/dataset/11549' },
   { id: 'taifex', name: '대만선물거래소', models: ['derivatives.quote'], use: 'public', credential: null, license: '대만 정부 데이터 개방 라이선스 1.0(출처 표시)', url: 'https://data.gov.tw/dataset/11320' },
   { id: 'datagokr-bond', name: '공공데이터포털 금융위원회 채권시세정보', models: ['fixedincome.bond'], use: 'public', credential: 'DATA_GO_KR_KEY', license: '공공누리 제1유형(출처표시)', url: 'https://www.data.go.kr/data/15094784/openapi.do' },
+  { id: 'ecb-fx', name: '유럽중앙은행 유로 기준환율', models: ['currency.rate'], use: 'public', credential: null, license: '출처를 밝히면 자유 이용(계산한 값은 그 사실을 표시)', url: 'https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html' },
+  { id: 'sec-ftd', name: 'SEC 결제 불이행 자료의 종가(미국 상장 세계 기업)', models: ['equity.quote'], use: 'public', credential: 'SEC_USER_AGENT', license: '미국 정부 공개 자료. 2주~한 달 늦음', url: 'https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data' },
   { id: 'openbb', name: 'OpenBB Open Data Platform (내 컴퓨터의 openbb-api)', models: ['equity.quote'], use: 'personal', credential: null, license: '연결한 공급자의 약관을 따름', url: 'https://github.com/OpenBB-finance/OpenBB' },
   { id: 'finnhub', name: 'Finnhub', models: ['equity.quote'], use: 'personal', credential: '개인 키', license: '무료 요금제는 개인 용도만, 재배포 금지', url: 'https://finnhub.io/terms-of-service' },
   { id: 'jquants', name: 'J-Quants (일본거래소그룹)', models: ['equity.quote'], use: 'personal', credential: '개인 키', license: '데이터 공개·배포·공유 금지, 자기 키로 자기 컴퓨터에서만', url: 'https://jpx-jquants.com/ja/help/usage' },
@@ -48,7 +51,8 @@ export const PROVIDERS = [
   { id: 'ecb', name: '유럽중앙은행 유로 지역 국채 곡선', models: [], use: 'off', credential: null, license: '재사용은 되지만 시험할 때 응답이 자주 끊겨 뺌', url: 'https://data.ecb.europa.eu/' },
   { id: 'boc', name: '캐나다은행 국채 금리', models: [], use: 'off', credential: null, license: '원자료가 다른 회사(CanDeal) 것이라 재배포 불가', url: 'https://www.bankofcanada.ca/terms/' },
   { id: 'riksbank', name: '스웨덴 중앙은행 국채 금리', models: [], use: 'off', credential: null, license: '재배포 조건을 확인하지 못함', url: 'https://www.riksbank.se/en-gb/statistics/' },
-  { id: 'yahoo', name: '야후 파이낸스', models: [], use: 'off', credential: null, license: '약관상 자동 수집 금지', url: null }
+  { id: 'yahoo', name: '야후 파이낸스', models: [], use: 'off', credential: null, license: '약관상 허락 없는 자동 수집은 목적과 관계없이 금지', url: 'https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html' },
+  { id: 'google-finance', name: '구글 파이낸스', models: [], use: 'off', credential: null, license: '공개 API 없음. 저장·복제·재배포 금지', url: 'https://www.google.com/googlefinance/disclaimer/' }
 ];
 
 export const USE_LABEL = { public: '공개 사이트', personal: '내 컴퓨터만', off: '넣지 않음' };

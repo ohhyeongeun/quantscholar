@@ -18,4 +18,6 @@ export * from './riskdesk.js';
 export * from './fairvalue.js';
 export * from './derivatives.js';
 export * from './pricers.js';
+export * from './frontier-options.js';
+export * from './frontier-portfolio.js';
 export const VERSION = '0.4.0';

@@ -24,6 +24,9 @@ https://creativecommons.org/licenses/by/4.0/
 - Norges Bank, Government bonds and Treasury bills (출처 표시).
 - 臺灣證券交易所, 證券櫃檯買賣中心, 臺灣期貨交易所: 政府資料開放授權條款 第1版 (https://data.gov.tw/license). 업종 이름은 한국어로 옮겼고 등락률·시가총액·내재변동성은 계산한 값입니다.
 - 공공데이터포털 금융위원회 채권시세정보 (공공누리 제1유형, 선택).
+- Source: European Central Bank, euro foreign exchange reference rates. 원화 값은 유로 환율 둘을 나눠 계산한 것입니다.
+- U.S. Securities and Exchange Commission, Fails-to-Deliver Data (미국 정부 공개 자료, 선택). 종가의 정확성은 SEC가 보장하지 않습니다.
+- 야후 파이낸스와 구글 파이낸스는 약관이 자동 수집이나 저장·재배포를 막아 쓰지 않습니다.
 뉴스는 각 언론사 RSS의 제목과 링크만 저장하며, 기사 본문은 저장하지 않습니다.
 
 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없습니다.

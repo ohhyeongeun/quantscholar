@@ -736,6 +736,46 @@
     }
    }
   },
+  "/api/v1/research/models": {
+   "get": {
+    "operationId": "research_models",
+    "tags": [
+     "연구"
+    ],
+    "summary": "최신 arXiv 논문의 모형 목록과 논문 값과의 대조",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/company/list": {
    "get": {
     "operationId": "company_list",
@@ -1205,6 +1245,86 @@
     }
    }
   },
+  "/api/v1/currency/rates": {
+   "get": {
+    "operationId": "currency_rates",
+    "tags": [
+     "경제"
+    ],
+    "summary": "유럽중앙은행 기준환율로 계산한 원화 환율",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/equity/us-delayed": {
+   "get": {
+    "operationId": "us_listed_delayed",
+    "tags": [
+     "주식"
+    ],
+    "summary": "미국에 상장된 세계 기업 종가 (SEC 자료, 2주~한 달 늦음)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/equity/taiwan": {
    "get": {
     "operationId": "taiwan_equities",
@@ -1621,6 +1741,459 @@
        "minimum": -1,
        "maximum": 1,
        "default": -0.6
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/derivatives/smile": {
+   "get": {
+    "operationId": "option_smile_models",
+    "tags": [
+     "파생"
+    ],
+    "summary": "대만 지수옵션 만기별 변동성 스왑 행사가와 바실리에 SSVI (arXiv 2612.21867, 2612.34912)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/derivatives/bermudan-bound": {
+   "get": {
+    "operationId": "bermudan_put_bound",
+    "tags": [
+     "파생"
+    ],
+    "summary": "대만 지수옵션 스마일과 맞는 버뮤다 풋의 가장 높은 값 (arXiv 2612.26498)",
+    "parameters": [
+     {
+      "name": "strike",
+      "in": "query",
+      "required": true,
+      "description": "행사가 (선도가격의 70~130%)",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     {
+      "name": "contract",
+      "in": "query",
+      "required": false,
+      "description": "첫 행사일의 만기 (예: 202701)",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^\\d{6}\\w{0,2}$"
+      }
+     },
+     {
+      "name": "dates",
+      "in": "query",
+      "required": false,
+      "description": "행사일 수",
+      "schema": {
+       "type": "integer",
+       "default": 3,
+       "minimum": 2,
+       "maximum": 4
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quant/drift": {
+   "get": {
+    "operationId": "drift_monitor",
+    "tags": [
+     "계산"
+    ],
+    "summary": "경계까지의 거리와 넘을 확률이 큰 한국 종목 (arXiv 2612.39067)",
+    "parameters": [
+     {
+      "name": "review_days",
+      "in": "query",
+      "required": false,
+      "description": "다시 살펴보는 기간(거래일)",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 5,
+       "maximum": 60
+      }
+     },
+     {
+      "name": "target",
+      "in": "query",
+      "required": false,
+      "description": "그 안에 경계를 넘을 목표 확률",
+      "schema": {
+       "type": "number",
+       "default": 0.1,
+       "minimum": 0.01,
+       "maximum": 0.5
+      }
+     },
+     {
+      "name": "horizon",
+      "in": "query",
+      "required": false,
+      "description": "앞으로 볼 기간(거래일)",
+      "schema": {
+       "type": "integer",
+       "default": 5,
+       "minimum": 1,
+       "maximum": 30
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 60
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quant/risk-budget": {
+   "get": {
+    "operationId": "risk_budget_metrics",
+    "tags": [
+     "계산"
+    ],
+    "summary": "위험 척도 여섯 가지로 구한 위험균형 비중 (arXiv 2612.08778)",
+    "parameters": [
+     {
+      "name": "symbols",
+      "in": "query",
+      "required": true,
+      "description": "종목 코드 2~15개를 쉼표로 (시가총액 상위 60종목)",
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "pattern": "^[0-9A-Za-z]+(,[0-9A-Za-z]+){1,14}$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quant/free-energy": {
+   "get": {
+    "operationId": "free_energy_portfolio",
+    "tags": [
+     "계산"
+    ],
+    "summary": "두 온도로 나누는 비중. 기대수익률은 0으로 둠 (arXiv 2612.41262)",
+    "parameters": [
+     {
+      "name": "symbols",
+      "in": "query",
+      "required": true,
+      "description": "종목 코드 2~15개를 쉼표로 (시가총액 상위 60종목)",
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "pattern": "^[0-9A-Za-z]+(,[0-9A-Za-z]+){1,14}$"
+      }
+     },
+     {
+      "name": "risk_aversion",
+      "in": "query",
+      "required": false,
+      "description": "위험 회피",
+      "schema": {
+       "type": "number",
+       "default": 1,
+       "minimum": 0,
+       "maximum": 10
+      }
+     },
+     {
+      "name": "allocation_temperature",
+      "in": "query",
+      "required": false,
+      "description": "할당 온도",
+      "schema": {
+       "type": "number",
+       "default": 1,
+       "minimum": 0,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "return_temperature",
+      "in": "query",
+      "required": false,
+      "description": "수익률 온도",
+      "schema": {
+       "type": "number",
+       "default": 0,
+       "minimum": 0,
+       "maximum": 10
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quant/perpetual-preferred": {
+   "get": {
+    "operationId": "perpetual_preferred",
+    "tags": [
+     "계산"
+    ],
+    "summary": "비트코인 준비금 영구 우선주의 값과 하한까지의 거리 (arXiv 2612.07739)",
+    "parameters": [
+     {
+      "name": "coverage_years",
+      "in": "query",
+      "required": true,
+      "description": "준비금 ÷ 한 해 배당",
+      "schema": {
+       "type": "number",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "dividend",
+      "in": "query",
+      "required": false,
+      "description": "액면 100에 대한 한 해 배당",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "default": 10
+      }
+     },
+     {
+      "name": "volatility",
+      "in": "query",
+      "required": false,
+      "description": "준비금의 변동성",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "maximum": 5,
+       "default": 0.5
+      }
+     },
+     {
+      "name": "rate",
+      "in": "query",
+      "required": false,
+      "description": "할인율",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "maximum": 1,
+       "default": 0.044
+      }
+     },
+     {
+      "name": "loss_rate",
+      "in": "query",
+      "required": false,
+      "description": "하한에 닿을 때 잃는 비율",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 1
+      }
+     },
+     {
+      "name": "years",
+      "in": "query",
+      "required": false,
+      "description": "살펴볼 기간(년)",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "maximum": 100,
+       "default": 5
       }
      }
     ],

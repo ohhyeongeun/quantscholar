@@ -2,7 +2,7 @@
 // 데이터를 모아 site/data/*.json을 만듭니다.
 //   node src/build.mjs            인증키가 있는 부분은 실제 데이터, 없는 부분은 예시 데이터
 //   node src/build.mjs --demo     모두 예시 데이터 (네트워크를 쓰지 않음)
-//   node src/build.mjs --only companies,papers,bonds,taiwan,derivatives   키가 필요 없는 자료만 골라 다시 받기(다른 파일은 그대로)
+//   node src/build.mjs --only companies,papers,bonds,taiwan,derivatives,fx,uslisted   키가 필요 없는 자료만 골라 다시 받기(다른 파일은 그대로)
 // 환경변수: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding), FRED_API_KEY, TWELVE_DATA_KEY(선택),
 //           SEC_USER_AGENT(선택. SEC가 권하는 "이름 연락처" 꼴)
 // 세계은행 지표는 키 없이 받습니다(예시 모드에서는 받지 않음).
@@ -29,6 +29,8 @@ import { pickAbroad } from './providers/abroad.mjs';
 import { publicRegistry } from './providers/registry.mjs';
 import { SEC_URL, companySummary, fetchCompanies } from './providers/sec.mjs';
 import { FISCAL_URL, fetchCurves, fetchTreasuries } from './providers/sovereign.mjs';
+import { ECB_FX_URL, fetchEcbFx } from './providers/ecbfx.mjs';
+import { FTD_URL, fetchUsListed } from './providers/uslisted.mjs';
 import { OGDL_NOTICE, OGDL_URL, fetchTaifex, fetchTaiwanStocks } from './providers/taiwan.mjs';
 import { fetchKrBonds } from './providers/krbonds.mjs';
 import { ARXIV_NOTICE, ARXIV_TERMS_URL, fetchPapers } from './providers/arxiv.mjs';
@@ -123,12 +125,12 @@ export async function buildResearch({ out, parts = ['companies', 'papers'], env 
   return done;
 }
 
-export const MARKET_PARTS = ['bonds', 'taiwan', 'derivatives'];
+export const MARKET_PARTS = ['bonds', 'taiwan', 'derivatives', 'fx', 'uslisted'];
 
-/** 세계 채권·대만 주식·선물옵션을 받아 씁니다. 하나가 실패해도 나머지는 쓰고, 실패한 파일은 지난번 것을 그대로 둡니다. */
+/** 세계 채권·대만 주식·선물옵션·환율·미국 상장 세계 기업을 받아 씁니다. 하나가 실패해도 나머지는 쓰고, 실패한 파일은 지난번 것을 그대로 둡니다. */
 export async function buildMarkets({ out, parts = MARKET_PARTS, env = process.env, fetchImpl = fetch, log = console.log, configDir = join(ROOT, 'config'), today = new Date() } = {}) {
   const generatedAt = new Date().toISOString();
-  const done = { bonds: false, taiwan: false, derivatives: false };
+  const done = Object.fromEntries(MARKET_PARTS.map((p) => [p, false]));
   await mkdir(out, { recursive: true });
   const attempt = async (name, fn) => {
     if (!parts.includes(name)) return;
@@ -144,7 +146,7 @@ export async function buildMarkets({ out, parts = MARKET_PARTS, env = process.en
       log(`  ! ${name}: ${err.message}`);
     }
   };
-  log('세계 국채, 대만 주식, 선물·옵션을 가져옵니다…');
+  log('세계 국채, 대만 주식, 선물·옵션, 환율을 가져옵니다…');
   await attempt('bonds', async () => {
     const prev = await readJson(join(out, 'bonds.json'), {});
     const fresh = await fetchCurves({ fetchImpl, today, log });
@@ -179,6 +181,19 @@ export async function buildMarkets({ out, parts = MARKET_PARTS, env = process.en
     if (d) log(`  선물 ${d.futures.length}개, 옵션 만기 ${d.options.chains.length}개, 기준일 ${d.date}`);
     return d;
   });
+  await attempt('fx', async () => {
+    const d = await fetchEcbFx({ fetchImpl });
+    if (d) log(`  환율 ${d.items.length}개 통화, 기준일 ${d.date}`);
+    return d;
+  });
+  if (env.SEC_USER_AGENT) {
+    await attempt('uslisted', async () => {
+      const cfg = await readJson(join(configDir, 'us-listed.json'));
+      const d = await fetchUsListed({ companies: cfg.companies, userAgent: env.SEC_USER_AGENT, fetchImpl, today });
+      if (d) log(`  미국 상장 세계 기업 ${d.items.length}곳, ${d.date} 종가까지`);
+      return d;
+    });
+  }
   return done;
 }
 
@@ -457,6 +472,8 @@ export async function build({
       ] : []),
       ...(has('taiwan') ? [{ part: '대만 주식', name: '臺灣證券交易所, 證券櫃檯買賣中心 (정부 데이터 개방 라이선스)', url: 'https://data.gov.tw/dataset/11549', demo: false }] : []),
       ...(has('derivatives') ? [{ part: '선물·옵션', name: '臺灣期貨交易所 (정부 데이터 개방 라이선스)', url: 'https://data.gov.tw/dataset/11320', demo: false }] : []),
+      ...(has('fx') ? [{ part: '환율', name: 'European Central Bank (원화 값은 계산)', url: ECB_FX_URL, demo: false }] : []),
+      ...(has('uslisted') ? [{ part: '미국에 상장된 세계 기업', name: 'U.S. Securities and Exchange Commission, Fails-to-Deliver Data', url: FTD_URL, demo: false }] : []),
       { part: '뉴스', name: '각 언론사 RSS (제목·링크만)', url: null, demo: newsDemo }
     ],
     notices: [
