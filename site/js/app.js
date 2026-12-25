@@ -281,7 +281,7 @@ function renderMacro() {
       .map((r) => {
         const d = dir(r.change);
         const chg = r.change == null ? '' : `${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}`;
-        return `<tr><td><a href="${safeHref(r.url)}" target="_blank" rel="noopener">${h(r.label)}</a><br><small class="hint">${h(ymdLabel(r.date))} · ${h(r.source)}</small></td>
+        return `<tr><td><a href="${safeHref(r.url)}" target="_blank" rel="noopener noreferrer">${h(r.label)}</a><br><small class="hint">${h(ymdLabel(r.date))} · ${h(r.source)}</small></td>
           <td class="num">${unitValue(r.value, r.unit)}</td><td class="num chg ${d}">${h(chg)}</td></tr>`;
       })
       .join('')}</tbody></table>
@@ -296,7 +296,7 @@ function renderPersonal(p) {
     <p class="hint">이 값들은 이 컴퓨터의 personal/ 폴더에만 있고, 저장소와 공개 사이트에는 올라가지 않습니다. 각 서비스의 이용 약관은 직접 확인하세요. ${h(ago(p.generatedAt))} 갱신.</p>
     ${p.groups
       .map(
-        (g) => `<h3>${h(g.source)}${g.terms ? ` <a class="hint" href="${safeHref(g.terms)}" target="_blank" rel="noopener">약관</a>` : ''}</h3>
+        (g) => `<h3>${h(g.source)}${g.terms ? ` <a class="hint" href="${safeHref(g.terms)}" target="_blank" rel="noopener noreferrer">약관</a>` : ''}</h3>
       ${g.error ? `<p class="error">${h(g.error)}</p>` : ''}
       <table class="mini"><tbody>${g.quotes
         .map((q) => {
@@ -325,10 +325,10 @@ function renderMeta() {
   $('#sources').innerHTML =
     '데이터: ' +
     m.sources
-      .map((s) => (s.url ? `<a href="${safeHref(s.url)}" target="_blank" rel="noopener">${h(s.name)}</a>` : h(s.name)) + (s.demo ? ' (지금은 예시)' : ''))
+      .map((s) => (s.url ? `<a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer">${h(s.name)}</a>` : h(s.name)) + (s.demo ? ' (지금은 예시)' : ''))
       .join(' · ');
   $('#notices').innerHTML = (m.notices ?? [])
-    .map((n) => `${h(n.text)} 이 사이트를 쓰면 <a href="${safeHref(n.url)}" target="_blank" rel="noopener">${h(n.terms)}</a>에 동의하는 것으로 봅니다.`)
+    .map((n) => `${h(n.text)} 이 사이트를 쓰면 <a href="${safeHref(n.url)}" target="_blank" rel="noopener noreferrer">${h(n.terms)}</a>에 동의하는 것으로 봅니다.`)
     .concat(m.notices?.length ? ['이 사이트는 방문자 개인정보를 모으지 않습니다. 관심 종목은 내 브라우저에만 저장됩니다.'] : [])
     .join(' ');
 }
