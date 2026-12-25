@@ -53,12 +53,20 @@ function ymd(d) {
 }
 
 async function getJson(fetchImpl, url) {
-  const res = await fetchImpl(url, { headers: { Accept: 'application/json' } });
-  const text = await res.text();
+  let res;
+  let text;
+  try {
+    res = await fetchImpl(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
+    text = await res.text();
+  } catch (err) {
+    // 응답을 받지 못한 오류. 원인 코드만 남기고 주소(인증키)는 남기지 않습니다.
+    const code = err.cause?.code ?? (err.name === 'TimeoutError' ? '60초 안에 답이 없음' : null);
+    throw Object.assign(new Error(`포털에 연결하지 못했습니다: ${err.message}${code ? ` (${code})` : ''}`), { retryable: true });
+  }
   if (!res.ok) {
     // 응답 본문 앞부분만 남깁니다(인증키가 담긴 주소는 남기지 않음).
     const detail = text.replace(/\s+/g, ' ').slice(0, 200);
-    throw new Error(`HTTP ${res.status} (${url.split('?')[0]}) ${detail}`.trim());
+    throw Object.assign(new Error(`HTTP ${res.status} (${url.split('?')[0]}) ${detail}`.trim()), { retryable: [502, 503, 504].includes(res.status) });
   }
   try {
     return JSON.parse(text);
@@ -68,6 +76,31 @@ async function getJson(fetchImpl, url) {
     throw new Error(`JSON이 아닌 응답: ${msg}`);
   }
 }
+
+// GitHub 서버에서 포털로 가는 연결이 가끔 끊깁니다. 연결 실패와 502~504만 쉬었다가 다시 시도합니다(키 오류는 바로 멈춤).
+// 끝까지 실패하면 3분 동안은 한 번씩만 물어, 포털이 멈췄을 때 전체 갱신이 끝없이 길어지지 않게 합니다.
+const PAUSE_MS = 180000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export function createRetry({ now = Date.now, wait = sleep } = {}) {
+  let pausedUntil = 0;
+  return async (fn, delays = []) => {
+    for (let i = 0; ; i++) {
+      try {
+        const out = await fn();
+        pausedUntil = 0;
+        return out;
+      } catch (err) {
+        if (!err.retryable || now() < pausedUntil) throw err;
+        if (i >= delays.length) {
+          if (delays.length) pausedUntil = now() + PAUSE_MS;
+          throw err;
+        }
+        await wait(delays[i]);
+      }
+    }
+  };
+}
+const retry = createRetry();
 
 // 포털은 Encoding 키(%2B 같은 글자가 든 것)와 Decoding 키를 함께 줍니다.
 // 어느 쪽을 넣어도 한 번만 인코딩되도록 Encoding 키는 먼저 풀어 둡니다.
@@ -97,7 +130,7 @@ export async function getWithFallback(fetchImpl, kind, config, params) {
   let lastErr;
   for (const ep of cands) {
     try {
-      const json = await getJson(fetchImpl, buildUrl(ep, params));
+      const json = await retry(() => getJson(fetchImpl, buildUrl(ep, params)), config.retryDelaysMs);
       chosen.set(key, ep);
       return json;
     } catch (err) {

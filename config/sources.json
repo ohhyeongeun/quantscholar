@@ -37,6 +37,7 @@
       "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getDerivationProductMarketIndex_V2",
       "https://apis.data.go.kr/1160100/GetMarketIndexInfoService/getDerivationProductMarketIndex"
     ],
+    "retryDelaysMs": [5000, 15000, 30000],
     "bondEndpoints": [
       "https://apis.data.go.kr/1160100/GetBondSecuritiesInfoService_V3/getBondPriceInfo_V3",
       "https://apis.data.go.kr/1160100/GetBondSecuritiesInfoService/getBondPriceInfo"
