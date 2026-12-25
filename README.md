@@ -109,7 +109,7 @@ DATA_GO_KR_KEY=… FRED_API_KEY=… npm run build
 
 ### 개인용 모드 (내 컴퓨터에서만)
 
-Ctrl+K(또는 `/`)를 누르면 명령창이 열려 탭·종목·경제 지표·나라를 한 칸에서 찾습니다. 출처마다 약관과 공개 여부는 "데이터 출처" 탭에 있습니다. OpenBB·Fincept Terminal을 참고한 계획은 [docs/roadmap.md](docs/roadmap.md).
+Ctrl+K(또는 `/`)를 누르면 명령창이 열려 탭·종목·경제 지표·나라를 한 칸에서 찾습니다. 출처마다 약관과 공개 여부는 "데이터 출처" 탭에 있습니다. "위험" 탭에서는 보유 종목과 비중으로 변동성·VaR·최대 낙폭·코스피 베타·종목별 위험 기여도를 보고, 경제 지표 상세에서는 "앞으로 예측해 보기"로 참고용 예측을 봅니다. OpenBB·Fincept Terminal·BIS·BlackRock·Bloomberg를 참고한 계획과 라이선스는 [docs/roadmap.md](docs/roadmap.md).
 
 해외 거래소 시세는 출처별로 [docs/global-markets.md](docs/global-markets.md)에 정리했습니다. 세계 탭의 나라별 증시는 일본·중국·홍콩 등 대표 지수를 따르는 국내 상장 ETF 값입니다.
 
@@ -139,7 +139,7 @@ site/js/inquiry/ 질문 다듬기 (개념 사전, 자동 판단, Reframe·Sharpe
 docs/models.md   모형 설명서
 docs/inquiry.md  질문 다듬기 설명과 출처
 docs/global-markets.md  해외 거래소 시세 출처별 정리
-docs/roadmap.md  OpenBB·Fincept Terminal을 참고한 발전 계획과 라이선스
+docs/roadmap.md  OpenBB·Fincept·BIS·BlackRock·Bloomberg를 참고한 발전 계획과 라이선스
 tests/           node:test 시험
 ```
 

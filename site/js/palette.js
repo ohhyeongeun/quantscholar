@@ -11,6 +11,7 @@ export const TABS = [
   { code: 'NWS', view: 'news', label: '뉴스', words: 'news 기사' },
   { code: 'CAL', view: 'calendar', label: '일정', words: 'calendar 캘린더' },
   { code: 'WCH', view: 'watch', label: '관심 종목', words: 'watch 즐겨찾기' },
+  { code: 'RSK', view: 'risk', label: '위험 한 장', words: '포트폴리오 위험 var 베타 낙폭 알라딘 risk portfolio' },
   { code: 'LAB', view: 'lab', label: '연구실', words: '퀀트 옵션 포트폴리오 백테스트 var lab' },
   { code: 'VRF', view: 'verify', label: '검증실', words: '사실 확인 ach verify' },
   { code: 'ASK', view: 'inquiry', label: '질문 다듬기', words: '질문 inquiry' },

@@ -70,7 +70,7 @@ export function mountChart(el, series, { yearly = false, unit = '', height = 260
   const sy = (y) => pad.t + (1 - (y - y0) / (y1 - y0)) * (H - pad.t - pad.b);
   const xt = [x0, x0 + (x1 - x0) / 3, x0 + (2 * (x1 - x0)) / 3, x1];
   const paths = data
-    .map((s) => `<path d="${s.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('')}" stroke="${s.color}" />`)
+    .map((s) => `<path d="${s.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('')}" stroke="${s.color}"${s.dash ? ' stroke-dasharray="4 3"' : ''} />`)
     .join('');
   const zero = y0 < 0 && y1 > 0 ? `<line class="zero" x1="${pad.l}" x2="${W - pad.r}" y1="${sy(0)}" y2="${sy(0)}" />` : '';
   el.innerHTML = `<div class="chart">

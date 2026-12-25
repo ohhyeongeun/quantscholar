@@ -2,6 +2,7 @@
 // 개인용 모드(npm run personal)에서 본인 FRED 키가 있으면 FRED 전체 검색 상자가 더 나옵니다.
 import { escapeHtml as h, ymdLabel } from './format.js';
 import { fmtNum, mountChart } from './chart.js';
+import { forecastSeries, futureDates } from './quant/forecast.js';
 
 const PAGE = 40;
 const FREQ = { D: '매일', W: '매주', BW: '격주', M: '매월', Q: '분기', SA: '반기', A: '매년' };
@@ -84,9 +85,27 @@ export function mountFred(el) {
       const points = await getJson(`data/fred/s/${encodeURIComponent(id)}.json`);
       mountChart(box.querySelector('.chart-slot'), [{ name: it.title, points }], { unit: it.units });
       box.insertAdjacentHTML('beforeend', citation(it.source, id, it.units, freqLabel(it.freq)));
+      addForecast(box, it, points);
     } catch {
       box.querySelector('.chart-slot').innerHTML = '<p class="hint">이 지표의 추이 파일이 아직 없습니다.</p>';
     }
+  }
+
+  function addForecast(box, it, points) {
+    if (!Array.isArray(points) || points.length < 24) return;
+    box.insertAdjacentHTML('beforeend', '<div class="forecast"><button type="button" class="mini fc-btn">앞으로 예측해 보기 (참고용)</button><div class="fc-slot"></div></div>');
+    const btn = box.querySelector('.fc-btn');
+    btn.addEventListener('click', () => {
+      btn.hidden = true;
+      const slot = box.querySelector('.fc-slot');
+      const view = forecastView(points, it.freq);
+      if (!view) {
+        slot.innerHTML = '<p class="hint">이 지표는 예측할 만큼 값이 많지 않습니다.</p>';
+        return;
+      }
+      slot.innerHTML = '<div class="chart-slot"></div>' + view.note;
+      mountChart(slot.querySelector('.chart-slot'), view.series, { unit: it.units });
+    });
   }
 
   function citation(source, id, units, freq) {
@@ -192,4 +211,35 @@ export function mountFred(el) {
       $('#fred-detail')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   };
+}
+
+const HORIZON = { D: 20, W: 12, BW: 12, M: 12, Q: 8, SA: 6, A: 5 };
+
+/** FRED 추이에 AR 예측을 붙여 그릴 선과 설명을 만듭니다. */
+export function forecastView(points, freq) {
+  const key = String(freq ?? '').split(',')[0].trim();
+  const hz = HORIZON[key] ?? 12;
+  const vals = points.map((p) => p[1]);
+  const f = forecastSeries(vals, { h: hz });
+  if (!f) return null;
+  const dates = futureDates(points.map((p) => p[0]), hz);
+  const last = points[points.length - 1];
+  const line = (arr) => [last, ...arr.map((v, j) => [dates[j], v])];
+  const recent = points.slice(-Math.max(36, hz * 4));
+  const series = [
+    { name: '실제', points: recent },
+    { name: '예측', points: line(f.mean), color: 'var(--c2)' },
+    { name: '95% 위', points: line(f.hi95), color: 'var(--c3)', dash: true },
+    { name: '95% 아래', points: line(f.lo95), color: 'var(--c3)', dash: true }
+  ];
+  let skill = '';
+  if (f.skill?.ratio != null) {
+    const r = f.skill.ratio;
+    skill = r < 1
+      ? `지난 ${f.skill.n}번 되짚어 보니 "마지막 값 그대로"보다 오차가 ${Math.round((1 - r) * 100)}% 작았습니다.`
+      : `지난 ${f.skill.n}번 되짚어 보니 "마지막 값 그대로"보다 오차가 ${Math.round((r - 1) * 100)}% 컸습니다. 이 지표에는 이 모형이 도움이 덜 됩니다.`;
+  }
+  const note = `<p class="cite">자기회귀 AR(${f.p})${f.d ? ', 한 번 차분' : ''} · 앞으로 ${hz}칸 · 점선은 95% 구간. ${h(skill)}
+    BIS가 공개한 예측 모형 BISTRO(Apache-2.0)처럼 어느 지표에나 쓰는 기본 예측을 목표로 했지만, 그 모형과 코드는 쓰지 않고 통계 모형으로 새로 만들었습니다. 투자 판단의 근거로 쓰지 마세요.</p>`;
+  return { series, note, forecast: f, horizon: hz };
 }

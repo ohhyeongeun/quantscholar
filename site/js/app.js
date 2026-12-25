@@ -5,6 +5,7 @@ import { mountFred } from './fred-view.js';
 import { mountKrx } from './krx-view.js';
 import { koName, mountWorld } from './world-view.js';
 import { mountSources } from './sources-view.js';
+import { mountRisk } from './risk-view.js';
 import { mountPalette } from './palette.js';
 import { corroborationLabel } from './intel/corroboration.js';
 import { ago, bigKr, bigUs, dir, escapeHtml as h, gaugePoint, intensity, pct, price, searchStocks, sparkPath, ymdLabel } from './format.js';
@@ -382,6 +383,7 @@ async function main() {
   onShow.krx = mountKrx(document.getElementById('view-krx'), () => state.stocks);
   onShow.world = mountWorld(document.getElementById('view-world'));
   onShow.sources = mountSources(document.getElementById('view-sources'));
+  onShow.risk = mountRisk(document.getElementById('view-risk'));
   const palette = mountPalette({
     getStocks: () => state.stocks ?? [],
     show,

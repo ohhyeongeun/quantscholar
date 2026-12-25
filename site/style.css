@@ -379,3 +379,12 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
 .palette-panel li .kind { color: var(--muted); min-width: 2.5em; }
 .palette-panel li[aria-selected="true"], .palette-panel li:hover { background: var(--bg); }
 @media (max-width: 640px) { .palette-btn kbd { display: none; } }
+
+/* 예측 (경제 지표 상세) */
+.forecast { margin-top: var(--space-200); }
+.forecast .fc-slot .cite { margin-top: var(--space-100); }
+
+/* 위험 한 장 */
+#view-risk .fields { align-items: end; }
+#view-risk .fields .fld:first-child { grid-column: span 2; }
+#view-risk .bar i { background: var(--c1); }

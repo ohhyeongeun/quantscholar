@@ -5,6 +5,7 @@
 // 표준 모델(어느 공급자에서 왔든 같은 모양으로 화면에 넘기는 형식)
 export const MODELS = {
   'equity.quote': '종목 시세(하루)',
+  'equity.history': '종목·지수 일별 기록(위험 화면)',
   'index.quote': '지수 시세(하루)',
   'etf.quote': 'ETF·ETN·ELW 시세(하루)',
   'abroad.quote': '나라별 증시(국내 상장 해외 지수 ETF)',
@@ -15,7 +16,7 @@ export const MODELS = {
 
 // use: public = 공개 사이트에 씀, personal = 내 컴퓨터(개인용 모드)에서만, off = 넣지 않음
 export const PROVIDERS = [
-  { id: 'datagokr-stock', name: '공공데이터포털 금융위원회 주식시세정보·지수시세정보', models: ['equity.quote', 'index.quote'], use: 'public', credential: 'DATA_GO_KR_KEY', license: '공공누리(포털 안내 참고)', url: 'https://www.data.go.kr/data/15094808/openapi.do' },
+  { id: 'datagokr-stock', name: '공공데이터포털 금융위원회 주식시세정보·지수시세정보', models: ['equity.quote', 'index.quote', 'equity.history'], use: 'public', credential: 'DATA_GO_KR_KEY', license: '공공누리(포털 안내 참고)', url: 'https://www.data.go.kr/data/15094808/openapi.do' },
   { id: 'datagokr-etp', name: '공공데이터포털 금융위원회 증권상품시세정보', models: ['etf.quote', 'abroad.quote'], use: 'public', credential: 'DATA_GO_KR_KEY', license: '공공누리 제1유형(출처표시)', url: 'https://www.data.go.kr/data/15094806/openapi.do' },
   { id: 'datagokr-index', name: '공공데이터포털 금융위원회 지수시세정보', models: ['index.quote'], use: 'public', credential: 'DATA_GO_KR_KEY', license: '공공누리 제1유형(출처표시)', url: 'https://www.data.go.kr/data/15094807/openapi.do' },
   { id: 'fred', name: 'FRED®, Federal Reserve Bank of St. Louis', models: ['economy.series'], use: 'public', credential: 'FRED_API_KEY', license: '저작권 표시 없는 시리즈만(원자료 기관 표시)', url: 'https://fred.stlouisfed.org/docs/api/terms_of_use.html' },
