@@ -19,6 +19,11 @@
       "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getStockMarketIndex",
       "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getStockMarketIndex_V2",
       "https://apis.data.go.kr/1160100/GetMarketIndexInfoService/getStockMarketIndex"
+    ],
+    "etfEndpoints": [
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getETFPriceInfo_V3",
+      "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService/getETFPriceInfo"
     ]
   },
   "twelvedata": {

@@ -91,7 +91,7 @@ export function endpointCandidates(config, kind) {
   const one = config[`${kind}Endpoint`];
   return [...new Set([...(one ? [one] : []), ...list])];
 }
-async function getWithFallback(fetchImpl, kind, config, params) {
+export async function getWithFallback(fetchImpl, kind, config, params) {
   const key = `${kind}|${endpointCandidates(config, kind).join(',')}`;
   const cands = chosen.has(key) ? [chosen.get(key)] : endpointCandidates(config, kind);
   let lastErr;

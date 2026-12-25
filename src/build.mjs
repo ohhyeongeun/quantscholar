@@ -14,6 +14,7 @@ import { clusterStories } from '../site/js/intel/corroboration.js';
 import { fetchIndexHistory, fetchLatestStocks } from './providers/datagokr.mjs';
 import { demoData } from './providers/demo.mjs';
 import { fetchSeriesList } from './providers/twelvedata.mjs';
+import { fetchEtfCloses, fetchLatestEtfs, pickEtfs } from './providers/kretf.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -106,16 +107,45 @@ export async function build({
     }
   }
 
-  // 2) 미국 ETF·종목
+  // 2) 미국 시장: 기본은 국내 상장 미국 지수 ETF(공공데이터포털), 유료 라이선스가 있을 때만 Twelve Data
   let us = demoSet.us;
   let usDemo = true;
-  if (usKey) {
+  let usStripRows = null;
+  let usRankRows = null;
+  let usSource = { name: '공공데이터포털 금융위원회 증권상품시세정보(국내 상장 미국 지수 ETF)', url: 'https://www.data.go.kr/data/15094806/openapi.do' };
+  const etfConf = usConfig.krEtf;
+  if (krKey && etfConf) {
+    try {
+      log('공공데이터포털에서 국내 상장 미국 지수 ETF를 가져옵니다…');
+      const etfs = await fetchLatestEtfs({ serviceKey: krKey, config: sources.datagokr, fetchImpl, today: now });
+      const picked = pickEtfs(etfs, etfConf.strip, etfConf.exclude);
+      for (const e of picked) {
+        try {
+          e.spark = (await fetchEtfCloses({ serviceKey: krKey, config: sources.datagokr, code: e.code, fetchImpl, today: now })).slice(-30);
+        } catch (err) {
+          log(`  ! ${e.name} 기록: ${err.message}`);
+        }
+      }
+      if (picked.length) {
+        const rankRe = new RegExp(etfConf.rankPattern ?? '미국');
+        usStripRows = picked;
+        usRankRows = etfs.filter((e) => rankRe.test(e.name));
+        us = [...picked, ...usRankRows.filter((e) => !picked.some((p) => p.code === e.code))];
+        usDemo = false;
+        log(`  ETF ${etfs.length}개 중 띠 ${picked.length}개, 순위 ${usRankRows.length}개, 기준일 ${picked[0].date}`);
+      } else log('  ! 규칙에 맞는 ETF가 없어 예시 데이터를 씁니다');
+    } catch (err) {
+      log(`  ! 국내 상장 미국 ETF를 못 가져와 예시 데이터를 씁니다: ${err.message}`);
+    }
+  }
+  if (usDemo && usKey) {
     log('Twelve Data에서 미국 시세를 가져옵니다…');
     const symbols = [...usConfig.strip, ...usConfig.stocks];
     const fetched = await fetchSeriesList({ apiKey: usKey, config: sources.twelvedata, symbols, fetchImpl, log, wait });
     if (fetched.length) {
       us = fetched;
       usDemo = false;
+      usSource = { name: 'Twelve Data', url: 'https://twelvedata.com' };
       log(`  ${fetched.length}/${symbols.length}개 받음`);
     } else log('  ! 미국 시세를 하나도 못 받아 예시 데이터를 씁니다');
   }
@@ -170,8 +200,9 @@ export async function build({
     gainers: krRankings.gainers
   });
 
-  const usStrip = usConfig.strip.map((s) => us.find((u) => u.code === s.symbol)).filter(Boolean);
-  const usStocks = us.filter((u) => usConfig.stocks.some((s) => s.symbol === u.code));
+  const usStrip = usStripRows ?? usConfig.strip.map((s) => us.find((u) => u.code === s.symbol)).filter(Boolean);
+  const usStocks = usRankRows ?? us.filter((u) => usConfig.stocks.some((s) => s.symbol === u.code));
+  const usCurrency = usStripRows ? 'KRW' : 'USD';
   const usRankings = Object.fromEntries(
     ['volume', 'turnover', 'gainers', 'losers'].map((k) => [k, A.rank(usStocks, k, 50)])
   );
@@ -182,7 +213,7 @@ export async function build({
     demo: { kr: krDemo, us: usDemo, news: newsDemo },
     sources: [
       { part: '한국 종목·지수', name: '공공데이터포털 금융위원회 주식시세정보·지수시세정보', url: 'https://www.data.go.kr/data/15094808/openapi.do', demo: krDemo },
-      { part: '미국 ETF·종목', name: 'Twelve Data', url: 'https://twelvedata.com', demo: usDemo },
+      { part: usStripRows ? '미국 시장(국내 상장 ETF, 원화)' : '미국 ETF·종목', name: usSource.name, url: usSource.url, demo: usDemo },
       { part: '뉴스', name: '각 언론사 RSS (제목·링크만)', url: null, demo: newsDemo }
     ],
     kr: {
@@ -194,14 +225,14 @@ export async function build({
       sentiment: sentimentInfo,
       briefing: brief
     },
-    us: { strip: usStrip, rankings: usRankings },
+    us: { currency: usCurrency, strip: usStrip, rankings: usRankings },
     feeds: feedStatus,
     stories
   };
 
   const stockIndex = krStocks
     .map((s) => ({ c: s.code, n: s.name, m: s.market, p: s.close, r: s.changePct, v: s.volume, t: s.turnover, k: s.marketCap }))
-    .concat(us.map((s) => ({ c: s.code, n: s.name, m: 'US', p: s.close, r: s.changePct, v: s.volume, t: s.turnover, k: null })));
+    .concat(us.map((s) => ({ c: s.code, n: s.name, m: 'US', cur: s.currency ?? 'USD', p: s.close, r: s.changePct, v: s.volume, t: s.turnover, k: s.currency === 'KRW' ? s.marketCap : null })));
 
   await mkdir(out, { recursive: true });
   await writeFile(join(out, 'market.json'), JSON.stringify(market));

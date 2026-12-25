@@ -55,3 +55,15 @@ test('공공데이터포털 주소가 없으면 다음 후보로 넘어간다', 
   assert.equal(rows.length, 1);
   assert.deepEqual(seen, ['https://x.test/a/op', 'https://x.test/b/op']);
 });
+
+test('국내 상장 미국 ETF는 규칙마다 순자산이 가장 큰 것 하나를 고르고 레버리지는 뺀다', async () => {
+  const { pickEtfs } = await import('../src/providers/kretf.mjs');
+  const etfs = [
+    { code: '1', name: 'A 미국S&P500', netAssets: 10 },
+    { code: '2', name: 'B 미국S&P500', netAssets: 50 },
+    { code: '3', name: 'C 미국S&P500레버리지', netAssets: 99 },
+    { code: '4', name: 'D 미국나스닥100', netAssets: 5 }
+  ];
+  const out = pickEtfs(etfs, [{ label: 'S&P 500', pattern: '미국S&P500$' }, { label: '나스닥 100', pattern: '미국나스닥100$' }, { label: '없음', pattern: '없는이름' }], '레버리지');
+  assert.deepEqual(out.map((e) => [e.code, e.slot]), [['2', 'S&P 500'], ['4', '나스닥 100']]);
+});

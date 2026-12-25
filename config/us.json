@@ -1,32 +1,161 @@
 {
-  "_설명": "미국 시세 띠와 순위표에 쓰는 종목. Twelve Data 무료 키 한도(분당 8회, 하루 800회)를 생각해 30개 안쪽으로 두세요.",
+  "_설명": "미국 시장 칸. 기본은 국내 상장 미국 지수 ETF(공공데이터포털 증권상품시세정보, 공공누리 제1유형)입니다. krEtf.strip의 pattern(정규식)에 맞는 ETF 중 순자산이 가장 큰 것을 씁니다. strip·stocks의 미국 종목 기호는 TWELVE_DATA_KEY를 넣었을 때만 쓰며, Twelve Data 무료 요금제는 공개 사이트 표시를 허용하지 않으니 유료 라이선스가 있을 때만 쓰세요.",
   "strip": [
-    { "symbol": "SPY", "name": "S&P 500 ETF" },
-    { "symbol": "QQQ", "name": "나스닥 100 ETF" },
-    { "symbol": "DIA", "name": "다우 30 ETF" },
-    { "symbol": "IWM", "name": "러셀 2000 ETF" },
-    { "symbol": "SOXX", "name": "반도체 ETF" },
-    { "symbol": "TLT", "name": "미국 장기채 ETF" },
-    { "symbol": "GLD", "name": "금 ETF" },
-    { "symbol": "USO", "name": "원유 ETF" },
-    { "symbol": "EWY", "name": "한국 ETF" }
+    {
+      "symbol": "SPY",
+      "name": "S&P 500 ETF"
+    },
+    {
+      "symbol": "QQQ",
+      "name": "나스닥 100 ETF"
+    },
+    {
+      "symbol": "DIA",
+      "name": "다우 30 ETF"
+    },
+    {
+      "symbol": "IWM",
+      "name": "러셀 2000 ETF"
+    },
+    {
+      "symbol": "SOXX",
+      "name": "반도체 ETF"
+    },
+    {
+      "symbol": "TLT",
+      "name": "미국 장기채 ETF"
+    },
+    {
+      "symbol": "GLD",
+      "name": "금 ETF"
+    },
+    {
+      "symbol": "USO",
+      "name": "원유 ETF"
+    },
+    {
+      "symbol": "EWY",
+      "name": "한국 ETF"
+    }
   ],
   "stocks": [
-    { "symbol": "AAPL", "name": "Apple", "sector": "기술" },
-    { "symbol": "MSFT", "name": "Microsoft", "sector": "기술" },
-    { "symbol": "NVDA", "name": "NVIDIA", "sector": "반도체" },
-    { "symbol": "AVGO", "name": "Broadcom", "sector": "반도체" },
-    { "symbol": "AMD", "name": "AMD", "sector": "반도체" },
-    { "symbol": "AMZN", "name": "Amazon", "sector": "소비재" },
-    { "symbol": "GOOGL", "name": "Alphabet", "sector": "통신서비스" },
-    { "symbol": "META", "name": "Meta Platforms", "sector": "통신서비스" },
-    { "symbol": "TSLA", "name": "Tesla", "sector": "자동차" },
-    { "symbol": "JPM", "name": "JPMorgan Chase", "sector": "금융" },
-    { "symbol": "V", "name": "Visa", "sector": "금융" },
-    { "symbol": "LLY", "name": "Eli Lilly", "sector": "헬스케어" },
-    { "symbol": "UNH", "name": "UnitedHealth", "sector": "헬스케어" },
-    { "symbol": "XOM", "name": "Exxon Mobil", "sector": "에너지" },
-    { "symbol": "COST", "name": "Costco", "sector": "소비재" },
-    { "symbol": "NFLX", "name": "Netflix", "sector": "통신서비스" }
-  ]
+    {
+      "symbol": "AAPL",
+      "name": "Apple",
+      "sector": "기술"
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft",
+      "sector": "기술"
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA",
+      "sector": "반도체"
+    },
+    {
+      "symbol": "AVGO",
+      "name": "Broadcom",
+      "sector": "반도체"
+    },
+    {
+      "symbol": "AMD",
+      "name": "AMD",
+      "sector": "반도체"
+    },
+    {
+      "symbol": "AMZN",
+      "name": "Amazon",
+      "sector": "소비재"
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet",
+      "sector": "통신서비스"
+    },
+    {
+      "symbol": "META",
+      "name": "Meta Platforms",
+      "sector": "통신서비스"
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla",
+      "sector": "자동차"
+    },
+    {
+      "symbol": "JPM",
+      "name": "JPMorgan Chase",
+      "sector": "금융"
+    },
+    {
+      "symbol": "V",
+      "name": "Visa",
+      "sector": "금융"
+    },
+    {
+      "symbol": "LLY",
+      "name": "Eli Lilly",
+      "sector": "헬스케어"
+    },
+    {
+      "symbol": "UNH",
+      "name": "UnitedHealth",
+      "sector": "헬스케어"
+    },
+    {
+      "symbol": "XOM",
+      "name": "Exxon Mobil",
+      "sector": "에너지"
+    },
+    {
+      "symbol": "COST",
+      "name": "Costco",
+      "sector": "소비재"
+    },
+    {
+      "symbol": "NFLX",
+      "name": "Netflix",
+      "sector": "통신서비스"
+    }
+  ],
+  "krEtf": {
+    "exclude": "레버리지|인버스|2X|커버드콜|버퍼|타겟|데일리|합성|혼합",
+    "strip": [
+      {
+        "label": "S&P 500",
+        "pattern": "미국S&P500(TR)?$"
+      },
+      {
+        "label": "나스닥 100",
+        "pattern": "미국나스닥100(TR)?$"
+      },
+      {
+        "label": "다우 30",
+        "pattern": "미국다우존스30$"
+      },
+      {
+        "label": "러셀 2000",
+        "pattern": "미국러셀2000"
+      },
+      {
+        "label": "미국 반도체",
+        "pattern": "미국필라델피아반도체"
+      },
+      {
+        "label": "미국 장기채",
+        "pattern": "미국30년국채"
+      },
+      {
+        "label": "금",
+        "pattern": "골드선물|금선물"
+      },
+      {
+        "label": "원유",
+        "pattern": "WTI원유선물"
+      }
+    ],
+    "rankPattern": "미국"
+  }
 }

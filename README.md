@@ -73,7 +73,8 @@ npm test             # 시험 72개
 | 부분 | 출처 | 필요한 것 |
 |---|---|---|
 | 한국 종목·지수 (전 영업일 확정 종가) | [공공데이터포털 금융위원회 주식시세정보](https://www.data.go.kr/data/15094808/openapi.do), [지수시세정보](https://www.data.go.kr/data/15094807/openapi.do) | 무료 활용신청 후 받는 **일반 인증키(Decoding)** |
-| 미국 ETF·종목 (일봉) | [Twelve Data](https://twelvedata.com) | 무료 API 키 (분당 8회, 하루 800회) |
+| 미국 시장 (국내 상장 미국 지수 ETF, 원화) | [공공데이터포털 금융위원회 증권상품시세정보](https://www.data.go.kr/data/15094806/openapi.do) | 위와 같은 인증키, 활용신청 따로. 공공누리 제1유형(출처표시) |
+| 미국 ETF·종목 (선택) | [Twelve Data](https://twelvedata.com) | 무료 요금제는 내부·비표시 용도만 허용해 공개 사이트에는 쓸 수 없습니다. 표시 라이선스가 있을 때만 `TWELVE_DATA_KEY`를 넣으세요. |
 | 뉴스 | `config/feeds.json`의 각 언론사 RSS | 없음. 제목·링크·시간만 저장하고 본문은 저장하지 않습니다 |
 
 ```bash
@@ -84,7 +85,7 @@ DATA_GO_KR_KEY=… TWELVE_DATA_KEY=… npm run build
 
 ### GitHub Actions로 자동 갱신
 
-`.github/workflows/update.yml`이 평일 한국 장 마감 뒤(16:30 KST)와 미국 장 마감 뒤(06:30 KST)에 데이터를 다시 만들어 `site/data/`에 커밋합니다. 저장소 **Settings → Secrets and variables → Actions**에 `DATA_GO_KR_KEY`, `TWELVE_DATA_KEY`를 넣으면 됩니다. 키가 없으면 예시 데이터로 돌아갑니다.
+`.github/workflows/update.yml`이 평일 한국 장 마감 뒤(16:30 KST)와 미국 장 마감 뒤(06:30 KST)에 데이터를 다시 만들어 `site/data/`에 커밋합니다. 저장소 **Settings → Secrets and variables → Actions**에 `DATA_GO_KR_KEY`를 넣으면 됩니다. 이 키 하나로 한국 시세와 미국 칸(국내 상장 미국 지수 ETF)을 함께 받습니다. 미국 칸은 원화 가격이라 환율이 섞여 미국 지수와 똑같이 움직이지 않습니다. 키가 없으면 예시 데이터로 돌아갑니다.
 
 `site/` 폴더를 GitHub Pages나 아무 정적 호스팅에 올리면 웹으로 볼 수 있습니다. GitHub Pages는 저장소에서 한 번만 켜면 됩니다.
 
@@ -99,7 +100,7 @@ DATA_GO_KR_KEY=… TWELVE_DATA_KEY=… npm run build
 ```
 config/          지수·테마·피드·일정 설정
 src/build.mjs    데이터 모으기 → site/data/*.json
-src/providers/   공공데이터포털, Twelve Data, 예시 데이터
+src/providers/   공공데이터포털(주식·지수·ETF), Twelve Data(선택), 예시 데이터
 src/lib/         RSS 파서, 순위·시장 폭·심리지수·브리핑 계산
 site/            정적 웹 (index.html, js/app.js, js/lab.js, js/verify.js, js/inquiry-view.js)
 site/js/quant/   퀀트 엔진
@@ -124,4 +125,4 @@ tests/           node:test 시험
 
 ## English summary
 
-QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr, Twelve Data, publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. A "question refiner" turns vague questions into expert concepts and deeper checks; it is an independent, rule-based reimplementation of ideas from Lauren Tan's pstack `reframe`/`sharpen` skills (MIT) and devninjadev's NinjaAssist/NinjaStudy (no license found, so no text or code was copied). See docs/inquiry.md for sources. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.
+QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr stock, index and ETF prices, with US markets shown through Korea-listed US index ETFs; publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. A "question refiner" turns vague questions into expert concepts and deeper checks; it is an independent, rule-based reimplementation of ideas from Lauren Tan's pstack `reframe`/`sharpen` skills (MIT) and devninjadev's NinjaAssist/NinjaStudy (no license found, so no text or code was copied). See docs/inquiry.md for sources. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.

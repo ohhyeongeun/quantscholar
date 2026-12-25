@@ -46,7 +46,11 @@ function renderStrip() {
   const { kr, us } = state.market;
   const items = [
     ...kr.indices.map((i) => ({ ...i, market: 'KR', label: i.name })),
-    ...us.strip.map((s) => ({ ...s, market: 'US', label: `${s.code} · ${s.name}` }))
+    ...us.strip.map((s) => ({
+      ...s,
+      market: s.currency === 'KRW' ? 'KR' : 'US',
+      label: s.slot ? `${s.slot} · ${s.name}` : `${s.code} · ${s.name}`
+    }))
   ];
   $('#strip').innerHTML = items
     .map((i) => {
@@ -178,10 +182,11 @@ function rankColumns(market) {
 }
 
 function stockRow(s, market, i) {
-  const big = market === 'us' ? bigUs : bigKr;
+  const krw = market === 'kr' || s.currency === 'KRW';
+  const big = krw ? bigKr : bigUs;
   return `<tr><td>${star(s.code)}</td><td class="num">${i + 1}</td>
     <td><b>${h(s.name)}</b> <small>${h(s.code)}</small></td>
-    <td class="num">${price(s.close, market === 'us' ? 'US' : 'KR')}</td>
+    <td class="num">${price(s.close, krw ? 'KR' : 'US')}</td>
     <td class="num chg ${dir(s.changePct)}">${pct(s.changePct)}</td>
     <td class="num">${big(s.volume)}</td><td class="num">${big(s.turnover)}</td>
     ${market === 'kr' ? `<td class="num">${bigKr(s.marketCap)}</td>` : ''}</tr>`;
@@ -197,7 +202,10 @@ function renderRank() {
     .join('');
   document.querySelectorAll('#rank-market button').forEach((b) => b.classList.toggle('on', b.dataset.market === m));
   const rows = rankings[state.rankKind];
-  $('#rank-table').innerHTML = `<thead><tr><th></th><th>#</th>${rankColumns(m).map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+  const note = m === 'us' && state.market.us.currency === 'KRW'
+    ? '<caption class="hint">미국 칸은 미국 지수를 따르는 국내 상장 ETF의 원화 가격입니다. 환율이 섞여 미국 지수와 똑같이 움직이지는 않습니다.</caption>'
+    : '';
+  $('#rank-table').innerHTML = `${note}<thead><tr><th></th><th>#</th>${rankColumns(m).map((c) => `<th>${c}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((s, i) => stockRow(s, m, i)).join('') || `<tr><td colspan="8" class="hint">데이터가 없습니다.</td></tr>`}</tbody>`;
 }
 
@@ -243,7 +251,7 @@ function renderWatch() {
     .filter(Boolean)
     .map((s, i) => {
       const market = s.m === 'US' ? 'us' : 'kr';
-      return stockRow({ code: s.c, name: s.n, close: s.p, changePct: s.r, volume: s.v, turnover: s.t, marketCap: s.k }, market, i);
+      return stockRow({ code: s.c, name: s.n, close: s.p, changePct: s.r, volume: s.v, turnover: s.t, marketCap: s.k, currency: s.cur }, market, i);
     });
   $('#watch-table').innerHTML = `<thead><tr><th></th><th>#</th>${rankColumns('kr').map((c) => `<th>${c}</th>`).join('')}</tr></thead>
     <tbody>${rows.join('') || '<tr><td colspan="8" class="hint">아직 담은 종목이 없습니다.</td></tr>'}</tbody>`;
