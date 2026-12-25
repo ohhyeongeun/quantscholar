@@ -102,7 +102,7 @@ export async function getWithFallback(fetchImpl, kind, config, params) {
       return json;
     } catch (err) {
       lastErr = err;
-      if (!/NO_OPENAPI_SERVICE|HTTP 404/.test(err.message)) throw err;
+      if (!/NO_OPENAPI_SERVICE|HTTP 404|SERVICE_KEY_IS_NOT_REGISTERED/.test(err.message)) throw err;
     }
   }
   throw lastErr ?? new Error('공공데이터포털 주소 후보가 없습니다');
