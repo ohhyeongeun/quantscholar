@@ -3,8 +3,25 @@ message: "이 소프트웨어를 인용할 때 아래 정보를 써 주세요."
 title: "QuantScholar: 공개 데이터 증시 대시보드와 교과서 금융 모형 엔진"
 type: software
 authors:
-  - name: "QuantScholar contributors"
+  - family-names: "Oh"
+    given-names: "Hyeon-Geun"
+    alias: "오현근"
+    affiliation: "Cheongju University"
+    orcid: "https://orcid.org/0009-0007-6327-2520"
+repository-code: "https://github.com/ohhyeongeun/quantscholar"
 version: 0.3.0
-date-released: 2026-12-24
+date-released: 2026-12-25
 license: Apache-2.0
-keywords: [quantitative finance, option pricing, portfolio optimization, bonds, Korea, open data]
+keywords: [quantitative finance, option pricing, portfolio optimization, bonds, Korea, open data, Lean 4]
+preferred-citation:
+  type: report
+  title: "QuantScholar: 이용 조건을 지키는 공개 데이터 금융 대시보드의 설계와 구현"
+  authors:
+    - family-names: "Oh"
+      given-names: "Hyeon-Geun"
+      affiliation: "Cheongju University"
+      orcid: "https://orcid.org/0009-0007-6327-2520"
+  year: 2026
+  month: 12
+  notes: "Working Paper v1.1"
+  url: "https://github.com/ohhyeongeun/quantscholar/tree/main/paper"
