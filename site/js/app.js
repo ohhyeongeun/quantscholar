@@ -257,6 +257,51 @@ function renderWatch() {
     <tbody>${rows.join('') || '<tr><td colspan="8" class="hint">아직 담은 종목이 없습니다.</td></tr>'}</tbody>`;
 }
 
+function unitValue(v, unit) {
+  if (v == null || !Number.isFinite(v)) return '—';
+  if (unit === '$') return `$${v.toFixed(2)}`;
+  if (unit === '원') return `${v.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원`;
+  return `${v.toFixed(2)}${unit}`;
+}
+
+function renderMacro() {
+  const rows = state.market.us.macro;
+  const el = $('#macro');
+  if (!rows?.length) return;
+  el.hidden = false;
+  el.innerHTML = `<h2>미국 경제 지표</h2>
+    <table class="mini"><tbody>${rows
+      .map((r) => {
+        const d = dir(r.change);
+        const chg = r.change == null ? '' : `${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}`;
+        return `<tr><td><a href="${safeHref(r.url)}" target="_blank" rel="noopener">${h(r.label)}</a><br><small class="hint">${h(ymdLabel(r.date))} · ${h(r.source)}</small></td>
+          <td class="num">${unitValue(r.value, r.unit)}</td><td class="num chg ${d}">${h(chg)}</td></tr>`;
+      })
+      .join('')}</tbody></table>
+    <p class="hint">출처: 각 기관, FRED® 경유. 변동은 직전 발표와의 차이입니다.</p>`;
+}
+
+function renderPersonal(p) {
+  if (!p?.groups) return;
+  const el = $('#personal');
+  el.hidden = false;
+  el.innerHTML = `<h2>개인용 시세 <small class="hint">내 컴퓨터에서만 보임</small></h2>
+    <p class="hint">이 값들은 이 컴퓨터의 personal/ 폴더에만 있고, 저장소와 공개 사이트에는 올라가지 않습니다. 각 서비스의 이용 약관은 직접 확인하세요. ${h(ago(p.generatedAt))} 갱신.</p>
+    ${p.groups
+      .map(
+        (g) => `<h3>${h(g.source)}${g.terms ? ` <a class="hint" href="${safeHref(g.terms)}" target="_blank" rel="noopener">약관</a>` : ''}</h3>
+      ${g.error ? `<p class="error">${h(g.error)}</p>` : ''}
+      <table class="mini"><tbody>${g.quotes
+        .map((q) => {
+          const d = dir(q.changePct);
+          const val = q.currency === 'USD' ? price(q.price, 'US') : price(q.price, 'KR');
+          return `<tr><td><b>${h(q.name)}</b> <small>${h(q.symbol)}</small></td><td class="num">${val}</td><td class="num chg ${d}">${pct(q.changePct)}</td></tr>`;
+        })
+        .join('')}</tbody></table>`
+      )
+      .join('')}`;
+}
+
 function renderBanner() {
   const { demo } = state.market;
   const parts = [demo.kr && '한국 시세', demo.us && '미국 시세', demo.news && '뉴스'].filter(Boolean);
@@ -275,6 +320,10 @@ function renderMeta() {
     m.sources
       .map((s) => (s.url ? `<a href="${safeHref(s.url)}" target="_blank" rel="noopener">${h(s.name)}</a>` : h(s.name)) + (s.demo ? ' (지금은 예시)' : ''))
       .join(' · ');
+  $('#notices').innerHTML = (m.notices ?? [])
+    .map((n) => `${h(n.text)} 이 사이트를 쓰면 <a href="${safeHref(n.url)}" target="_blank" rel="noopener">${h(n.terms)}</a>에 동의하는 것으로 봅니다.`)
+    .concat(m.notices?.length ? ['이 사이트는 방문자 개인정보를 모으지 않습니다. 관심 종목은 내 브라우저에만 저장됩니다.'] : [])
+    .join(' ');
 }
 
 function show(view) {
@@ -341,6 +390,11 @@ async function main() {
   renderLatest();
   renderStories();
   renderUpcoming();
+  renderMacro();
+  fetch('data/personal.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then(renderPersonal)
+    .catch(() => {});
   renderRank();
   setupNewsFilters();
   renderNews();

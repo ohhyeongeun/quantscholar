@@ -173,3 +173,7 @@ button.mini { font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line)
 .grid.two { grid-template-columns: 1fr 1fr; }
 @media (max-width: 700px) { .grid.two { grid-template-columns: 1fr; } }
 .fld.chk { flex-direction: row; align-items: center; gap: 6px; }
+table.mini { width: 100%; border-collapse: collapse; font-size: .85rem; }
+table.mini td { padding: 4px 2px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.mini td.num { text-align: right; white-space: nowrap; }
+.card.personal { border-style: dashed; }

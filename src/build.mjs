@@ -2,7 +2,8 @@
 // 데이터를 모아 site/data/*.json을 만듭니다.
 //   node src/build.mjs            인증키가 있는 부분은 실제 데이터, 없는 부분은 예시 데이터
 //   node src/build.mjs --demo     모두 예시 데이터 (네트워크를 쓰지 않음)
-// 환경변수: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding), TWELVE_DATA_KEY
+// 환경변수: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding), FRED_API_KEY, TWELVE_DATA_KEY(선택)
+// 개인용 출처(야후·구글 시트 등)는 여기서 절대 읽지 않습니다. src/personal.mjs만 씁니다.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -15,6 +16,7 @@ import { fetchIndexHistory, fetchLatestStocks } from './providers/datagokr.mjs';
 import { demoData } from './providers/demo.mjs';
 import { fetchSeriesList } from './providers/twelvedata.mjs';
 import { fetchEtfCloses, fetchLatestEtfs, pickEtfs } from './providers/kretf.mjs';
+import { FRED_NOTICE, FRED_TERMS_URL, fetchFredIndicators } from './providers/fred.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -83,6 +85,7 @@ export async function build({
   const demoSet = demoData({ themes, usConfig, date: dateStr });
   const krKey = demo ? null : env.DATA_GO_KR_KEY;
   const usKey = demo ? null : env.TWELVE_DATA_KEY;
+  const fredKey = demo ? null : env.FRED_API_KEY;
 
   // 1) 한국 종목·지수
   let krStocks = demoSet.stocks;
@@ -177,6 +180,15 @@ export async function build({
   news = clustered.items;
   const stories = clustered.stories.slice(0, 15);
 
+  // 3-2) 미국 경제 지표 (FRED, 저작권 없는 공공 자료만)
+  let macro = null;
+  if (fredKey && usConfig.fred) {
+    log('FRED에서 미국 경제 지표를 가져옵니다…');
+    macro = await fetchFredIndicators({ apiKey: fredKey, config: usConfig.fred, fetchImpl, today: now, log, wait });
+    log(`  지표 ${macro.length}개`);
+    if (macro.length === 0) macro = null;
+  }
+
   // 4) 계산
   const topN = sources.breadthTopN ?? 200;
   const breadthStats = A.breadth(krStocks, topN);
@@ -214,8 +226,10 @@ export async function build({
     sources: [
       { part: '한국 종목·지수', name: '공공데이터포털 금융위원회 주식시세정보·지수시세정보', url: 'https://www.data.go.kr/data/15094808/openapi.do', demo: krDemo },
       { part: usStripRows ? '미국 시장(국내 상장 ETF, 원화)' : '미국 ETF·종목', name: usSource.name, url: usSource.url, demo: usDemo },
+      ...(macro ? [{ part: '미국 경제 지표', name: 'FRED®, Federal Reserve Bank of St. Louis (원자료: 각 지표의 기관)', url: 'https://fred.stlouisfed.org/', demo: false }] : []),
       { part: '뉴스', name: '각 언론사 RSS (제목·링크만)', url: null, demo: newsDemo }
     ],
+    notices: macro ? [{ text: FRED_NOTICE, url: FRED_TERMS_URL, terms: 'FRED® API 이용 약관' }] : [],
     kr: {
       indices: krIndices,
       breadth: breadthStats,
@@ -225,7 +239,7 @@ export async function build({
       sentiment: sentimentInfo,
       briefing: brief
     },
-    us: { currency: usCurrency, strip: usStrip, rankings: usRankings },
+    us: { currency: usCurrency, strip: usStrip, rankings: usRankings, macro },
     feeds: feedStatus,
     stories
   };

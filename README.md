@@ -74,18 +74,19 @@ npm test             # 시험 72개
 |---|---|---|
 | 한국 종목·지수 (전 영업일 확정 종가) | [공공데이터포털 금융위원회 주식시세정보](https://www.data.go.kr/data/15094808/openapi.do), [지수시세정보](https://www.data.go.kr/data/15094807/openapi.do) | 무료 활용신청 후 받는 **일반 인증키(Decoding)** |
 | 미국 시장 (국내 상장 미국 지수 ETF, 원화) | [공공데이터포털 금융위원회 증권상품시세정보](https://www.data.go.kr/data/15094806/openapi.do) | 위와 같은 인증키, 활용신청 따로. 공공누리 제1유형(출처표시) |
+| 미국 경제 지표 (기준금리, 국채 금리, 원/달러, 물가, 실업률 등) | [FRED®](https://fred.stlouisfed.org/) (세인트루이스 연준) | 무료 [FRED API 키](https://fred.stlouisfed.org/docs/api/api_key.html). 저작권 표시가 있는 시리즈(S&P 500 등)는 빌드가 자동으로 뺍니다 |
 | 미국 ETF·종목 (선택) | [Twelve Data](https://twelvedata.com) | 무료 요금제는 내부·비표시 용도만 허용해 공개 사이트에는 쓸 수 없습니다. 표시 라이선스가 있을 때만 `TWELVE_DATA_KEY`를 넣으세요. |
 | 뉴스 | `config/feeds.json`의 각 언론사 RSS | 없음. 제목·링크·시간만 저장하고 본문은 저장하지 않습니다 |
 
 ```bash
-DATA_GO_KR_KEY=… TWELVE_DATA_KEY=… npm run build
+DATA_GO_KR_KEY=… FRED_API_KEY=… npm run build
 ```
 
 키가 없거나 요청이 실패한 부분만 예시 데이터로 채우고, 나머지는 실제 데이터를 씁니다. 공공데이터포털 API는 서비스 버전이 바뀌면 주소가 달라질 수 있으니, 활용신청 화면의 요청 주소와 `config/sources.json`의 `stockEndpoints`·`indexEndpoints` 후보 목록에 들어 있는지 확인하세요. 목록의 주소를 앞에서부터 시험해 "서비스 없음"이 아닌 첫 주소를 씁니다.
 
 ### GitHub Actions로 자동 갱신
 
-`.github/workflows/update.yml`이 평일 한국 장 마감 뒤(16:30 KST)와 미국 장 마감 뒤(06:30 KST)에 데이터를 다시 만들어 `site/data/`에 커밋합니다. 저장소 **Settings → Secrets and variables → Actions**에 `DATA_GO_KR_KEY`를 넣으면 됩니다. 이 키 하나로 한국 시세와 미국 칸(국내 상장 미국 지수 ETF)을 함께 받습니다. 미국 칸은 원화 가격이라 환율이 섞여 미국 지수와 똑같이 움직이지 않습니다. 키가 없으면 예시 데이터로 돌아갑니다.
+`.github/workflows/update.yml`이 평일 한국 장 마감 뒤(16:30 KST)와 미국 장 마감 뒤(06:30 KST)에 데이터를 다시 만들어 `site/data/`에 커밋합니다. 저장소 **Settings → Secrets and variables → Actions**에 `DATA_GO_KR_KEY`와 `FRED_API_KEY`를 넣으면 됩니다. 공공데이터포털 키 하나로 한국 시세와 미국 칸(국내 상장 미국 지수 ETF)을 함께 받습니다. 미국 칸은 원화 가격이라 환율이 섞여 미국 지수와 똑같이 움직이지 않습니다. 키가 없으면 예시 데이터로 돌아갑니다.
 
 `site/` 폴더를 GitHub Pages나 아무 정적 호스팅에 올리면 웹으로 볼 수 있습니다. GitHub Pages는 저장소에서 한 번만 켜면 됩니다.
 
@@ -95,12 +96,19 @@ DATA_GO_KR_KEY=… TWELVE_DATA_KEY=… npm run build
 
 사이트 주소는 `https://<계정>.github.io/quantscholar/`입니다. Pages를 켜기 전에는 pages 작업이 실패하지 않고 안내만 남깁니다.
 
+### 개인용 모드 (내 컴퓨터에서만)
+
+공개 사이트에 띄울 수 없는 출처(Finnhub 무료 요금제, 내 구글 시트의 `GOOGLEFINANCE` 값, 내가 만든 어댑터)는 `npm run personal`로 **내 컴퓨터 화면에서만** 볼 수 있습니다. 설정과 받은 값은 git에 올라가지 않는 `personal/` 폴더에만 두고, 공개 빌드와 GitHub Actions에서는 돌지 않습니다. **개인 용도 전용이며, 각 서비스의 이용 약관은 쓰는 사람이 직접 확인하고 지켜야 합니다.** 쓰는 법과 어댑터 만드는 형식은 [docs/personal-mode.md](docs/personal-mode.md)에 있습니다.
+
+FRED 지표를 쓰면 화면 아래에 FRED 안내 문구와 약관 링크가 나옵니다. FRED API 약관이 요구하는 내용입니다.
+
 ## 폴더
 
 ```
 config/          지수·테마·피드·일정 설정
 src/build.mjs    데이터 모으기 → site/data/*.json
-src/providers/   공공데이터포털(주식·지수·ETF), Twelve Data(선택), 예시 데이터
+src/providers/   공공데이터포털(주식·지수·ETF), FRED, Twelve Data(선택), 예시 데이터
+src/personal/    개인용 모드 어댑터(Finnhub, 구글 시트, CSV). 공개 빌드는 쓰지 않음
 src/lib/         RSS 파서, 순위·시장 폭·심리지수·브리핑 계산
 site/            정적 웹 (index.html, js/app.js, js/lab.js, js/verify.js, js/inquiry-view.js)
 site/js/quant/   퀀트 엔진
