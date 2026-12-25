@@ -8,6 +8,7 @@ import { LANG, LANGS, LOCALE, setLang } from './lang.js';
 import { startI18n, t } from './i18n-dom.js';
 import { mountSources } from './sources-view.js';
 import { mountRisk } from './risk-view.js';
+import { mountReport } from './report-view.js';
 import { mountBonds } from './bonds-view.js';
 import { mountTaiwan } from './taiwan-view.js';
 import { mountDeriv } from './deriv-view.js';
@@ -92,7 +93,8 @@ function renderBrief() {
   $('#brief').innerHTML = `<h2>오늘의 요약 <small>${ymdLabel(state.market.asOf.kr)} 종가 기준</small></h2>
     <p class="headline">${h(b.headline)}</p>
     <ul class="bullets">${b.bullets.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
-    <p class="fine">${h(b.disclaimer)}</p>`;
+    <p class="fine">${h(b.disclaimer)}</p>
+    <button class="more" data-goto="report">날짜별 보고서 보기 ›</button>`;
 }
 
 function renderSentiment() {
@@ -514,6 +516,7 @@ async function main() {
   onShow.taiwan = mountTaiwan(document.getElementById('view-taiwan'));
   onShow.deriv = mountDeriv(document.getElementById('view-deriv'));
   onShow.sources = mountSources(document.getElementById('view-sources'));
+  onShow.report = mountReport(document.getElementById('view-report'));
   onShow.risk = mountRisk(document.getElementById('view-risk'));
   onShow.screener = mountScreener(document.getElementById('view-screener'), () => state.stocks, star);
   onShow.company = mountCompany(document.getElementById('view-company'));

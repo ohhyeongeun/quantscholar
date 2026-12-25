@@ -4,6 +4,7 @@ import { escapeHtml as h, searchStocks } from './format.js';
 
 export const TABS = [
   { code: 'MKT', view: 'home', label: '시장 한눈에', words: '홈 시장 요약 market' },
+  { code: 'DAY', view: 'report', label: '시장 보고서', words: '날짜 일자별 하루 요약 업종 daily report' },
   { code: 'KRX', view: 'krx', label: '한국거래소', words: '지수 etf etn elw 한국' },
   { code: 'ECO', view: 'fred', label: '경제 지표', words: 'fred 금리 물가 economy macro' },
   { code: 'WLD', view: 'world', label: '세계', words: '나라 국가 일본 중국 홍콩 world country' },

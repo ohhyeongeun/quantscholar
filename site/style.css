@@ -534,3 +534,9 @@ th.left { text-align: left; }
 .leg input, .leg select { min-height: var(--size-control); }
 #dv-strat .split > *, #dv-fut .split > *, #dv-market .split > * { min-width: 0; }
 @media (max-width: 600px) { .leg { grid-template-columns: 1fr 1fr; } .fld.wide-2 { grid-column: 1 / -1; } }
+
+/* 시장 보고서 */
+.rp-bar { align-items: flex-end; }
+.rp-bar .hint { margin: 0; align-self: center; }
+.rp-sectors { list-style: none; margin: 0; padding: 0; columns: 3 200px; column-gap: var(--space-400); font-size: var(--fs-sm); }
+.rp-sectors li { display: flex; justify-content: space-between; gap: var(--space-100); padding: var(--space-050) 0; border-bottom: 1px solid var(--line); break-inside: avoid; font-variant-numeric: tabular-nums; }
