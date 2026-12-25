@@ -1,7 +1,7 @@
 # QuantScholar 워킹 페이퍼
 
 **QuantScholar: 이용 조건을 지키는 공개 데이터 금융 대시보드의 설계와 구현**
-(Working Paper v1.1, 2026-12-25, 소프트웨어 0.3.0, 커밋 `bbad2c9` 기준)
+(Working Paper v1.1, 2026-12-25, 소프트웨어 0.3.0, 커밋 `e4f0604` 기준)
 
 - 저자: 오현근 / Hyeon-Geun Oh (吳賢根)
 - 소속: Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
