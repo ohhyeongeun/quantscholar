@@ -178,12 +178,13 @@ button.mini { font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line)
 .grid.two { grid-template-columns: 1fr 1fr; }
 @media (max-width: 700px) { .grid.two { grid-template-columns: 1fr; } }
 .fld.chk { flex-direction: row; align-items: center; gap: 6px; }
-table.mini { width: 100%; border-collapse: collapse; font-size: .85rem; }
-table.mini td { padding: 4px 2px; border-bottom: 1px solid var(--line); vertical-align: top; }
-table.mini, table.kv { table-layout: fixed; }
-table.mini td, table.kv th, table.kv td { white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
-table.mini td.num { text-align: right; white-space: nowrap; width: 1%; }
-table.kv td.num { white-space: nowrap; width: 1%; }
+table.mini { width: 100%; border-collapse: collapse; font-size: .85rem; table-layout: auto; }
+table.mini td { padding: 4px 2px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
+table.mini th { white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
+table.mini td.num { text-align: right; white-space: nowrap; width: auto; padding-left: 8px; }
+table.kv { table-layout: auto; }
+table.kv th, table.kv td { white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
+table.kv td.num { white-space: nowrap; width: auto; padding-left: 8px; }
 .card.personal { border-style: dashed; }
 
 /* ───────── 한국거래소·경제 지표·세계 탭 (DESIGN.md 규칙) ───────── */
