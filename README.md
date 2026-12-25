@@ -109,6 +109,8 @@ DATA_GO_KR_KEY=… FRED_API_KEY=… npm run build
 
 ### 개인용 모드 (내 컴퓨터에서만)
 
+Ctrl+K(또는 `/`)를 누르면 명령창이 열려 탭·종목·경제 지표·나라를 한 칸에서 찾습니다. 출처마다 약관과 공개 여부는 "데이터 출처" 탭에 있습니다. OpenBB·Fincept Terminal을 참고한 계획은 [docs/roadmap.md](docs/roadmap.md).
+
 해외 거래소 시세는 출처별로 [docs/global-markets.md](docs/global-markets.md)에 정리했습니다. 세계 탭의 나라별 증시는 일본·중국·홍콩 등 대표 지수를 따르는 국내 상장 ETF 값입니다.
 
 공개 사이트에 띄울 수 없는 출처(Finnhub 무료 요금제, J-Quants 일본 시세, 내 구글 시트의 `GOOGLEFINANCE` 값, 내가 만든 어댑터)는 `npm run personal`로 **내 컴퓨터 화면에서만** 볼 수 있습니다. 설정과 받은 값은 git에 올라가지 않는 `personal/` 폴더에만 두고, 공개 빌드와 GitHub Actions에서는 돌지 않습니다. **개인 용도 전용이며, 각 서비스의 이용 약관은 쓰는 사람이 직접 확인하고 지켜야 합니다.** 쓰는 법과 어댑터 만드는 형식은 [docs/personal-mode.md](docs/personal-mode.md)에 있습니다.
@@ -137,6 +139,7 @@ site/js/inquiry/ 질문 다듬기 (개념 사전, 자동 판단, Reframe·Sharpe
 docs/models.md   모형 설명서
 docs/inquiry.md  질문 다듬기 설명과 출처
 docs/global-markets.md  해외 거래소 시세 출처별 정리
+docs/roadmap.md  OpenBB·Fincept Terminal을 참고한 발전 계획과 라이선스
 tests/           node:test 시험
 ```
 

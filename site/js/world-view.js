@@ -177,9 +177,7 @@ export function mountWorld(el) {
     }
   });
 
-  return async function onShow() {
-    if (st.loaded) return;
-    st.loaded = true;
+  async function load() {
     try {
       const r = await fetch('data/abroad.json', { cache: 'no-cache' });
       if (r.ok) {
@@ -209,5 +207,19 @@ export function mountWorld(el) {
     renderTable();
     renderProfile();
     renderChart();
+  }
+
+  let ready = null;
+  return async function onShow(target) {
+    if (!st.loaded) {
+      st.loaded = true;
+      ready = load();
+    }
+    await ready;
+    if (target && st.idx && country(target)) {
+      st.profile = target;
+      renderProfile();
+      $('#w-profile').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
 }

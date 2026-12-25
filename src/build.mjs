@@ -23,6 +23,7 @@ import { fetchFredCatalog } from './providers/fred-catalog.mjs';
 import { fetchKrxAll } from './providers/krx-all.mjs';
 import { WB_TERMS_URL, fetchWorld } from './providers/worldbank.mjs';
 import { pickAbroad } from './providers/abroad.mjs';
+import { publicRegistry } from './providers/registry.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -368,6 +369,7 @@ export async function build({
   await writeFile(join(out, 'market.json'), JSON.stringify(market));
   await writeFile(join(out, 'news.json'), JSON.stringify({ generatedAt: market.generatedAt, demo: newsDemo, items: news }));
   await writeFile(join(out, 'stocks.json'), JSON.stringify(stockRows));
+  await writeFile(join(out, 'providers.json'), JSON.stringify(publicRegistry()));
   await writeFile(join(out, 'calendar.json'), JSON.stringify(calendar.events ?? []));
   if (!krDemo) await writeFile(historyPath, JSON.stringify(history));
   if (fredCatalog) {

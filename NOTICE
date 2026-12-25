@@ -22,6 +22,8 @@ https://creativecommons.org/licenses/by/4.0/
 
 디자인(DESIGN.md, design-tokens.json)은 IBM Carbon, Microsoft Fluent 2, Atlassian Design System, Ant Design, Apple HIG, Google Material 3, 범정부 디자인 시스템(KRDS)의 공개 문서와 토스·삼성전자 홈페이지를 보고 원리만 참고해 새로 정했습니다. 로고·글꼴·그림·화면을 복사하지 않았으며, 각 이름과 상표는 그 소유자의 것입니다.
 
+데이터 공급자 목록(src/providers/registry.mjs)의 표준 모델 + 공급자 구조는 OpenBB Open Data Platform(Apache-2.0, https://github.com/OpenBB-finance/OpenBB)의 설계를, 명령창(site/js/palette.js)은 Fincept Terminal(AGPL-3.0-or-later, https://github.com/Fincept-Corporation/FinceptTerminal)의 기능 코드 아이디어를 참고해 새로 작성했습니다. 두 프로젝트의 코드는 포함하지 않습니다. 자세한 내용은 docs/roadmap.md.
+
 질문 다듬기(site/js/inquiry/, docs/inquiry.md)는 다음 작업의 아이디어를 참고해 새로 작성했습니다. 이 저장소에 그 코드나 문구를 포함하지 않습니다.
 - pstack, Lauren Tan (poteto): reframe·sharpen 스킬, https://github.com/cursor/plugins/tree/main/pstack (MIT, cursor/plugins README 기준)
 - NinjaAssist·NinjaStudy, devninjadev: https://github.com/devninjadev/NinjaAssist , https://github.com/devninjadev/NinjaStudy (라이선스 표시 없음, 아이디어만 참고)

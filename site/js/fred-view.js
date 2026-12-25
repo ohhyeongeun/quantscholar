@@ -160,9 +160,7 @@ export function mountFred(el) {
     }
   });
 
-  return async function onShow() {
-    if (st.loaded) return;
-    st.loaded = true;
+  async function load() {
     setupPersonal();
     try {
       st.index = await getJson('data/fred/index.json');
@@ -178,5 +176,20 @@ export function mountFred(el) {
     });
     renderTopics();
     renderTable();
+  }
+
+  let ready = null;
+  return async function onShow(target) {
+    if (!st.loaded) {
+      st.loaded = true;
+      ready = load();
+    }
+    await ready;
+    if (target && st.index) {
+      st.q = '';
+      st.topic = '';
+      await select(target);
+      $('#fred-detail')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
 }
