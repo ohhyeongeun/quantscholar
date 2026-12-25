@@ -576,9 +576,12 @@ export async function build({
       elw: krx.elw.map(p)
     }));
   }
-  // 날짜별 보고서: 실제 시세가 온 날만 만들고, 뉴스 제목은 늘 쌓아 둡니다.
+  // 날짜별 보고서: 실제 시세가 있을 때만 만들고, 뉴스 제목은 늘 쌓아 둡니다.
   if (!demo) {
-    const report = await writeReports({ out, date: market.asOf.kr, kr: krDemo ? null : market.kr, stocks: top, news: newsDemo ? [] : news, generatedAt: market.generatedAt });
+    // 이번에 시세를 못 받았어도 지난번 실제 값을 그대로 두었다면 그 날짜의 보고서를 만듭니다.
+    const kept = keepKr && [...keepKr].sort((a, b) => (b.k ?? 0) - (a.k ?? 0)).slice(0, topN)
+      .map((r) => ({ code: r.c, name: r.n, close: r.p, changePct: r.r, turnover: r.t }));
+    const report = await writeReports({ out, date: market.asOf.kr, kr: krDemo && !kept ? null : market.kr, stocks: kept ?? top, news: newsDemo ? [] : news, generatedAt: market.generatedAt });
     if (report) log(`시장 보고서: ${report.date}, 업종 ${report.sectors.length}개, 뉴스 제목 ${report.news.length}개`);
   }
   if (risk) await writeFile(join(out, 'risk.json'), JSON.stringify({ generatedAt: market.generatedAt, ...risk }));
