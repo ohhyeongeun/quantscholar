@@ -36,3 +36,9 @@ test('작업 흐름 권한: 시험은 읽기만, 비밀값은 정해진 일정 �
   const u = readFileSync(new URL('../.github/workflows/update.yml', import.meta.url), 'utf8');
   assert.doesNotMatch(u, /pull_request/);
 });
+
+test('공공데이터포털 Encoding 키와 Decoding 키를 같은 값으로 맞춘다', async () => {
+  const { normalizeServiceKey } = await import('../src/providers/datagokr.mjs');
+  assert.equal(normalizeServiceKey('ab%2Bcd%2Fef%3D%3D'), 'ab+cd/ef==');
+  assert.equal(normalizeServiceKey(' ab+cd/ef== '), 'ab+cd/ef==');
+});

@@ -55,7 +55,11 @@ function ymd(d) {
 async function getJson(fetchImpl, url) {
   const res = await fetchImpl(url, { headers: { Accept: 'application/json' } });
   const text = await res.text();
-  if (!res.ok) throw new Error(`HTTP ${res.status} (${url.split('?')[0]})`);
+  if (!res.ok) {
+    // 응답 본문 앞부분만 남깁니다(인증키가 담긴 주소는 남기지 않음).
+    const detail = text.replace(/\s+/g, ' ').slice(0, 200);
+    throw new Error(`HTTP ${res.status} (${url.split('?')[0]}) ${detail}`.trim());
+  }
   try {
     return JSON.parse(text);
   } catch {
@@ -63,6 +67,14 @@ async function getJson(fetchImpl, url) {
     const msg = text.match(/<returnAuthMsg>([^<]*)</)?.[1] ?? text.slice(0, 120);
     throw new Error(`JSON이 아닌 응답: ${msg}`);
   }
+}
+
+// 포털은 Encoding 키(%2B 같은 글자가 든 것)와 Decoding 키를 함께 줍니다.
+// 어느 쪽을 넣어도 한 번만 인코딩되도록 Encoding 키는 먼저 풀어 둡니다.
+export function normalizeServiceKey(key) {
+  const k = String(key ?? '').trim();
+  if (!/%[0-9A-Fa-f]{2}/.test(k)) return k;
+  try { return decodeURIComponent(k); } catch { return k; }
 }
 
 function buildUrl(endpoint, params) {
@@ -80,7 +92,7 @@ export async function fetchLatestStocks({ serviceKey, config, fetchImpl = fetch,
     let page = 1;
     for (;;) {
       const url = buildUrl(config.stockEndpoint, {
-        serviceKey,
+        serviceKey: normalizeServiceKey(serviceKey),
         resultType: 'json',
         numOfRows: 1000,
         pageNo: page,
@@ -101,7 +113,7 @@ export async function fetchLatestStocks({ serviceKey, config, fetchImpl = fetch,
 export async function fetchIndexHistory({ serviceKey, config, name, fetchImpl = fetch, today = new Date() }) {
   const begin = new Date(today.getTime() - (config.historyDays ?? 90) * 86400000);
   const url = buildUrl(config.indexEndpoint, {
-    serviceKey,
+    serviceKey: normalizeServiceKey(serviceKey),
     resultType: 'json',
     numOfRows: 500,
     pageNo: 1,
