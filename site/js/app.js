@@ -1,5 +1,6 @@
 import { renderLab } from './lab.js';
 import { renderVerify } from './verify.js';
+import { renderInquiry } from './inquiry-view.js';
 import { corroborationLabel } from './intel/corroboration.js';
 import { ago, bigKr, bigUs, dir, escapeHtml as h, gaugePoint, intensity, pct, price, searchStocks, sparkPath, ymdLabel } from './format.js';
 
@@ -312,6 +313,7 @@ document.addEventListener('click', (e) => {
 async function main() {
   renderLab(document.getElementById('view-lab'));
   renderVerify(document.getElementById('view-verify'));
+  renderInquiry(document.getElementById('view-inquiry'));
   try {
     [state.market, state.news, state.stocks, state.calendar] = await Promise.all([load('market'), load('news'), load('stocks'), load('calendar')]);
   } catch (err) {

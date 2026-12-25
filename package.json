@@ -1,6 +1,6 @@
 {
   "name": "quantscholar",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "공개 데이터로 만든 한국·미국 증시 대시보드와 뉴스 모음, 퀀트 엔진(통계·백테스트·팩터·자산배분·위험), 정보 사실 검증 도구 (정적 웹, 의존성 없음)",
   "type": "module",
   "license": "Apache-2.0",

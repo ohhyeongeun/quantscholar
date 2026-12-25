@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>QuantScholar · 공개 데이터 증시 대시보드와 퀀트 연구실</title>
   <meta name="description" content="공개 데이터로 만든 한국·미국 증시 대시보드, 교차 보도 확인 뉴스, 퀀트 연구실, 정보 사실 검증 도구" />
@@ -27,6 +29,7 @@
     <button role="tab" data-view="watch">관심 종목</button>
     <button role="tab" data-view="lab">연구실</button>
     <button role="tab" data-view="verify">검증실</button>
+    <button role="tab" data-view="inquiry">질문 다듬기</button>
   </nav>
   <div id="demo-banner" class="banner" hidden></div>
 
@@ -78,6 +81,8 @@
     <section id="view-lab" class="view" hidden></section>
 
     <section id="view-verify" class="view" hidden></section>
+
+    <section id="view-inquiry" class="view" hidden></section>
   </main>
 
   <footer class="foot">

@@ -11,3 +11,8 @@ https://creativecommons.org/licenses/by/4.0/
 뉴스는 각 언론사 RSS의 제목과 링크만 저장하며, 기사 본문은 저장하지 않습니다.
 
 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없습니다.
+
+질문 다듬기(site/js/inquiry/, docs/inquiry.md)는 다음 작업의 아이디어를 참고해 새로 작성했습니다. 이 저장소에 그 코드나 문구를 포함하지 않습니다.
+- pstack, Lauren Tan (poteto): reframe·sharpen 스킬, https://github.com/cursor/plugins/tree/main/pstack (MIT, cursor/plugins README 기준)
+- NinjaAssist·NinjaStudy, devninjadev: https://github.com/devninjadev/NinjaAssist , https://github.com/devninjadev/NinjaStudy (라이선스 표시 없음, 아이디어만 참고)
+- 소개 글: https://arca.live/b/stock/193267042 (2026-12-24)

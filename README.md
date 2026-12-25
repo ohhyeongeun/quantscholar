@@ -1,6 +1,6 @@
 # QuantScholar
 
-공개 데이터로 만든 **한국·미국 증시 대시보드와 뉴스 모음**, 금융 교과서와 실무에서 쓰는 기법을 직접 구현한 **퀀트 연구 엔진**, 그리고 정보 분석의 사실 검증 절차를 옮긴 **검증실**입니다. 설치할 것이 없는 정적 웹 페이지와, 데이터를 모으는 작은 Node 스크립트로 되어 있습니다.
+공개 데이터로 만든 **한국·미국 증시 대시보드와 뉴스 모음**, 금융 교과서와 실무에서 쓰는 기법을 직접 구현한 **퀀트 연구 엔진**, 정보 분석의 사실 검증 절차를 옮긴 **검증실**, 막연한 질문을 전문 개념과 확인 항목으로 바꾸는 **질문 다듬기**입니다. 설치할 것이 없는 정적 웹 페이지와, 데이터를 모으는 작은 Node 스크립트로 되어 있습니다.
 
 > 숫자로 자동 계산한 정보입니다. 투자 권유가 아니며 투자 판단과 책임은 본인에게 있습니다.
 > 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없고, 그 이름·로고·문구·데이터를 쓰지 않습니다.
@@ -31,6 +31,7 @@
 - 팩터: 윈저화·표준화, 분위 포트폴리오, IC·IC IR, 롱숏 수익과 t값, 다요인 회귀
 - 선물·헤지: 보유비용 선도가격, 환율 선도, 블랙76, 최소분산 헤지비율, 베타 헤지 계약 수
 - 위험: 역사적·정규·코니시–피셔·몬테카를로 VaR, CVaR, 구성요소 VaR, 스트레스 시험
+- 하방 위험·동조화: 하방 베타, 상승·하락 포착률, 회복 기간, 하락일 조건부 상관, 하방 꼬리 의존성, 유효 종목 수, 분산 비율, 사건 연구
 - 연구실 화면의 "자료 분석·백테스트" 카드에 종가를 붙여 넣으면 위 검정·VaR·전략 성과를 한꺼번에 봅니다
 
 **검증실 (정보 사실 검증)**
@@ -41,6 +42,12 @@
 - 경쟁가설 분석(ACH): Heuer의 방법대로 "가장 많이 뒷받침된" 가설이 아니라 "가장 덜 반박된" 가설을 고르고, 진단력 없는 증거와 결론을 뒤집을 수 있는 핵심 증거를 표시합니다
 - 확률 표현: 미국 ODNI 분석 기준(ICD 203)의 7단계 표현과 판단 근거의 단단함을 따로 보여 줍니다
 - 판단 점검표: 확증 편향, 기준점 효과, 거울 이미지, 집단사고, 기만 가능성, 기저율 무시, 핵심 가정
+
+**질문 다듬기 (Reframe · Sharpen)**
+
+"폭락장엔 왜 다 같이 떨어지지?" 같은 질문을 조건부 상관, 하방 꼬리 의존성, 유동성 악순환 같은 전문 용어로 바꾸고(Reframe), 전문가라면 더 확인할 것(원자료에 가까운 출처, 쓸 방법, 결론이 버티는지, 바깥 확인)을 더합니다(Sharpen). 단순 조회는 건너뛰고 판단이 필요한 질문에만 쓰도록 자동으로 정합니다. 연구 점검을 켜면 가진 자료로 그 개념을 잴 수 있는지, 분석 단위가 주장과 맞는지(생태학적 오류, MAUP), 다른 설명과 주장의 세기를 봅니다. 결과는 "확인됨"과 "확인할 것"으로 나눠 보여 줍니다. 설명은 [docs/inquiry.md](docs/inquiry.md).
+
+> 출처: 이 기능은 Lauren Tan(poteto)의 [pstack](https://github.com/cursor/plugins/tree/main/pstack) [`reframe`](https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md)·[`sharpen`](https://github.com/cursor/plugins/blob/main/pstack/skills/sharpen/SKILL.md) 스킬(MIT)과, 이를 투자·연구용으로 옮긴 devninjadev의 [NinjaAssist](https://github.com/devninjadev/NinjaAssist)·[NinjaStudy](https://github.com/devninjadev/NinjaStudy), 그리고 이를 소개한 [아카라이브 글](https://arca.live/b/stock/193267042)(조선닌자핫토리, 2026-12-24)을 벤치마킹했습니다. 아이디어만 빌렸고 프롬프트나 코드는 복사하지 않았습니다.
 
 수식과 가정, 참고한 교과서 주제는 [docs/models.md](docs/models.md)에 있습니다. 엔진은 `site/js/quant/`의 의존성 없는 ES 모듈이라 브라우저와 Node 양쪽에서 씁니다.
 
@@ -56,7 +63,7 @@ Node 22 이상이 필요합니다. 설치할 패키지는 없습니다.
 ```bash
 npm run build:demo   # 예시 데이터로 site/data/*.json 만들기 (네트워크 안 씀)
 npm run serve        # http://127.0.0.1:8080
-npm test             # 시험 59개
+npm test             # 시험 72개
 ```
 
 예시 데이터는 이름 뒤에 "(예시)"가 붙은 가짜 종목이고, 화면 위에 예시라는 띠가 뜹니다.
@@ -88,10 +95,12 @@ config/          지수·테마·피드·일정 설정
 src/build.mjs    데이터 모으기 → site/data/*.json
 src/providers/   공공데이터포털, Twelve Data, 예시 데이터
 src/lib/         RSS 파서, 순위·시장 폭·심리지수·브리핑 계산
-site/            정적 웹 (index.html, js/app.js, js/lab.js, js/verify.js)
+site/            정적 웹 (index.html, js/app.js, js/lab.js, js/verify.js, js/inquiry-view.js)
 site/js/quant/   퀀트 엔진
 site/js/intel/   정보 사실 검증 (등급, 주장 검증, 경쟁가설 분석, 교차 보도)
+site/js/inquiry/ 질문 다듬기 (개념 사전, 자동 판단, Reframe·Sharpen, 연구 점검)
 docs/models.md   모형 설명서
+docs/inquiry.md  질문 다듬기 설명과 출처
 tests/           node:test 시험
 ```
 
@@ -109,4 +118,4 @@ tests/           node:test 시험
 
 ## English summary
 
-QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr, Twelve Data, publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.
+QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr, Twelve Data, publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. A "question refiner" turns vague questions into expert concepts and deeper checks; it is an independent, rule-based reimplementation of ideas from Lauren Tan's pstack `reframe`/`sharpen` skills (MIT) and devninjadev's NinjaAssist/NinjaStudy (no license found, so no text or code was copied). See docs/inquiry.md for sources. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.

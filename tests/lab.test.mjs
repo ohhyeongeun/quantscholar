@@ -69,3 +69,26 @@ test('검증실: 예시로 주장 확률·경쟁가설 순위가 나오고, 같�
   delete globalThis.document;
   delete globalThis.localStorage;
 });
+
+test('질문 다듬기: 예시 질문으로 개념·깊이·확인 목록이 나오고, 입력이 그대로 화면에 섞이지 않음', async () => {
+  const doc = fakeDocument('view-inquiry');
+  globalThis.document = doc;
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const { renderInquiry } = await import('../site/js/inquiry-view.js');
+  renderInquiry(doc.root);
+  const out = doc.getElementById('q-out').innerHTML;
+  assert.doesNotMatch(out, /class="error"|NaN|undefined/);
+  assert.match(out, /Conditional Correlation/);
+  assert.match(out, /깊이 더하기/);
+  assert.match(out, /아직 확인할 것/);
+  const t = doc.getElementById('q-text');
+  t.value = '<img src=x onerror=alert(1)> 금리 인하가 좋을까';
+  doc.root.listeners.input({ target: t });
+  const out2 = doc.getElementById('q-out').innerHTML;
+  assert.doesNotMatch(out2, /<img/);
+  assert.match(out2, /&lt;img/);
+  assert.ok(store.has('quantscholar-inquiry'));
+  delete globalThis.document;
+  delete globalThis.localStorage;
+});

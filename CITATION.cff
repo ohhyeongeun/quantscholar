@@ -4,7 +4,7 @@ title: "QuantScholar: 공개 데이터 증시 대시보드와 교과서 금융 �
 type: software
 authors:
   - name: "QuantScholar contributors"
-version: 0.2.0
+version: 0.3.0
 date-released: 2026-12-24
 license: Apache-2.0
 keywords: [quantitative finance, option pricing, portfolio optimization, bonds, Korea, open data]

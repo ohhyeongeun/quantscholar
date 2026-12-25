@@ -156,3 +156,20 @@ button.mini { font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line)
 .checks li { margin: 5px 0; }
 .ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 .fld.narrow { max-width: 260px; }
+
+/* 질문 다듬기 */
+.q-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.q-route { margin: 8px 0; }
+.q-block { border-top: 1px solid var(--line, #e5e7eb); padding-top: 10px; margin-top: 12px; }
+.q-block h3 { margin: 4px 0 6px; font-size: 1rem; }
+.q-block h4 { margin: 10px 0 4px; font-size: 0.9rem; }
+.q-block ul { margin: 0 0 4px 1.1em; padding: 0; }
+.q-terms td { vertical-align: top; font-size: 0.85rem; }
+.q-terms .refs { font-size: 0.78rem; max-width: 22em; }
+.q-rewrite { background: var(--soft, #f3f4f6); padding: 8px 10px; border-radius: 8px; }
+.q-block .ok { color: #15803d; }
+.q-block .todo { color: #b45309; }
+.q-block .warn { border-left: 3px solid #b45309; padding-left: 8px; }
+.grid.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 700px) { .grid.two { grid-template-columns: 1fr; } }
+.fld.chk { flex-direction: row; align-items: center; gap: 6px; }

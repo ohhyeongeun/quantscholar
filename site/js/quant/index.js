@@ -12,4 +12,5 @@ export * from './backtest.js';
 export * from './factors.js';
 export * from './allocation.js';
 export * from './futures.js';
-export const VERSION = '0.2.0';
+export * from './downside.js';
+export const VERSION = '0.3.0';

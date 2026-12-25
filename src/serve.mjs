@@ -1,22 +1,40 @@
 #!/usr/bin/env node
 // 내 컴퓨터에서 화면을 보는 작은 정적 서버: node src/serve.mjs [포트]
+// 내 컴퓨터(127.0.0.1)에서만 열리고, site/ 폴더 밖의 파일은 주지 않습니다.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { extname, join, normalize, resolve, dirname, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site');
+export const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
-const port = Number(process.argv[2] ?? 8080);
 
-createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const file = normalize(join(SITE, path.endsWith('/') ? path + 'index.html' : path));
-  if (!file.startsWith(SITE)) return res.writeHead(403).end();
+/** 요청 주소 → site/ 안의 파일 경로. 밖으로 나가거나 주소가 깨졌으면 null */
+export function resolveRequest(url, root = SITE) {
+  let path;
   try {
-    const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
+    path = decodeURIComponent(new URL(url, 'http://x').pathname);
   } catch {
-    res.writeHead(404).end('not found');
+    return null;
   }
-}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
+  if (path.includes('\0')) return null;
+  const file = normalize(join(root, path.endsWith('/') ? path + 'index.html' : path));
+  return file === root || file.startsWith(root + sep) ? file : null;
+}
+
+export function startServer(port = 8080) {
+  return createServer(async (req, res) => {
+    const file = resolveRequest(req.url);
+    if (!file) return res.writeHead(403).end();
+    try {
+      const body = await readFile(file);
+      res
+        .writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' })
+        .end(body);
+    } catch {
+      res.writeHead(404).end('not found');
+    }
+  }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) startServer(Number(process.argv[2] ?? 8080));
