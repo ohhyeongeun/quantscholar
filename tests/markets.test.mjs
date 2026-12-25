@@ -108,7 +108,7 @@ test('갱신: 못 받은 자료는 지난번 파일을 그대로 두고, 키를 
     if (String(url).includes('treasury.gov/resource-center')) return { ok: true, status: 200, text: async () => UST };
     throw new Error(`막힘 ${url}`);
   };
-  const done = await buildMarkets({ out, env: { DATA_GO_KR_KEY: 'SECRETKEY' }, fetchImpl, log: (s) => logs.push(s), today: new Date('2026-12-25T00:00:00Z') });
+  const done = await buildMarkets({ wait: async () => {}, out, env: { DATA_GO_KR_KEY: 'SECRETKEY' }, fetchImpl, log: (s) => logs.push(s), today: new Date('2026-12-25T00:00:00Z') });
   assert.deepEqual(done, { bonds: true, taiwan: false, derivatives: false, fx: false, uslisted: false });
   const b = JSON.parse(await readFile(join(out, 'bonds.json'), 'utf8'));
   assert.deepEqual(b.curves.map((c) => c.id), ['US']);

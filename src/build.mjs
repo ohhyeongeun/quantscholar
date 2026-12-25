@@ -127,8 +127,15 @@ export async function buildResearch({ out, parts = ['companies', 'papers'], env 
 
 export const MARKET_PARTS = ['bonds', 'taiwan', 'derivatives', 'fx', 'uslisted'];
 
+// wait를 바꿔 넣으면(시험) 포털 재시도도 쉬지 않습니다.
+async function readSources(configDir, wait) {
+  const cfg = await readJson(join(configDir, 'sources.json'));
+  if (wait && cfg.datagokr?.retryDelaysMs) cfg.datagokr.retryDelaysMs = cfg.datagokr.retryDelaysMs.map(() => 0);
+  return cfg;
+}
+
 /** 세계 채권·대만 주식·선물옵션·환율·미국 상장 세계 기업을 받아 씁니다. 하나가 실패해도 나머지는 쓰고, 실패한 파일은 지난번 것을 그대로 둡니다. */
-export async function buildMarkets({ out, parts = MARKET_PARTS, env = process.env, fetchImpl = fetch, log = console.log, configDir = join(ROOT, 'config'), today = new Date() } = {}) {
+export async function buildMarkets({ out, parts = MARKET_PARTS, env = process.env, fetchImpl = fetch, log = console.log, configDir = join(ROOT, 'config'), today = new Date(), wait } = {}) {
   const generatedAt = new Date().toISOString();
   const done = Object.fromEntries(MARKET_PARTS.map((p) => [p, false]));
   await mkdir(out, { recursive: true });
@@ -161,11 +168,11 @@ export async function buildMarkets({ out, parts = MARKET_PARTS, env = process.en
     let kr = prev.kr ?? null;
     if (env.DATA_GO_KR_KEY) {
       try {
-        const cfg = await readJson(join(configDir, 'sources.json'));
+        const cfg = await readSources(configDir, wait);
         const items = await fetchKrBonds({ serviceKey: env.DATA_GO_KR_KEY, config: cfg.datagokr, fetchImpl, today });
         if (items.length) kr = { date: items[0].date, items };
       } catch (err) {
-        log(`  ! 한국 채권(포털에서 채권시세정보 활용 신청이 필요합니다): ${err.message.split(env.DATA_GO_KR_KEY).join('***')}`);
+        log(`  ! 한국 채권${err.retryable ? '' : '(포털에서 채권시세정보 활용 신청이 필요합니다)'}: ${err.message.split(env.DATA_GO_KR_KEY).join('***')}`);
       }
     }
     log(`  국채 곡선 ${fresh.length}곳, 미국 국채 ${treasuries?.items.length ?? 0}종목, 한국 채권 ${kr?.items.length ?? 0}종목`);
@@ -207,7 +214,7 @@ export async function build({
   configDir = join(ROOT, 'config'),
   wait
 } = {}) {
-  const sources = await readJson(join(configDir, 'sources.json'));
+  const sources = await readSources(configDir, wait);
   const usConfig = await readJson(join(configDir, 'us.json'));
   const { themes } = await readJson(join(configDir, 'themes.json'));
   const { feeds } = await readJson(join(configDir, 'feeds.json'));
@@ -419,7 +426,7 @@ export async function build({
   const research = demo ? { companies: false, papers: false } : await buildResearch({ out, env, fetchImpl, log, configDir, wait });
 
   // 3-9) 세계 채권, 대만 주식, 선물·옵션 (키 없음. 한국 채권만 공공데이터포털 키)
-  if (!demo) await buildMarkets({ out, env, fetchImpl, log, configDir, today: now });
+  if (!demo) await buildMarkets({ out, env, fetchImpl, log, configDir, today: now, wait });
   const has = (name) => !demo && existsSync(join(out, `${name}.json`));
 
   // 4) 계산
