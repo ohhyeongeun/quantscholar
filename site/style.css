@@ -236,6 +236,36 @@ button.mini {
   color: var(--ink);
 }
 button.mini:hover { background: var(--soft); }
+/* 경쟁가설 분석(ACH) 표 */
+table.ach-table th, table.ach-table td { vertical-align: top; padding: var(--space-075) var(--space-050); }
+table.ach-table .ach-ev { min-width: 280px; width: 38%; }
+table.ach-table .ach-ev textarea {
+  width: 100%;
+  min-width: 260px;
+  min-height: 76px;
+  padding: var(--space-075) var(--space-100);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+  resize: vertical;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+table.ach-table .ach-lvl { width: 88px; }
+table.ach-table .ach-hyp { min-width: 132px; }
+table.ach-table .ach-hyp-head { display: flex; gap: var(--space-050); align-items: center; }
+table.ach-table .ach-hyp-head input { flex: 1 1 auto; min-width: 84px; }
+table.ach-table .ach-hyp-head button.mini { flex: none; padding: var(--space-050) var(--space-075); }
+table.ach-table .ach-del { width: 38px; text-align: center; }
+.ach-actions { display: flex; gap: var(--space-100); margin-top: var(--space-100); flex-wrap: wrap; }
+.ach-actions button.mini { min-height: var(--size-control); padding: 0 var(--space-150); font-size: var(--fs-sm); }
+@media (max-width: 600px) {
+  table.ach-table .ach-ev { min-width: 220px; width: auto; }
+  table.ach-table .ach-ev textarea { min-width: 200px; min-height: 84px; }
+}
 .verdict { display: flex; gap: var(--space-200); align-items: center; margin: var(--space-150) 0; }
 .verdict .big { font-size: var(--fs-2xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .flags { margin: var(--space-075) 0; padding-left: var(--space-250); font-size: var(--fs-md); }
@@ -329,3 +359,32 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
   table.data td.wrap { min-width: 10em; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* 세계 탭: 나라별 증시 */
+.markets { margin-bottom: var(--space-200); }
+.markets h3 { margin-top: var(--space-150); }
+.markets .strip { margin-bottom: var(--space-100); }
+.tick-price small { font-weight: var(--fw-regular); color: var(--muted); font-size: var(--fs-xs); }
+
+/* 명령창 (Ctrl+K) */
+.palette-btn { border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: var(--radius-md); padding: var(--space-075) var(--space-150); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.palette-btn kbd { font: inherit; font-size: var(--fs-xs); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: var(--space-050); }
+.palette { position: fixed; inset: 0; background: rgb(0 0 0 / 0.35); display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; z-index: 50; }
+.palette[hidden] { display: none; }
+.palette-panel { width: min(640px, calc(100% - 2 * var(--space-200))); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-150); box-shadow: var(--shadow-pop); }
+.palette-panel input { width: 100%; font-size: var(--fs-md); padding: var(--space-100) var(--space-150); }
+.palette-panel ul { list-style: none; margin: var(--space-100) 0 0; padding: 0; max-height: 50vh; overflow: auto; }
+.palette-panel li { display: flex; gap: var(--space-100); align-items: baseline; padding: var(--space-075) var(--space-100); border-radius: var(--radius-md); cursor: pointer; }
+.palette-panel li .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-panel li .kind { color: var(--muted); min-width: 2.5em; }
+.palette-panel li[aria-selected="true"], .palette-panel li:hover { background: var(--bg); }
+@media (max-width: 640px) { .palette-btn kbd { display: none; } }
+
+/* 예측 (경제 지표 상세) */
+.forecast { margin-top: var(--space-200); }
+.forecast .fc-slot .cite { margin-top: var(--space-100); }
+
+/* 위험 한 장 */
+#view-risk .fields { align-items: end; }
+#view-risk .fields .fld:first-child { grid-column: span 2; }
+#view-risk .bar i { background: var(--c1); }

@@ -152,3 +152,22 @@ export async function fetchIndexHistory({ serviceKey, config, name, fetchImpl = 
     .filter((r) => r.name === name && r.close != null)
     .sort((a, b) => String(a.date).localeCompare(String(b.date)));
 }
+
+// 종목 하나의 최근 일별 종가 (오래된 것 → 최근). 위험 화면(포트폴리오 위험)에 씁니다.
+export async function fetchStockCloses({ serviceKey, config, code, days = 380, fetchImpl = fetch, today = new Date() }) {
+  const begin = new Date(today.getTime() - days * 86400000);
+  const json = await getWithFallback(fetchImpl, 'stock', config, {
+    serviceKey: normalizeServiceKey(serviceKey),
+    resultType: 'json',
+    numOfRows: 400,
+    pageNo: 1,
+    likeSrtnCd: code,
+    beginBasDt: ymd(begin),
+    endBasDt: ymd(new Date(today.getTime() + 86400000))
+  });
+  return extractItems(json).items
+    .map(normalizeStock)
+    .filter((r) => r.code === code && r.close != null && r.date)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .map((r) => ({ date: r.date, close: r.close }));
+}

@@ -14,7 +14,8 @@ import * as A from './lib/analytics.mjs';
 import { addSnapshot, closesByCode } from './lib/history.mjs';
 import { mergeNews, parseFeed, tagNews } from './lib/rss.mjs';
 import { clusterStories } from '../site/js/intel/corroboration.js';
-import { fetchIndexHistory, fetchLatestStocks } from './providers/datagokr.mjs';
+import { fetchIndexHistory, fetchLatestStocks, fetchStockCloses } from './providers/datagokr.mjs';
+import { alignCloses } from './lib/riskdata.mjs';
 import { demoData } from './providers/demo.mjs';
 import { fetchSeriesList } from './providers/twelvedata.mjs';
 import { fetchEtfCloses, fetchLatestEtfs, pickEtfs } from './providers/kretf.mjs';
@@ -22,6 +23,8 @@ import { FRED_NOTICE, FRED_TERMS_URL, fetchFredIndicators } from './providers/fr
 import { fetchFredCatalog } from './providers/fred-catalog.mjs';
 import { fetchKrxAll } from './providers/krx-all.mjs';
 import { WB_TERMS_URL, fetchWorld } from './providers/worldbank.mjs';
+import { pickAbroad } from './providers/abroad.mjs';
+import { publicRegistry } from './providers/registry.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -122,10 +125,12 @@ export async function build({
   let usRankRows = null;
   let usSource = { name: '공공데이터포털 금융위원회 증권상품시세정보(국내 상장 미국 지수 ETF)', url: 'https://www.data.go.kr/data/15094806/openapi.do' };
   const etfConf = usConfig.krEtf;
+  let allEtfs = null;
   if (krKey && etfConf) {
     try {
       log('공공데이터포털에서 국내 상장 미국 지수 ETF를 가져옵니다…');
       const etfs = await fetchLatestEtfs({ serviceKey: krKey, config: sources.datagokr, fetchImpl, today: now });
+      allEtfs = etfs;
       const picked = pickEtfs(etfs, etfConf.strip, etfConf.exclude);
       for (const e of picked) {
         try {
@@ -239,6 +244,52 @@ export async function build({
     }
   }
 
+  // 3-6) 나라별 증시 (해외 대표 지수를 따르는 국내 상장 ETF, 공공누리 제1유형)
+  let abroad = null;
+  if (allEtfs?.length) {
+    const cfg = await readJson(join(configDir, 'abroad.json'), null);
+    if (cfg) {
+      const regions = pickAbroad(allEtfs, cfg);
+      for (const r of regions) {
+        for (const e of r.items) {
+          try {
+            e.spark = (await fetchEtfCloses({ serviceKey: krKey, config: sources.datagokr, code: e.code, fetchImpl, today: now })).slice(-30);
+          } catch (err) {
+            log(`  ! ${e.name} 기록: ${err.message}`);
+          }
+        }
+      }
+      const n = regions.reduce((a, r) => a + r.items.length, 0);
+      log(`나라별 증시: ${regions.length}곳, ETF ${n}개`);
+      if (n) abroad = { date: regions[0].items[0].date, regions };
+    }
+  }
+
+  // 3-7) 위험 화면: 시가총액 상위 종목과 코스피의 1년 일별 종가 (공공누리 제1유형)
+  let risk = null;
+  if (krKey && !krDemo && sources.risk?.topN) {
+    try {
+      log('공공데이터포털에서 위험 화면용 1년 기록을 가져옵니다…');
+      const cfg = { ...sources.datagokr, historyDays: sources.risk.days ?? 380 };
+      const idx = await fetchIndexHistory({ serviceKey: krKey, config: cfg, name: sources.risk.index ?? '코스피', fetchImpl, today: now });
+      const top = [...krStocks].filter((s) => s.marketCap).sort((a, b) => b.marketCap - a.marketCap).slice(0, sources.risk.topN);
+      const rows = [];
+      for (const s of top) {
+        try {
+          rows.push({ code: s.code, name: s.name, rows: await fetchStockCloses({ serviceKey: krKey, config: sources.datagokr, code: s.code, days: sources.risk.days ?? 380, fetchImpl, today: now }) });
+        } catch (err) {
+          log(`  ! ${s.name} 기록: ${err.message}`);
+        }
+      }
+      if (idx.length >= 60) {
+        risk = { indexName: sources.risk.index ?? '코스피', ...alignCloses(idx.map((r) => ({ date: r.date, close: r.close })), rows) };
+        log(`  위험 화면: ${risk.dates.length}일, 종목 ${risk.stocks.length}개`);
+      } else log('  ! 지수 기록이 짧아 위험 화면 자료를 만들지 않습니다');
+    } catch (err) {
+      log(`  ! 위험 화면: ${err.message}`);
+    }
+  }
+
   // 4) 계산
   const topN = sources.breadthTopN ?? 200;
   const breadthStats = A.breadth(krStocks, topN);
@@ -278,6 +329,8 @@ export async function build({
       { part: usStripRows ? '미국 시장(국내 상장 ETF, 원화)' : '미국 ETF·종목', name: usSource.name, url: usSource.url, demo: usDemo },
       ...(macro || fredCatalog ? [{ part: '미국 경제 지표', name: 'FRED®, Federal Reserve Bank of St. Louis (원자료: 각 지표의 기관)', url: 'https://fred.stlouisfed.org/', demo: false }] : []),
       ...(krx ? [{ part: '한국거래소 지수·상장상품 전체', name: '공공데이터포털 금융위원회 지수시세정보·증권상품시세정보(공공누리 제1유형)', url: 'https://www.data.go.kr/data/15094807/openapi.do', demo: false }] : []),
+      ...(risk ? [{ part: '위험 화면(상위 종목·코스피 1년 종가)', name: '공공데이터포털 금융위원회 주식시세정보·지수시세정보(공공누리, 포털 안내 참고)', url: 'https://www.data.go.kr/data/15094808/openapi.do', demo: false }] : []),
+      ...(abroad ? [{ part: '나라별 증시(국내 상장 해외 지수 ETF, 원화)', name: '공공데이터포털 금융위원회 증권상품시세정보(공공누리 제1유형)', url: 'https://www.data.go.kr/data/15094806/openapi.do', demo: false }] : []),
       ...(world ? [{ part: '세계 각국 지표', name: 'The World Bank: World Development Indicators (CC BY 4.0)', url: 'https://data.worldbank.org/', demo: false }] : []),
       { part: '뉴스', name: '각 언론사 RSS (제목·링크만)', url: null, demo: newsDemo }
     ],
@@ -285,7 +338,7 @@ export async function build({
       ...(macro || fredCatalog ? [{ text: FRED_NOTICE, url: FRED_TERMS_URL, terms: 'FRED® API 이용 약관' }] : []),
       ...(world ? [{ text: 'World Bank data are used under the Creative Commons Attribution 4.0 International License (CC BY 4.0).', url: WB_TERMS_URL, terms: '세계은행 데이터 이용 조건' }] : [])
     ],
-    extras: { fred: Boolean(fredCatalog), krx: Boolean(krx), world: Boolean(world) },
+    extras: { fred: Boolean(fredCatalog), krx: Boolean(krx), world: Boolean(world), abroad: Boolean(abroad), risk: Boolean(risk) },
     kr: {
       indices: krIndices,
       breadth: breadthStats,
@@ -327,7 +380,9 @@ export async function build({
     market.extras = {
       fred: Boolean(fredCatalog) || existsSync(join(out, 'fred', 'index.json')),
       krx: Boolean(krx) || existsSync(join(out, 'krx.json')),
-      world: Boolean(world) || existsSync(join(out, 'world', 'index.json'))
+      world: Boolean(world) || existsSync(join(out, 'world', 'index.json')),
+      abroad: Boolean(abroad) || existsSync(join(out, 'abroad.json')),
+      risk: Boolean(risk) || existsSync(join(out, 'risk.json'))
     };
   }
 
@@ -342,6 +397,7 @@ export async function build({
   await writeFile(join(out, 'market.json'), JSON.stringify(market));
   await writeFile(join(out, 'news.json'), JSON.stringify({ generatedAt: market.generatedAt, demo: newsDemo, items: news }));
   await writeFile(join(out, 'stocks.json'), JSON.stringify(stockRows));
+  await writeFile(join(out, 'providers.json'), JSON.stringify(publicRegistry()));
   await writeFile(join(out, 'calendar.json'), JSON.stringify(calendar.events ?? []));
   if (!krDemo) await writeFile(historyPath, JSON.stringify(history));
   if (fredCatalog) {
@@ -364,6 +420,8 @@ export async function build({
       elw: krx.elw.map(p)
     }));
   }
+  if (risk) await writeFile(join(out, 'risk.json'), JSON.stringify({ generatedAt: market.generatedAt, ...risk }));
+  if (abroad) await writeFile(join(out, 'abroad.json'), JSON.stringify({ generatedAt: market.generatedAt, ...abroad }));
   if (world) {
     const dir = join(out, 'world');
     await rm(dir, { recursive: true, force: true });

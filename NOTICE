@@ -8,6 +8,8 @@ https://creativecommons.org/licenses/by/4.0/
 시세 데이터는 각 제공처의 이용 조건을 따릅니다.
 - 공공데이터포털 금융위원회 주식시세정보·지수시세정보 (공공누리/이용허락 범위는 포털 안내 참고)
 - 공공데이터포털 금융위원회 증권상품시세정보 (ETF·ETN·ELW, 공공누리 제1유형, 출처표시)
+  세계 탭의 나라별 증시(일본·중국·홍콩 등)도 이 자료의 국내 상장 해외 지수 ETF 값입니다. 지수 이름은 각 지수 회사의 상표입니다.
+- 해외 거래소 시세(상하이·선전·홍콩·도쿄)는 공개 사이트에 쓰지 않습니다. J-Quants는 개인용 모드에서만 씁니다 (docs/global-markets.md).
 - 한국거래소 정보데이터시스템(data.krx.co.kr)과 KRX Open API는 약관상 제3자 제공·재배포가 허용되지 않아 쓰지 않습니다.
 - FRED®, Federal Reserve Bank of St. Louis (저작권 표시 없는 시리즈만, 원자료 기관 표시). This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 - The World Bank: World Development Indicators, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
@@ -19,6 +21,8 @@ https://creativecommons.org/licenses/by/4.0/
 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없습니다.
 
 디자인(DESIGN.md, design-tokens.json)은 IBM Carbon, Microsoft Fluent 2, Atlassian Design System, Ant Design, Apple HIG, Google Material 3, 범정부 디자인 시스템(KRDS)의 공개 문서와 토스·삼성전자 홈페이지를 보고 원리만 참고해 새로 정했습니다. 로고·글꼴·그림·화면을 복사하지 않았으며, 각 이름과 상표는 그 소유자의 것입니다.
+
+데이터 공급자 목록(src/providers/registry.mjs)의 표준 모델 + 공급자 구조는 OpenBB Open Data Platform(Apache-2.0, https://github.com/OpenBB-finance/OpenBB)의 설계를, 명령창(site/js/palette.js)은 Fincept Terminal(AGPL-3.0-or-later, https://github.com/Fincept-Corporation/FinceptTerminal)의 기능 코드 아이디어를 참고해 새로 작성했습니다. 경제 지표 예측(site/js/quant/forecast.js)은 BIS BISTRO(Apache-2.0, https://github.com/bis-med-it/bistro)의 "어느 지표에나 쓰는 기본 예측" 개념을, 위험 한 장(site/js/quant/riskdesk.js)은 BlackRock 알라딘이 공개 자료에서 설명하는 위험 분석 개념을 참고해 새로 작성했습니다. 이들 프로젝트의 코드는 포함하지 않습니다. 자세한 내용은 docs/roadmap.md.
 
 질문 다듬기(site/js/inquiry/, docs/inquiry.md)는 다음 작업의 아이디어를 참고해 새로 작성했습니다. 이 저장소에 그 코드나 문구를 포함하지 않습니다.
 - pstack, Lauren Tan (poteto): reframe·sharpen 스킬, https://github.com/cursor/plugins/tree/main/pstack (MIT, cursor/plugins README 기준)

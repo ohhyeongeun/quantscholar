@@ -3,7 +3,10 @@ import { renderVerify } from './verify.js';
 import { renderInquiry } from './inquiry-view.js';
 import { mountFred } from './fred-view.js';
 import { mountKrx } from './krx-view.js';
-import { mountWorld } from './world-view.js';
+import { koName, mountWorld } from './world-view.js';
+import { mountSources } from './sources-view.js';
+import { mountRisk } from './risk-view.js';
+import { mountPalette } from './palette.js';
 import { corroborationLabel } from './intel/corroboration.js';
 import { ago, bigKr, bigUs, dir, escapeHtml as h, gaugePoint, intensity, pct, price, searchStocks, sparkPath, ymdLabel } from './format.js';
 
@@ -330,11 +333,11 @@ function renderMeta() {
     .join(' ');
 }
 
-function show(view) {
+function show(view, target) {
   document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== `view-${view}`));
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
   history.replaceState(null, '', `#${view}`);
-  onShow[view]?.();
+  onShow[view]?.(target);
 }
 
 function setupSearch() {
@@ -379,6 +382,21 @@ async function main() {
   onShow.fred = mountFred(document.getElementById('view-fred'));
   onShow.krx = mountKrx(document.getElementById('view-krx'), () => state.stocks);
   onShow.world = mountWorld(document.getElementById('view-world'));
+  onShow.sources = mountSources(document.getElementById('view-sources'));
+  onShow.risk = mountRisk(document.getElementById('view-risk'));
+  const palette = mountPalette({
+    getStocks: () => state.stocks ?? [],
+    show,
+    koName,
+    openStock: (code) => {
+      const s = (state.stocks ?? []).find((x) => x.c === code);
+      const input = $('#q');
+      input.value = s?.n ?? code;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    }
+  });
+  document.getElementById('open-palette')?.addEventListener('click', palette.open);
   try {
     [state.market, state.news, state.stocks, state.calendar] = await Promise.all([load('market'), load('news'), load('stocks'), load('calendar')]);
   } catch (err) {

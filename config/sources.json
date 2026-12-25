@@ -57,5 +57,11 @@
   },
   "breadthTopN": 200,
   "heatmapTopN": 12,
-  "newsMax": 120
+  "newsMax": 120,
+  "risk": {
+    "_설명": "위험 화면: 시가총액 상위 몇 종목의 1년 종가를 받을지. 종목당 한 번 요청합니다.",
+    "topN": 60,
+    "days": 380,
+    "index": "코스피"
+  }
 }

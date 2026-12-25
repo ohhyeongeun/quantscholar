@@ -22,6 +22,7 @@
       <input id="q" type="search" placeholder="종목 이름이나 코드 찾기" autocomplete="off" aria-label="종목 찾기" />
       <ul id="results" class="results" role="listbox" hidden></ul>
     </div>
+    <button id="open-palette" class="palette-btn" type="button" title="명령창 (Ctrl+K 또는 /)">명령창 <kbd>Ctrl K</kbd></button>
   </header>
   <nav class="tabs" role="tablist">
     <button role="tab" data-view="home" aria-selected="true">시장 한눈에</button>
@@ -32,9 +33,11 @@
     <button role="tab" data-view="news">뉴스</button>
     <button role="tab" data-view="calendar">일정</button>
     <button role="tab" data-view="watch">관심 종목</button>
+    <button role="tab" data-view="risk">위험</button>
     <button role="tab" data-view="lab">연구실</button>
     <button role="tab" data-view="verify">검증실</button>
     <button role="tab" data-view="inquiry">질문 다듬기</button>
+    <button role="tab" data-view="sources">데이터 출처</button>
   </nav>
   <div id="demo-banner" class="banner" hidden></div>
 
@@ -91,11 +94,15 @@
       <div class="table-wrap"><table id="watch-table"></table></div>
     </section>
 
+    <section id="view-risk" class="view" hidden></section>
+
     <section id="view-lab" class="view" hidden></section>
 
     <section id="view-verify" class="view" hidden></section>
 
     <section id="view-inquiry" class="view" hidden></section>
+
+    <section id="view-sources" class="view" hidden></section>
   </main>
 
   <footer class="foot">
