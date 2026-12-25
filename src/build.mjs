@@ -14,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as A from './lib/analytics.mjs';
 import { addSnapshot, closesByCode } from './lib/history.mjs';
+import { writeReports } from './lib/report.mjs';
 import { mergeNews, parseFeed, tagNews } from './lib/rss.mjs';
 import { clusterStories } from '../site/js/intel/corroboration.js';
 import { fetchIndexHistory, fetchLatestStocks, fetchStockCloses } from './providers/datagokr.mjs';
@@ -574,6 +575,11 @@ export async function build({
       etn: krx.etn.map(p),
       elw: krx.elw.map(p)
     }));
+  }
+  // 날짜별 보고서: 실제 시세가 온 날만 만들고, 뉴스 제목은 늘 쌓아 둡니다.
+  if (!demo) {
+    const report = await writeReports({ out, date: market.asOf.kr, kr: krDemo ? null : market.kr, stocks: top, news: newsDemo ? [] : news, generatedAt: market.generatedAt });
+    if (report) log(`시장 보고서: ${report.date}, 업종 ${report.sectors.length}개, 뉴스 제목 ${report.news.length}개`);
   }
   if (risk) await writeFile(join(out, 'risk.json'), JSON.stringify({ generatedAt: market.generatedAt, ...risk }));
   if (abroad) await writeFile(join(out, 'abroad.json'), JSON.stringify({ generatedAt: market.generatedAt, ...abroad }));

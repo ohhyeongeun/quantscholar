@@ -43,7 +43,7 @@ node scripts/i18n-extract.mjs --missing   # 영어·중국어 사전에 아직 �
 - 화면 언어: `site/js/lang.js`(한국어·영어·중국어 간체, 고른 언어는 `qs-lang`에 기억), `site/js/i18n-dom.js`가 그린 뒤 글자를 옮깁니다. 사전은 `site/js/i18n/en.js`, `zh.js`이고 키는 한국어 원문입니다. 화면 문구를 새로 쓰면 두 사전에 같은 키로 넣습니다(`tests/i18n.test.mjs`가 맞는지 봅니다).
 - `src/api/service.mjs`의 `ROUTES` 하나에서 REST·OpenAPI·MCP 도구가 모두 나옵니다. OpenBB 위젯은 `src/api/openbb.mjs`.
 - 회사 이름 옮기기는 `site/js/i18n/names.js`, ETF 이름은 낱말 사전 `etf.js`, 질문 다듬기의 영어·중국어 단서는 `site/js/inquiry/cues.js`.
-- `site/js/palette.js` 명령창 탭 코드(MKT, KRX, ECO, WLD, BND, TWN, RSK, OPT …). 새 탭을 만들면 여기와 `site/index.html`에 함께 넣습니다.
+- `site/js/palette.js` 명령창 탭 코드(MKT, DAY, KRX, ECO, WLD, BND, TWN, RSK, OPT …). 새 탭을 만들면 여기와 `site/index.html`에 함께 넣습니다.
 
 ## 여러 에이전트가 함께 일할 때
 
