@@ -102,7 +102,7 @@ export function mountWorld(el) {
       st.pick.filter((id) => data[id]?.length && country(id)).map((id) => ({ name: koName(country(id)), points: data[id] })),
       { yearly: true, unit: ind.unit }
     );
-    $('#w-cite').innerHTML = `출처: The World Bank: World Development Indicators: ${h(ind.id)} (CC BY 4.0) · <a href="https://data.worldbank.org/indicator/${encodeURIComponent(ind.id)}" target="_blank" rel="noopener">세계은행에서 보기</a>`;
+    $('#w-cite').innerHTML = `출처: The World Bank: World Development Indicators: ${h(ind.id)} (CC BY 4.0) · <a href="https://data.worldbank.org/indicator/${encodeURIComponent(ind.id)}" target="_blank" rel="noopener noreferrer">세계은행에서 보기</a>`;
   }
 
   function renderTable() {
