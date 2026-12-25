@@ -388,3 +388,48 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
 #view-risk .fields { align-items: end; }
 #view-risk .fields .fld:first-child { grid-column: span 2; }
 #view-risk .bar i { background: var(--c1); }
+
+/* ───────── UI 개선 (2026-12-25) ───────── */
+/* 시세 칸: 지수 이름과 ETF 이름을 두 줄로 */
+.tick-name { color: var(--ink); font-weight: var(--fw-medium); }
+.tick-sub { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -2px; }
+
+/* 탭: 넘칠 때 양 끝을 흐리게 */
+.tabs.fade-r { -webkit-mask-image: linear-gradient(90deg, black calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, black calc(100% - 40px), transparent); }
+.tabs.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, black 40px); mask-image: linear-gradient(90deg, transparent, black 40px); }
+.tabs.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, black 40px, black calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, black 40px, black calc(100% - 40px), transparent); }
+.tabs::-webkit-scrollbar { display: none; }
+
+/* 검색 결과: 누르면 종목으로 */
+.results .res-open { flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: var(--space-050) 0; text-align: left; cursor: pointer; font-size: inherit; color: inherit; }
+.results li.active, .results li:focus-within { background: var(--soft); }
+.results small { color: var(--muted); }
+
+/* 정렬되는 표 머리: 키보드로도 누를 수 있게 */
+.th-sort { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit; width: 100%; }
+th.num .th-sort { text-align: right; }
+
+/* 위험 탭 보유 종목 줄 */
+.rk-row { display: grid; grid-template-columns: minmax(0, 1fr) 7rem auto; gap: var(--space-100); align-items: end; margin-bottom: var(--space-100); }
+.rk-row select, .rk-row input { width: 100%; min-height: var(--size-control); padding: var(--space-075) var(--space-100); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.rk-row .rk-del { min-height: var(--size-control); }
+#view-risk .toolbar { margin: var(--space-150) 0 0; }
+
+/* 손가락으로 누르는 화면: 작은 버튼도 누르기 쉬운 크기로 */
+@media (pointer: coarse) {
+  button.mini, .star { min-height: 40px; min-width: 40px; }
+  .results li { min-height: var(--size-touch); }
+}
+
+/* 휴대폰: 머리글을 두 줄로 줄이고, 시세 띠는 가로로 넘기기 */
+@media (max-width: 600px) {
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-100) var(--space-150); padding: var(--space-100) var(--space-150); }
+  .brand { min-width: 0; }
+  .asof { flex-basis: 100%; font-size: var(--fs-xs); }
+  .palette-btn { align-self: start; }
+  .search { grid-column: 1 / -1; }
+  #strip { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: var(--space-100); margin: 0 calc(-1 * var(--space-150)) var(--space-200); padding: 0 var(--space-150) var(--space-050); scrollbar-width: none; }
+  #strip::-webkit-scrollbar { display: none; }
+  #strip .tick { flex: 0 0 44%; scroll-snap-align: start; }
+  .rk-row { grid-template-columns: minmax(0, 1fr) 5.5rem auto; }
+}

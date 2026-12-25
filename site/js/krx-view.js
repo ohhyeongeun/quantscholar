@@ -108,7 +108,7 @@ export function mountKrx(el, getStocks) {
       return;
     }
     $('#krx-table').innerHTML = `<thead><tr>${cols
-      .map(([label, , k, num]) => `<th class="${num ? 'num ' : ''}sortable" data-sort="${k}" aria-sort="${k === key ? (desc ? 'descending' : 'ascending') : 'none'}">${label}${k === key ? (desc ? ' ▾' : ' ▴') : ''}</th>`)
+      .map(([label, , k, num]) => `<th class="${num ? 'num ' : ''}sortable" aria-sort="${k === key ? (desc ? 'descending' : 'ascending') : 'none'}"><button type="button" class="th-sort" data-sort="${k}">${label}${k === key ? (desc ? ' ▾' : ' ▴') : ''}</button></th>`)
       .join('')}</tr></thead><tbody>${rows
       .slice(0, st.shown)
       .map((r) => `<tr>${cols.map(([, f, , num]) => `<td class="${num ? 'num' : 'wrap'}">${f(r)}</td>`).join('')}</tr>`)
@@ -137,7 +137,13 @@ export function mountKrx(el, getStocks) {
     render();
   });
 
-  return async function onShow() {
+  return async function onShow(target) {
+    if (typeof target === 'string' && target) {
+      st.kind = 'stock';
+      st.q = target;
+      st.shown = PAGE;
+      $('#krx-q').value = target;
+    }
     if (st.loaded) return render();
     st.loaded = true;
     try {

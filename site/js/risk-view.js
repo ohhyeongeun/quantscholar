@@ -60,9 +60,9 @@ export function mountRisk(el) {
   }
   function drawRows() {
     rowsEl.innerHTML = holdings
-      .map((x, i) => `<div class="fields" data-i="${i}"><label class="fld"><span>종목</span><select class="rk-code">${options(x.code)}</select></label>
-        <label class="fld narrow"><span>비중</span><input class="rk-w" type="number" min="0" step="any" inputmode="decimal" value="${h(String(x.weight))}" /></label>
-        <span class="fld narrow"><span>&nbsp;</span><button type="button" class="mini rk-del" aria-label="${i + 1}번째 종목 빼기">빼기</button></span></div>`)
+      .map((x, i) => `<div class="rk-row" data-i="${i}"><label class="fld"><span>종목</span><select class="rk-code">${options(x.code)}</select></label>
+        <label class="fld"><span>비중</span><input class="rk-w" type="number" min="0" step="any" inputmode="decimal" value="${h(String(x.weight))}" /></label>
+        <button type="button" class="mini rk-del" aria-label="${i + 1}번째 종목 빼기">빼기</button></div>`)
       .join('');
   }
   function readRows() {

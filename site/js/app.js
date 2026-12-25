@@ -52,18 +52,20 @@ function spark(values, d) {
 function renderStrip() {
   const { kr, us } = state.market;
   const items = [
-    ...kr.indices.map((i) => ({ ...i, market: 'KR', label: i.name })),
+    ...kr.indices.map((i) => ({ ...i, market: 'KR', label: i.name, sub: '' })),
     ...us.strip.map((s) => ({
       ...s,
       market: s.currency === 'KRW' ? 'KR' : 'US',
-      label: s.slot ? `${s.slot} · ${s.name}` : `${s.code} · ${s.name}`
+      label: s.slot || s.code,
+      sub: s.name
     }))
   ];
   $('#strip').innerHTML = items
     .map((i) => {
       const d = dir(i.changePct);
       return `<div class="tick">
-        <div class="tick-name">${h(i.label)}</div>
+        <div class="tick-name" title="${h(i.sub ? `${i.label} · ${i.sub}` : i.label)}">${h(i.label)}</div>
+        ${i.sub ? `<div class="tick-sub">${h(i.sub)}</div>` : ''}
         <div class="tick-price">${price(i.close, i.market)}</div>
         <div class="chg ${d}">${pct(i.changePct)}</div>
         ${spark(i.spark, d)}
@@ -324,7 +326,7 @@ function renderMeta() {
   $('#asof').textContent = `한국 ${ymdLabel(m.asOf.kr)} · 미국 ${ymdLabel(m.asOf.us)} 기준 · ${ago(m.generatedAt)} 갱신`;
   $('#sources').innerHTML =
     '데이터: ' +
-    m.sources
+    [...new Map(m.sources.map((x) => [x.url || x.name, x])).values()]
       .map((s) => (s.url ? `<a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer">${h(s.name)}</a>` : h(s.name)) + (s.demo ? ' (지금은 예시)' : ''))
       .join(' · ');
   $('#notices').innerHTML = (m.notices ?? [])
@@ -334,10 +336,59 @@ function renderMeta() {
 }
 
 function show(view, target) {
+  const before = document.querySelector('.view:not([hidden])')?.id;
   document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== `view-${view}`));
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  document.querySelectorAll('.tabs button').forEach((b) => {
+    const on = b.dataset.view === view;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+    if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
   history.replaceState(null, '', `#${view}`);
+  const tabs = document.querySelector('.tabs');
+  if (before && before !== `view-${view}` && tabs && window.scrollY > tabs.offsetTop) window.scrollTo({ top: tabs.offsetTop });
   onShow[view]?.(target);
+}
+
+// 탭: 좌우 화살표·Home·End로 옮기기, 가로로 넘칠 때 양 끝을 흐리게 해 더 있다는 걸 보여 주기
+function setupTabs() {
+  const bar = document.querySelector('.tabs');
+  const tabs = [...bar.querySelectorAll('button[role="tab"]')];
+  for (const b of tabs) {
+    b.id = `tab-${b.dataset.view}`;
+    b.setAttribute('aria-controls', `view-${b.dataset.view}`);
+    b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    const panel = document.getElementById(`view-${b.dataset.view}`);
+    panel?.setAttribute('role', 'tabpanel');
+    panel?.setAttribute('aria-labelledby', b.id);
+  }
+  bar.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const t = tabs[(next + tabs.length) % tabs.length];
+    t.focus();
+    show(t.dataset.view);
+  });
+  const fade = () => {
+    bar.classList.toggle('fade-l', bar.scrollLeft > 4);
+    bar.classList.toggle('fade-r', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
+  };
+  bar.addEventListener('scroll', fade, { passive: true });
+  window.addEventListener('resize', fade);
+  fade();
+}
+
+function openStock(code) {
+  const s = (state.stocks ?? []).find((x) => x.c === code);
+  $('#results').hidden = true;
+  if (s?.m === 'US') {
+    state.rankMarket = 'us';
+    renderRank();
+    show('rank');
+  } else show('krx', code);
 }
 
 function setupSearch() {
@@ -348,10 +399,35 @@ function setupSearch() {
     results.hidden = found.length === 0;
     results.innerHTML = found
       .map(
-        (s) => `<li role="option"><span><b>${h(s.n)}</b> <small>${h(s.c)}</small></span>
+        (s, i) => `<li role="option" id="res-${i}" aria-selected="false"><button type="button" class="res-open" data-open="${h(s.c)}"><b>${h(s.n)}</b> <small>${h(s.c)}</small></button>
         <span class="chg ${dir(s.r)}">${pct(s.r)}</span>${star(s.c)}</li>`
       )
       .join('');
+  });
+  let active = -1;
+  const mark = () => results.querySelectorAll('li').forEach((li, i) => {
+    li.setAttribute('aria-selected', String(i === active));
+    li.classList.toggle('active', i === active);
+  });
+  const markInput = () => (active >= 0 ? input.setAttribute('aria-activedescendant', `res-${active}`) : input.removeAttribute('aria-activedescendant'));
+  input.addEventListener('input', () => { active = -1; });
+  input.addEventListener('keydown', (e) => {
+    const items = results.querySelectorAll('li');
+    if (results.hidden || !items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      mark();
+      markInput();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const code = items[Math.max(active, 0)].querySelector('[data-open]')?.dataset.open;
+      if (code) openStock(code);
+    } else if (e.key === 'Escape') results.hidden = true;
+  });
+  results.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-open]');
+    if (o) openStock(o.dataset.open);
   });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.search')) results.hidden = true;
@@ -376,6 +452,7 @@ document.addEventListener('click', (e) => {
 });
 
 async function main() {
+  setupTabs();
   renderLab(document.getElementById('view-lab'));
   renderVerify(document.getElementById('view-verify'));
   renderInquiry(document.getElementById('view-inquiry'));

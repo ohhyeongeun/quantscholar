@@ -150,7 +150,7 @@ function card(id, title, sub, body) {
 }
 
 function renderAll(root) {
-  root.innerHTML = `<p class="hint">정보 분석에서 쓰는 사실 검증 절차를 투자 판단에 맞게 옮겼습니다. 소문·보도·공시를 출처별로 따로 평가하고, 같은 원천을 되풀이한 보도는 한 번만 셉니다. 입력은 이 브라우저에만 저장됩니다. <button class="mini" data-act="reset-all">예시로 되돌리기</button></p>
+  root.innerHTML = `<div class="view-head"><h1>검증실</h1><p class="hint">정보 분석에서 쓰는 사실 검증 절차를 투자 판단에 맞게 옮겼습니다. 소문·보도·공시를 출처별로 따로 평가하고, 같은 원천을 되풀이한 보도는 한 번만 셉니다. 입력은 이 브라우저에만 저장됩니다. <button class="mini" data-act="reset-all">예시로 되돌리기</button></p></div>
   <div class="grid verify-grid">
     ${card('v-claim', '주장 검증', '출처 등급 · 독립 원천 · 베이즈 갱신', `<label class="fld wide"><span>검증할 주장</span><input id="v-claim-text" value="${h(S.claim.text)}" /></label>
       <label class="fld narrow"><span>처음 생각한 가능성(사전확률) %</span><input id="v-prior" type="number" min="1" max="99" value="${h(S.claim.prior)}" /></label>

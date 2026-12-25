@@ -9,6 +9,11 @@ import { riskShares } from './downside.js';
 const DAYS = 252;
 
 /** 표본 공분산 행렬 */
+const dotDate = (s) => {
+  const d = String(s ?? '').replace(/-/g, '');
+  return /^\d{8}$/.test(d) ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : String(s ?? '');
+};
+
 export function covMatrix(series) {
   return series.map((a, i) => series.map((b, j) => (j < i ? null : covariance(a, b)))).map((row, i, all) => row.map((v, j) => (v == null ? all[j][i] : v)));
 }
@@ -67,7 +72,7 @@ export function portfolioRisk(data, holdings, { confidence = 0.95, shocks = [-0.
     })),
     scenarios: [
       ...shocks.map((s) => ({ label: `${data.indexName ?? '코스피'} ${Math.round(s * 100)}%`, kind: 'beta', marketMove: s, portfolio: beta * s })),
-      { label: `지난 1년 최악의 날(${data.dates[worstDay + 1]}) 다시 겪기`, kind: 'replay', marketMove: mkt[worstDay], portfolio: port[worstDay] }
+      { label: `지난 1년 최악의 날(${dotDate(data.dates[worstDay + 1])}) 다시 겪기`, kind: 'replay', marketMove: mkt[worstDay], portfolio: port[worstDay] }
     ],
     meanDaily: mean(port)
   };

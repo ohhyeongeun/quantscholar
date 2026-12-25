@@ -121,7 +121,7 @@ function refresh() {
 
 export function renderInquiry(root) {
   load();
-  root.innerHTML = `<p class="hint">막연한 질문을 전문 용어와 확인 항목으로 바꿔 줍니다. 용어를 알면 찾아볼 문헌과 잴 방법이 생깁니다. 아이디어는 pstack의 Reframe·Sharpen과 NinjaAssist·NinjaStudy에서 빌렸고(출처는 docs/inquiry.md), 이 화면의 규칙과 사전은 새로 썼습니다.</p>
+  root.innerHTML = `<div class="view-head"><h1>질문 다듬기</h1><p class="hint">막연한 질문을 전문 용어와 확인 항목으로 바꿔 줍니다. 용어를 알면 찾아볼 문헌과 잴 방법이 생깁니다. 아이디어는 pstack의 Reframe·Sharpen과 NinjaAssist·NinjaStudy에서 빌렸고(출처는 docs/inquiry.md), 이 화면의 규칙과 사전은 새로 썼습니다.</p></div>
   <div class="grid"><article class="card wide-all" id="q-card"><h2>질문 다듬기 <small>Reframe · Sharpen · 연구 점검</small></h2>
     <label class="fld wide"><span>질문</span><textarea id="q-text" rows="2">${h(S.q)}</textarea></label>
     <div class="q-examples">${EXAMPLES.map((e, i) => `<button class="mini" data-q="${i}">${h(e)}</button>`).join('')}</div>

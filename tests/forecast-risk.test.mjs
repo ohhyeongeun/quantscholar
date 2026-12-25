@@ -111,3 +111,9 @@ test('종가 줄 세우기: 빈 날은 앞날 값, 짧은 종목은 뺀다', () 
   assert.deepEqual(r.stocks, [{ c: 'A', n: 'a', p: [1, 2, 2, 4] }]);
   assert.deepEqual(r.index, [100, 101, 102, 103]);
 });
+
+test('위험 시나리오: 최악의 날을 2026.03.04처럼 점으로 나눠 보여 준다', () => {
+  const r = portfolioRisk(riskData(), [{ code: 'AAA111', weight: 1 }]);
+  const replay = r.scenarios.find((s) => s.kind === 'replay');
+  assert.match(replay.label, /\(\d{4}\.\d{2}\.\d{2}\)/);
+});

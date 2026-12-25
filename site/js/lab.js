@@ -312,7 +312,7 @@ const CALCS = [
 ];
 
 export function renderLab(root) {
-  root.innerHTML = `<p class="hint">교과서에 나오는 기본 모형을 직접 구현한 계산기입니다. 수식과 가정은 저장소의 docs/models.md에 있습니다. 교육용이며 투자 권유가 아닙니다.</p>
+  root.innerHTML = `<div class="view-head"><h1>연구실</h1><p class="hint">교과서에 나오는 기본 모형을 직접 구현한 계산기입니다. 수식과 가정은 저장소의 docs/models.md에 있습니다. 교육용이며 투자 권유가 아닙니다.</p></div>
     <div class="grid lab-grid">${optionCard()}${bondCard()}${valuationCard()}${portfolioCard()}${dataCard()}</div>`;
   for (const [id, fn, target] of CALCS) {
     const el = document.getElementById(id);
