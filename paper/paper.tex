@@ -45,7 +45,7 @@ with Per-Source License Gates, Unattended Updates, and a Local-Only Personal Mod
 \small Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea\\
 \small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{https://orcid.org/0009-0007-6327-2520}}
 
-\date{2026년 12월 25일 (Working Paper v1.0, 소프트웨어 0.3.0, 커밋 \texttt{bbad2c9})}
+\date{2026년 12월 25일 (Working Paper v1.1, 소프트웨어 0.3.0, 커밋 \texttt{bbad2c9})}
 
 \renewcommand{\tablename}{표}
 \renewcommand{\figurename}{그림}
@@ -59,11 +59,11 @@ with Per-Source License Gates, Unattended Updates, and a Local-Only Personal Mod
 
 \begin{abstract}
 \noindent
-무료로 받을 수 있는 시세·경제 자료는 많지만, 그 가운데 공개 웹사이트에 다시 보여 주는 것이 이용 조건상 허용되는 자료는 훨씬 적다. 본 워킹페이퍼는 이 간극을 설계 문제로 다룬 오픈소스 소프트웨어 \textbf{QuantScholar}의 구조와 구현을 기술한다. QuantScholar는 의존성이 없는 정적 웹 페이지와 작은 Node.js 수집 스크립트로 이루어지며, GitHub Actions가 평일 두 차례 자료를 다시 모아 GitHub Pages에 게시한다. 본고의 기여는 세 가지다. 첫째, 출처마다 공개 표시 가능 여부를 코드 수준에서 판정하는 \textbf{라이선스 관문}(FRED 시리즈의 저작권 태그 판정, 세계은행 지표별 License\_Type 확인, 공공누리 제1유형 출처 표시, RSS 제목·링크만 저장)을 두고, 공개 표시가 막힌 한국거래소 직접 자료와 무료 미국 시세 API를 쓰지 않는 대신 국내 상장 미국 지수 ETF로 미국 시장을 대신 보여 준다. 둘째, 무인 갱신이 실패할 때 실제 값을 예시 값으로 덮지 않는 보존 규칙, 버전이 바뀌는 공공 API 주소에 대한 후보 목록 시험, 비밀값 노출 방지 등 \textbf{운영상 견고성} 장치를 둔다. 셋째, 공개 표시가 허용되지 않는 출처는 저장소에 올라가지 않는 폴더와 로컬 주소에서만 도는 \textbf{개인용 모드}로 분리하고, 그 분리를 자동 시험으로 확인한다. 2026년 12월 25일 실제 갱신 실행에서 시스템은 한국 상장 종목 2,882개, 지수 503개, ETF 1,206개, ETN 362개, ELW 1,938개, FRED 시리즈 143개(저작권·조건 판정으로 139개 제외), 세계은행 217개국 20개 지표를 받아 게시했으며, 자동 시험 98개를 모두 통과했다. 함께 들어 있는 퀀트 엔진은 교과서 예제와 닫힌 해로 수치 검증했고, 엔진이 기대는 항등식(CRR 트리 위의 풋--콜 패리티, 액면가 채권, 수익률에 대한 가격의 단조성, 위험 기여도 분해, 켈리 비율의 최적성 등) 15개를 Lean 4와 mathlib으로 증명한 뒤, 같은 성질을 엔진 출력에서 무작위 입력 1,000개씩으로 확인했다. 본고는 법률 검토가 아니며, 약관 해석은 2026년 12월 시점에 저장소 문서에 기록된 판단이다.
+무료로 받을 수 있는 시세·경제 자료는 많지만, 그 가운데 공개 웹사이트에 다시 보여 주는 것이 이용 조건상 허용되는 자료는 훨씬 적다. 본 워킹페이퍼는 이 간극을 설계 문제로 다룬 오픈소스 소프트웨어 \textbf{QuantScholar}의 구조와 구현을 기술한다. QuantScholar는 의존성이 없는 정적 웹 페이지와 작은 Node.js 수집 스크립트로 이루어지며, GitHub Actions가 평일 두 차례 자료를 다시 모아 GitHub Pages에 게시한다. 본고의 기여는 네 가지다. 첫째, 출처마다 공개 표시 가능 여부를 코드 수준에서 판정하는 \textbf{라이선스 관문}(FRED 시리즈의 저작권 태그 판정, 세계은행 지표별 License\_Type 확인, 공공누리 제1유형 출처 표시, RSS 제목·링크만 저장)을 두고, 공개 표시가 막힌 한국거래소 직접 자료와 무료 미국 시세 API를 쓰지 않는 대신 국내 상장 미국 지수 ETF로 미국 시장을 대신 보여 준다. 둘째, 무인 갱신이 실패할 때 실제 값을 예시 값으로 덮지 않는 보존 규칙, 버전이 바뀌는 공공 API 주소에 대한 후보 목록 시험, 비밀값 노출 방지 등 \textbf{운영상 견고성} 장치를 둔다. 셋째, 공개 표시가 허용되지 않는 출처는 저장소에 올라가지 않는 폴더와 로컬 주소에서만 도는 \textbf{개인용 모드}로 분리하고, 그 분리를 자동 시험으로 확인한다. 넷째, 함께 들어 있는 퀀트 엔진을 교과서 예제와 닫힌 해로 수치 검증하는 데 더해, 엔진이 기대는 항등식(CRR 트리 위의 풋--콜 패리티, 액면가 채권, 수익률에 대한 가격의 단조성, 위험 기여도 분해, 켈리 비율의 최적성 등) 15개를 Lean 4와 mathlib으로 증명한 뒤, 같은 성질을 엔진 출력에서 무작위 입력 1,000개씩으로 확인했다. 2026년 12월 25일 실제 갱신 실행에서 시스템은 한국 상장 종목 2,882개, 지수 503개, ETF 1,206개, ETN 362개, ELW 1,938개, FRED 시리즈 143개(저작권·조건 판정으로 139개 제외), 세계은행 217개국 20개 지표를 받아 게시했으며, 자동 시험 98개를 모두 통과했다. 본고는 법률 검토가 아니며, 약관 해석은 2026년 12월 시점에 저장소 문서에 기록된 판단이다.
 
 \vspace{8pt}
 \noindent\textbf{Abstract (English).}
-Much market and economic data can be downloaded for free, but far less of it may be redisplayed on a public website. This working paper describes \textbf{QuantScholar}, an open-source, zero-dependency static dashboard that treats this gap as a design problem. A small Node.js build script, run twice each weekday by GitHub Actions, collects data and publishes it through GitHub Pages. We contribute (i) \emph{per-source license gates} implemented in code: FRED series are admitted only if their citation-and-copyright tags or notes do not indicate copyright, World Bank indicators only if their metadata licence is CC BY 4.0, Korean public-data portal datasets are attributed under KOGL Type 1, and news feeds are reduced to headline, link and time; US markets are shown through Korea-listed US index ETFs because free US quote APIs reviewed by the project restrict public display; (ii) \emph{operational safeguards} for unattended updates, including a rule that never overwrites previously published real values with synthetic demo values, ordered endpoint fallbacks for versioned public APIs, and key redaction; and (iii) a \emph{local-only personal mode} for sources that may not be redistributed, separated from the public build by a git-ignored directory, a loopback-only server and a CI guard, all checked by automated tests. In a production run on 25 December 2026 the system published 2,882 Korean listed equities, 503 indices, 1,206 ETFs, 362 ETNs, 1,938 ELWs, 143 FRED series (139 further series were excluded by the copyright gate), and 20 World Bank indicators for 217 economies; all 98 automated tests passed. The bundled quantitative engine was checked numerically against textbook values, and fifteen identities it relies on (exact put--call parity on the Cox--Ross--Rubinstein tree, par-bond pricing, strict monotonicity of bond price in yield, the Euler decomposition of risk contributions, optimality of the Kelly fraction, among others) were proved in Lean 4 with mathlib and then checked on the engine's own outputs over 1,000 seeded random inputs each. This paper is not legal advice; licence interpretations are those recorded in the repository as of December 2026.
+Much market and economic data can be downloaded for free, but far less of it may be redisplayed on a public website. This working paper describes \textbf{QuantScholar}, an open-source, zero-dependency static dashboard that treats this gap as a design problem. A small Node.js build script, run twice each weekday by GitHub Actions, collects data and publishes it through GitHub Pages. We contribute (i) \emph{per-source license gates} implemented in code: FRED series are admitted only if their citation-and-copyright tags or notes do not indicate copyright, World Bank indicators only if their metadata licence is CC BY 4.0, Korean public-data portal datasets are attributed under KOGL Type 1, and news feeds are reduced to headline, link and time; US markets are shown through Korea-listed US index ETFs because free US quote APIs reviewed by the project restrict public display; (ii) \emph{operational safeguards} for unattended updates, including a rule that never overwrites previously published real values with synthetic demo values, ordered endpoint fallbacks for versioned public APIs, and key redaction; (iii) a \emph{local-only personal mode} for sources that may not be redistributed, separated from the public build by a git-ignored directory, a loopback-only server and a CI guard, all checked by automated tests; and (iv) machine-checked proofs, in Lean 4 with mathlib, of fifteen identities the bundled quantitative engine relies on (exact put--call parity on the Cox--Ross--Rubinstein tree, par-bond pricing, strict monotonicity of bond price in yield, the Euler decomposition of risk contributions, optimality of the Kelly fraction, among others), each paired with a property check on the engine's own outputs over 1,000 seeded random inputs, in addition to numerical checks against textbook values. In a production run on 25 December 2026 the system published 2,882 Korean listed equities, 503 indices, 1,206 ETFs, 362 ETNs, 1,938 ELWs, 143 FRED series (139 further series were excluded by the copyright gate), and 20 World Bank indicators for 217 economies; all 98 automated tests passed. This paper is not legal advice; licence interpretations are those recorded in the repository as of December 2026.
 
 \vspace{6pt}
 \noindent\textbf{키워드:} 공개 데이터, 데이터 라이선스, 금융 대시보드, 재현 가능한 연구 소프트웨어, 형식 검증, Lean 4, GitHub Actions, FRED, 공공데이터포털, 세계은행
@@ -97,7 +97,7 @@ Much market and economic data can be downloaded for free, but far less of it may
 \section{배경: 받을 수 있는 자료와 보여 줄 수 있는 자료}
 \label{sec:background}
 
-표~\ref{tab:sources}는 프로젝트가 검토한 출처와 그 결과 정한 쓰임새를 저장소 문서에 기록된 대로 정리한 것이다. 결정의 기준은 하나였다. \emph{공개 사이트에는 이용 조건이 공개 표시를 명시적으로 허용하는 자료만 싣고, 그렇지 않은 자료는 각자 자기 컴퓨터에서 자기 책임으로 보게 한다.}
+표~\ref{tab:sources}은 프로젝트가 검토한 출처와 그 결과 정한 쓰임새를 저장소 문서에 기록된 대로 정리한 것이다. 결정의 기준은 하나였다. \emph{공개 사이트에는 이용 조건이 공개 표시를 명시적으로 허용하는 자료만 싣고, 그렇지 않은 자료는 각자 자기 컴퓨터에서 자기 책임으로 보게 한다.}
 
 \begin{table}[ht]
 \centering\small
@@ -136,7 +136,7 @@ Yahoo Finance & 사전 허락 없는 자동 수집 금지 & 어댑터를 만들�
 \section{시스템 개요}
 \label{sec:overview}
 
-QuantScholar는 설치할 패키지가 없는 정적 웹 앱이다. 수집 스크립트(\texttt{src/build.mjs})가 JSON 파일을 \texttt{site/data/}에 쓰고, 브라우저는 그 파일만 읽는다. API 키는 GitHub Actions의 비밀값으로만 존재하며 공개 파일이나 브라우저에 들어가지 않는다. 그림~\ref{fig:arch}는 공개 경로와 개인용 경로를 나란히 보여 준다.
+QuantScholar는 설치할 패키지가 없는 정적 웹 앱이다. 수집 스크립트(\texttt{src/build.mjs})가 JSON 파일을 \texttt{site/data/}에 쓰고, 브라우저는 그 파일만 읽는다. API 키는 GitHub Actions의 비밀값으로만 존재하며 공개 파일이나 브라우저에 들어가지 않는다. 그림~\ref{fig:arch}은 공개 경로와 개인용 경로를 나란히 보여 준다.
 
 \begin{figure}[ht]
 \centering
@@ -236,14 +236,14 @@ FRED는 80만 개가 넘는 시리즈를 한 API로 내놓지만, 원자료 기�
 \section{분석 엔진 개요}
 \label{sec:engine}
 
-대시보드에는 브라우저와 Node.js 양쪽에서 쓰는 의존성 없는 ES 모듈 퀀트 엔진(\texttt{site/js/quant/}, 공개 함수 124개)이 들어 있다. 다루는 모형은 Black--Scholes--Merton과 그릭스·내재변동성 \citep{black1973pricing,merton1973theory}, CRR 이항모형 \citep{cox1979option}, 몬테카를로, 채권 가격·만기수익률·듀레이션·볼록성·부트스트랩, 평균--분산 최적화와 CAPM \citep{markowitz1952portfolio,sharpe1964capital}, 위험균형 \citep{maillard2010properties}, 블랙--리터만 \citep{black1992global}, 켈리 비율 \citep{kelly1956new,merton1969lifetime}, GARCH(1,1) \citep{bollerslev1986generalized}, 뉴이--웨스트 표준오차 \citep{newey1987simple}, ADF·륭--박스·자크--베라 검정 \citep{dickey1979distribution,ljung1978measure,jarque1980efficient}, 거래비용과 워크포워드 검증을 포함한 백테스트, VaR·CVaR 등이다. 검증실(\texttt{site/js/intel/})은 Heuer의 경쟁가설 분석 \citep{heuer1999psychology}과 ODNI ICD 203의 확률 표현 \citep{odni2015icd203}을 시장 소문 검토에 옮겼고, 같은 1차 원천을 되풀이한 보도는 한 번만 센다. 수식과 가정은 \texttt{docs/models.md}에 있다. 본고의 주제는 데이터 경로이므로 엔진은 \ref{sec:eval}절의 수치 검증으로만 다룬다.
+대시보드에는 브라우저와 Node.js 양쪽에서 쓰는 의존성 없는 ES 모듈 퀀트 엔진(\texttt{site/js/quant/}, 공개 함수 124개)이 들어 있다. 다루는 모형은 Black--Scholes--Merton과 그릭스·내재변동성 \citep{black1973pricing,merton1973theory}, CRR 이항모형 \citep{cox1979option}, 몬테카를로, 채권 가격·만기수익률·듀레이션·볼록성·부트스트랩, 평균--분산 최적화와 CAPM \citep{markowitz1952portfolio,sharpe1964capital}, 위험균형 \citep{maillard2010properties}, 블랙--리터만 \citep{black1992global}, 켈리 비율 \citep{kelly1956new,merton1969lifetime}, GARCH(1,1) \citep{bollerslev1986generalized}, 뉴이--웨스트 표준오차 \citep{newey1987simple}, ADF·륭--박스·자크--베라 검정 \citep{dickey1979distribution,ljung1978measure,jarque1980efficient}, 거래비용과 워크포워드 검증을 포함한 백테스트, VaR·CVaR 등이다. 검증실(\texttt{site/js/intel/})은 Heuer의 경쟁가설 분석 \citep{heuer1999psychology}과 ODNI ICD 203의 확률 표현 \citep{odni2015icd203}을 시장 소문 검토에 옮겼고, 같은 1차 원천을 되풀이한 보도는 한 번만 센다. 수식과 가정은 \texttt{docs/models.md}에 있다. 본고의 주제는 데이터 경로이므로 엔진은 \ref{sec:eval}절의 수치 검증과 형식 검증으로만 다룬다.
 
 % =========================================================================
 \section{평가}
 \label{sec:eval}
 
 \subsection{실제 갱신 실행}
-표~\ref{tab:run}은 2026년 12월 25일 07:20 UTC에 시작한 \texttt{update-data} 실행(GitHub Actions run 51746494294)의 기록과, 그 실행이 커밋한 \texttt{site/data/} 파일에서 직접 센 값이다. 수집 단계는 11분 19초 걸렸고(07:20:42--07:32:01 UTC), 결과는 같은 날 Pages로 배포되었다.
+표~\ref{tab:run}는 2026년 12월 25일 07:20 UTC에 시작한 \texttt{update-data} 실행(GitHub Actions run 51746494294)의 기록과, 그 실행이 커밋한 \texttt{site/data/} 파일에서 직접 센 값이다. 수집 단계는 11분 19초 걸렸고(07:20:42--07:32:01 UTC), 결과는 같은 날 Pages로 배포되었다.
 
 \begin{table}[ht]
 \centering\small
@@ -272,7 +272,7 @@ FRED 분야별 목록에서 관문은 139개 시리즈를 저작권·조건 때�
 커밋 \texttt{bbad2c9}에서 \texttt{npm test}(Node.js 22.24, \texttt{node:test})는 시험 98개를 모두 통과했다. 시험은 엔진 수치(옵션·채권·포트폴리오·통계·백테스트), 수집기 응답 해석, 가짜 서버를 쓴 빌드 전 과정, 라이선스 관문(저작권 태그가 있는 FRED 시리즈와 CC BY 4.0이 아닌 세계은행 지표의 제외), 실제 값 보존, 개인용 모드 분리, 로컬 서버의 경로 탈출 거부와 HTML 이스케이프, 워크플로 권한, 디자인 토큰 일치를 다룬다. 네트워크 없이 예시 데이터로 만드는 빌드(\texttt{npm run build:demo})는 같은 환경에서 0.1초 안에 끝났다.
 
 \subsection{엔진 수치 검증}
-표~\ref{tab:valid}는 \texttt{paper/scripts/validate.mjs}가 출력한 값이다. BSM 가격은 Hull 교과서의 예제($S{=}42$, $K{=}40$, $r{=}10\%$, $\sigma{=}20\%$, $T{=}0.5$; 소수 둘째 자리로 4.76, 0.81) \citep{hull2018options}와 맞고, 풋--콜 패리티 잔차는 0이다. CRR 이항모형은 단계 수가 늘수록 BSM 값에 가까워지되, 잘 알려진 대로 단조롭지 않게 진동하며 수렴한다(500단계 오차가 2000단계보다 작다). 몬테카를로 추정치의 오차는 표준오차 0.0077 안에 있다.
+표~\ref{tab:valid}은 \texttt{paper/scripts/validate.mjs}가 출력한 값이다. BSM 가격은 Hull 교과서의 예제($S{=}42$, $K{=}40$, $r{=}10\%$, $\sigma{=}20\%$, $T{=}0.5$; 소수 둘째 자리로 4.76, 0.81) \citep{hull2018options}와 맞고, 풋--콜 패리티 잔차는 0이다. CRR 이항모형은 단계 수가 늘수록 BSM 값에 가까워지되, 잘 알려진 대로 단조롭지 않게 진동하며 수렴한다(500단계 오차가 2000단계보다 작다). 몬테카를로 추정치의 오차는 표준오차 0.0077 안에 있다.
 
 \begin{table}[ht]
 \centering\small
@@ -299,7 +299,7 @@ CRR 미국형 풋 $-$ 유럽형 풋 & 0.101629 & $\ge 0$ & --- \\
 
 \subsection{엔진 수식의 형식 검증}
 \label{sec:lean}
-수치 검증은 정해진 입력에서 값이 맞는지를 보여 줄 뿐, 엔진이 기대는 항등식이 모든 입력에서 성립하는지는 보여 주지 않는다. 이를 보완하려고 엔진 수식 일부를 Lean 4 \citep{moura2021lean4}와 mathlib \citep{mathlib2020}으로 형식화해 증명했다(\texttt{lean/QuantScholarProofs.lean}, Lean 4.37.1, mathlib v4.37.1). 정리는 임의의 선형순서체 위에서 진술했으므로 실수에서도 성립한다. 빌드는 오류 없이 끝났고, 파일에 \texttt{sorry}가 없으며, \texttt{\#print axioms}로 확인한 결과 주요 정리 12개는 모두 Lean의 표준 공리(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound})에만 기댄다. 표~\ref{tab:lean}은 주요 정리와 대응하는 엔진 함수다.
+수치 검증은 정해진 입력에서 값이 맞는지를 보여 줄 뿐, 엔진이 기대는 항등식이 모든 입력에서 성립하는지는 보여 주지 않는다. 이를 보완하려고 엔진 수식 일부를 Lean 4 \citep{moura2021lean4}와 mathlib \citep{mathlib2020}으로 형식화해 증명했다(\texttt{lean/QuantScholarProofs.lean}, Lean 4.37.1, mathlib v4.37.1). 정리는 임의의 선형순서체 위에서 진술했으므로 실수에서도 성립한다. 빌드는 오류 없이 끝났고, 파일에 \texttt{sorry}가 없으며, \texttt{\#print axioms}로 확인한 결과 주요 정리 12개는 모두 Lean의 표준 공리(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound})에만 기댄다. 표~\ref{tab:lean}는 주요 정리와 대응하는 엔진 함수다.
 
 가장 쓸모 있는 결과는 CRR 트리 위의 풋--콜 패리티다. 엔진의 이항 가격은 BSM 값에 근사할 뿐이지만(표~\ref{tab:valid}), 같은 트리에서 계산한 유럽형 콜과 풋의 차는 단계 수 $n$과 관계없이 정확히 $S(\delta g)^n - K\delta^n$이다. 여기서 $\delta=e^{-r\Delta t}$는 한 단계 할인 인자, $g=e^{(r-q)\Delta t}$는 위험중립 기대 상승률이며, $n\Delta t=T$를 넣으면 $Se^{-qT}-Ke^{-rT}$가 된다. 증명은 역방향 귀납이 지불 함수에 대해 선형이라는 보조정리, 콜과 풋 지불의 차가 선도 지불 $s-K$라는 사실, 위험중립 확률 $p=(g-d)/(u-d)$ 아래 $pu+(1-p)d=g$라는 성질로 이루어진다. 지수함수를 대입하는 마지막 단계는 형식화하지 않았다. 켈리 정리는 연속시간 로그 효용 문제 \citep{merton1969lifetime}의 기대 로그 성장률 $r+f(\mu-r)-f^2\sigma^2/2$에서 $f^\ast=(\mu-r)/\sigma^2$이 최댓값임을 보인다.
 
