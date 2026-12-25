@@ -22,6 +22,7 @@ import { FRED_NOTICE, FRED_TERMS_URL, fetchFredIndicators } from './providers/fr
 import { fetchFredCatalog } from './providers/fred-catalog.mjs';
 import { fetchKrxAll } from './providers/krx-all.mjs';
 import { WB_TERMS_URL, fetchWorld } from './providers/worldbank.mjs';
+import { pickAbroad } from './providers/abroad.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -122,10 +123,12 @@ export async function build({
   let usRankRows = null;
   let usSource = { name: '공공데이터포털 금융위원회 증권상품시세정보(국내 상장 미국 지수 ETF)', url: 'https://www.data.go.kr/data/15094806/openapi.do' };
   const etfConf = usConfig.krEtf;
+  let allEtfs = null;
   if (krKey && etfConf) {
     try {
       log('공공데이터포털에서 국내 상장 미국 지수 ETF를 가져옵니다…');
       const etfs = await fetchLatestEtfs({ serviceKey: krKey, config: sources.datagokr, fetchImpl, today: now });
+      allEtfs = etfs;
       const picked = pickEtfs(etfs, etfConf.strip, etfConf.exclude);
       for (const e of picked) {
         try {
@@ -239,6 +242,27 @@ export async function build({
     }
   }
 
+  // 3-6) 나라별 증시 (해외 대표 지수를 따르는 국내 상장 ETF, 공공누리 제1유형)
+  let abroad = null;
+  if (allEtfs?.length) {
+    const cfg = await readJson(join(configDir, 'abroad.json'), null);
+    if (cfg) {
+      const regions = pickAbroad(allEtfs, cfg);
+      for (const r of regions) {
+        for (const e of r.items) {
+          try {
+            e.spark = (await fetchEtfCloses({ serviceKey: krKey, config: sources.datagokr, code: e.code, fetchImpl, today: now })).slice(-30);
+          } catch (err) {
+            log(`  ! ${e.name} 기록: ${err.message}`);
+          }
+        }
+      }
+      const n = regions.reduce((a, r) => a + r.items.length, 0);
+      log(`나라별 증시: ${regions.length}곳, ETF ${n}개`);
+      if (n) abroad = { date: regions[0].items[0].date, regions };
+    }
+  }
+
   // 4) 계산
   const topN = sources.breadthTopN ?? 200;
   const breadthStats = A.breadth(krStocks, topN);
@@ -278,6 +302,7 @@ export async function build({
       { part: usStripRows ? '미국 시장(국내 상장 ETF, 원화)' : '미국 ETF·종목', name: usSource.name, url: usSource.url, demo: usDemo },
       ...(macro || fredCatalog ? [{ part: '미국 경제 지표', name: 'FRED®, Federal Reserve Bank of St. Louis (원자료: 각 지표의 기관)', url: 'https://fred.stlouisfed.org/', demo: false }] : []),
       ...(krx ? [{ part: '한국거래소 지수·상장상품 전체', name: '공공데이터포털 금융위원회 지수시세정보·증권상품시세정보(공공누리 제1유형)', url: 'https://www.data.go.kr/data/15094807/openapi.do', demo: false }] : []),
+      ...(abroad ? [{ part: '나라별 증시(국내 상장 해외 지수 ETF, 원화)', name: '공공데이터포털 금융위원회 증권상품시세정보(공공누리 제1유형)', url: 'https://www.data.go.kr/data/15094806/openapi.do', demo: false }] : []),
       ...(world ? [{ part: '세계 각국 지표', name: 'The World Bank: World Development Indicators (CC BY 4.0)', url: 'https://data.worldbank.org/', demo: false }] : []),
       { part: '뉴스', name: '각 언론사 RSS (제목·링크만)', url: null, demo: newsDemo }
     ],
@@ -285,7 +310,7 @@ export async function build({
       ...(macro || fredCatalog ? [{ text: FRED_NOTICE, url: FRED_TERMS_URL, terms: 'FRED® API 이용 약관' }] : []),
       ...(world ? [{ text: 'World Bank data are used under the Creative Commons Attribution 4.0 International License (CC BY 4.0).', url: WB_TERMS_URL, terms: '세계은행 데이터 이용 조건' }] : [])
     ],
-    extras: { fred: Boolean(fredCatalog), krx: Boolean(krx), world: Boolean(world) },
+    extras: { fred: Boolean(fredCatalog), krx: Boolean(krx), world: Boolean(world), abroad: Boolean(abroad) },
     kr: {
       indices: krIndices,
       breadth: breadthStats,
@@ -327,7 +352,8 @@ export async function build({
     market.extras = {
       fred: Boolean(fredCatalog) || existsSync(join(out, 'fred', 'index.json')),
       krx: Boolean(krx) || existsSync(join(out, 'krx.json')),
-      world: Boolean(world) || existsSync(join(out, 'world', 'index.json'))
+      world: Boolean(world) || existsSync(join(out, 'world', 'index.json')),
+      abroad: Boolean(abroad) || existsSync(join(out, 'abroad.json'))
     };
   }
 
@@ -364,6 +390,7 @@ export async function build({
       elw: krx.elw.map(p)
     }));
   }
+  if (abroad) await writeFile(join(out, 'abroad.json'), JSON.stringify({ generatedAt: market.generatedAt, ...abroad }));
   if (world) {
     const dir = join(out, 'world');
     await rm(dir, { recursive: true, force: true });

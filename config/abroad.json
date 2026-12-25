@@ -1,0 +1,39 @@
+{
+  "_설명": "세계 탭의 '나라별 증시' 칸. 해외 거래소 시세는 무료로 공개 사이트에 다시 보여 줄 수 있는 곳이 없어서, 그 나라 대표 지수를 따르는 국내 상장 ETF(공공데이터포털 증권상품시세정보, 공공누리 제1유형)를 씁니다. 규칙마다 기초지수 이름(base, 정규식)에 맞는 ETF 중 순자산이 가장 큰 것 하나를 고릅니다. 원화 가격이고 환율·보수가 섞여 지수와 똑같이 움직이지는 않습니다.",
+  "exclude": "레버리지|인버스|2X|커버드콜|버퍼|타겟|데일리|혼합|선물|채권",
+  "regions": [
+    { "id": "JPN", "label": "일본", "slots": [
+      { "label": "닛케이 225", "base": "^Nikkei 225$" },
+      { "label": "TOPIX", "base": "^TOPIX$" },
+      { "label": "TOPIX 100", "base": "^TOPIX100$" },
+      { "label": "도쿄 리츠", "base": "Tokyo Stock Exchange REIT" }
+    ] },
+    { "id": "CHN", "label": "중국 본토", "slots": [
+      { "label": "CSI 300", "base": "^CSI 300 Index$" },
+      { "label": "FTSE 중국 A50", "base": "FTSE China A50" },
+      { "label": "과창판 STAR 50", "base": "^STAR 50" },
+      { "label": "선전 창업판", "base": "ChiNext" },
+      { "label": "CSI 500", "base": "^CSI 500" }
+    ] },
+    { "id": "HKG", "label": "홍콩", "slots": [
+      { "label": "항셍테크", "base": "^Hang Seng TECH Index$" },
+      { "label": "항셍 중국기업(H)", "base": "^Hang Seng China H$" },
+      { "label": "항셍 중국 30", "base": "Hang Seng China \\(Hong Kong-listed\\) 30" }
+    ] },
+    { "id": "IND", "label": "인도", "slots": [
+      { "label": "니프티 50", "base": "^Nifty 50 Index$" },
+      { "label": "니프티 중형 100", "base": "Nifty Midcap 100" }
+    ] },
+    { "id": "VNM", "label": "베트남", "slots": [{ "label": "VN30", "base": "^VN30" }] },
+    { "id": "IDN", "label": "인도네시아", "slots": [{ "label": "MSCI 인도네시아", "base": "MSCI Indonesia" }] },
+    { "id": "TWN", "label": "대만", "slots": [{ "label": "대만 기술 배당 30", "base": "Taiwan Technology Dividend" }] },
+    { "id": "DEU", "label": "독일", "slots": [{ "label": "DAX", "base": "^DAX" }] },
+    { "id": "EMU", "label": "유로존", "slots": [{ "label": "유로스탁스 50", "base": "^EURO STOXX 50" }] },
+    { "id": "MEX", "label": "멕시코", "slots": [{ "label": "MSCI 멕시코", "base": "MSCI MEXICO" }] },
+    { "id": "LCN", "label": "중남미", "slots": [{ "label": "중남미 35", "base": "Latin America 35" }] },
+    { "id": "WLD", "label": "세계 전체", "slots": [
+      { "label": "MSCI 선진국", "base": "^MSCI World$" },
+      { "label": "MSCI 신흥국", "base": "^MSCI EM" }
+    ] }
+  ]
+}

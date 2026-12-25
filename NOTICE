@@ -8,6 +8,8 @@ https://creativecommons.org/licenses/by/4.0/
 시세 데이터는 각 제공처의 이용 조건을 따릅니다.
 - 공공데이터포털 금융위원회 주식시세정보·지수시세정보 (공공누리/이용허락 범위는 포털 안내 참고)
 - 공공데이터포털 금융위원회 증권상품시세정보 (ETF·ETN·ELW, 공공누리 제1유형, 출처표시)
+  세계 탭의 나라별 증시(일본·중국·홍콩 등)도 이 자료의 국내 상장 해외 지수 ETF 값입니다. 지수 이름은 각 지수 회사의 상표입니다.
+- 해외 거래소 시세(상하이·선전·홍콩·도쿄)는 공개 사이트에 쓰지 않습니다. J-Quants는 개인용 모드에서만 씁니다 (docs/global-markets.md).
 - 한국거래소 정보데이터시스템(data.krx.co.kr)과 KRX Open API는 약관상 제3자 제공·재배포가 허용되지 않아 쓰지 않습니다.
 - FRED®, Federal Reserve Bank of St. Louis (저작권 표시 없는 시리즈만, 원자료 기관 표시). This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 - The World Bank: World Development Indicators, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).

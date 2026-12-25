@@ -26,6 +26,26 @@
       "adapter": "csv",
       "enabled": false,
       "file": "personal/quotes.csv"
+    },
+    {
+      "adapter": "jquants",
+      "enabled": false,
+      "_설명": "일본 도쿄증권거래소 종목(J-Quants, 일본거래소그룹). 본인 키로 본인 컴퓨터에서만 보세요. 무료 요금제는 12주 늦은 자료이고 분당 5회까지라 종목 사이에 13초씩 쉽니다.",
+      "key": "여기에_J-Quants_API_키",
+      "codes": [
+        {
+          "code": "7203",
+          "name": "도요타"
+        },
+        {
+          "code": "6758",
+          "name": "소니"
+        },
+        {
+          "code": "8035",
+          "name": "도쿄일렉트론"
+        }
+      ]
     }
   ]
 }

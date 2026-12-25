@@ -1,5 +1,5 @@
 // 세계 탭: 세계은행 세계개발지표(WDI, CC BY 4.0)로 나라별 지표를 비교합니다. 키가 필요 없습니다.
-import { escapeHtml as h } from './format.js';
+import { dir, escapeHtml as h, pct, sparkPath, ymdLabel } from './format.js';
 import { fmtNum, mountChart } from './chart.js';
 
 const KO = {
@@ -11,6 +11,7 @@ const KO = {
   NGA: '나이지리아', CHL: '칠레', COL: '콜롬비아', PER: '페루', ARE: '아랍에미리트', KAZ: '카자흐스탄', MNG: '몽골',
   UKR: '우크라이나', PRT: '포르투갈', GRC: '그리스', CZE: '체코', HUN: '헝가리', PAK: '파키스탄', BGD: '방글라데시',
   LUX: '룩셈부르크', ISL: '아이슬란드', QAT: '카타르', KWT: '쿠웨이트', IRN: '이란', IRQ: '이라크', UZB: '우즈베키스탄',
+  TWN: '대만', EMU: '유로존', LCN: '중남미', WLD: '세계 전체',
   KHM: '캄보디아', LAO: '라오스', MMR: '미얀마', NPL: '네팔', LKA: '스리랑카', KEN: '케냐', ETH: '에티오피아', MAR: '모로코'
 };
 const REGION_KO = [
@@ -37,13 +38,38 @@ export function rankCountries(countries, latest, ind, { region = '', q = '' } = 
     .sort((a, b) => (b.v?.[1] ?? -Infinity) - (a.v?.[1] ?? -Infinity));
 }
 
+function tick(e) {
+  const d = dir(e.changePct);
+  const path = sparkPath(e.spark, 100, 30);
+  return `<div class="tick" title="${h(e.name)} · 기초지수 ${h(e.base)}">
+    <div class="tick-name">${h(e.slot)} · ${h(e.name)}</div>
+    <div class="tick-price">${e.close == null ? '—' : e.close.toLocaleString('ko-KR')}<small> 원</small></div>
+    <div class="chg ${d}">${pct(e.changePct)}</div>
+    ${path ? `<svg class="spark ${d}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" /></svg>` : ''}
+  </div>`;
+}
+
+/** 나라별 증시 칸 (국내 상장 해외 지수 ETF) */
+export function marketsHtml(abroad) {
+  if (!abroad?.regions?.length) return '';
+  return `<article class="card markets">
+    <h2>나라별 증시 <small>${h(ymdLabel(abroad.date))} 종가 · 국내 상장 ETF(원화)</small></h2>
+    <p class="hint">일본·중국·홍콩 등 해외 거래소 시세는 무료로 다시 보여 줄 수 있는 길이 없어, 그 나라 대표 지수를 따르는 국내 상장 ETF 값으로 보여 줍니다. 환율과 운용 보수가 섞여 지수와 똑같이 움직이지는 않습니다.</p>
+    ${abroad.regions
+      .map((r) => `<h3>${h(r.label)}</h3><div class="strip">${r.items.map(tick).join('')}</div>`)
+      .join('')}
+    <p class="cite">출처: 공공데이터포털 금융위원회 증권상품시세정보(공공누리 제1유형). 지수 이름은 각 지수 회사의 상표이며, 이 값은 지수가 아니라 ETF 가격입니다.</p>
+  </article>`;
+}
+
 export function mountWorld(el) {
-  const st = { idx: null, ind: null, region: '', q: '', pick: [...DEFAULT_PICK], cache: {}, profile: null, loaded: false, shown: 60 };
+  const st = { abroad: null, idx: null, ind: null, region: '', q: '', pick: [...DEFAULT_PICK], cache: {}, profile: null, loaded: false, shown: 60 };
   el.innerHTML = `
     <div class="view-head">
       <h1>세계</h1>
       <p class="hint">세계은행 세계개발지표(World Development Indicators)를 나라별로 비교합니다. 연간 자료라 최신 값은 1~2년 전일 수 있습니다.</p>
     </div>
+    <div id="w-markets"></div>
     <div class="toolbar">
       <select id="w-ind" aria-label="지표"></select>
       <select id="w-region" aria-label="지역"><option value="">모든 지역</option>${REGION_KO.map(([, ko]) => `<option>${ko}</option>`).join('')}</select>
@@ -106,7 +132,8 @@ export function mountWorld(el) {
     box.hidden = false;
     const latest = st.idx.latest[c.id] ?? {};
     const groups = [...new Set(st.idx.indicators.map((i) => i.group))];
-    box.innerHTML = `<h2>${h(koName(c))} <small>${h(c.name)} · ${h(regionKo(c.region))}</small></h2>${groups
+    const mk = st.abroad?.regions?.find((r) => r.id === c.id);
+    box.innerHTML = `<h2>${h(koName(c))} <small>${h(c.name)} · ${h(regionKo(c.region))}</small></h2>${mk ? `<h3>증시 <small>국내 상장 ETF, 원화</small></h3><div class="strip">${mk.items.map(tick).join('')}</div>` : ''}${groups
       .map(
         (g) => `<h3>${h(g)}</h3><table class="kv fixed"><colgroup><col class="c-label"><col class="c-val"><col class="c-unit"></colgroup>${st.idx.indicators
           .filter((i) => i.group === g)
@@ -153,6 +180,13 @@ export function mountWorld(el) {
   return async function onShow() {
     if (st.loaded) return;
     st.loaded = true;
+    try {
+      const r = await fetch('data/abroad.json', { cache: 'no-cache' });
+      if (r.ok) {
+        st.abroad = await r.json();
+        $('#w-markets').innerHTML = marketsHtml(st.abroad);
+      }
+    } catch {}
     try {
       const res = await fetch('data/world/index.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error();

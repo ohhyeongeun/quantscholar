@@ -329,3 +329,9 @@ th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
   table.data td.wrap { min-width: 10em; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* 세계 탭: 나라별 증시 */
+.markets { margin-bottom: var(--space-200); }
+.markets h3 { margin-top: var(--space-150); }
+.markets .strip { margin-bottom: var(--space-100); }
+.tick-price small { font-weight: var(--fw-regular); color: var(--muted); font-size: var(--fs-xs); }
