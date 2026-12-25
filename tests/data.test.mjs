@@ -175,7 +175,7 @@ test('공공데이터포털이 안 될 때 지난번 실제 시세를 예시 데
     const prevStocks = [{ c: '005930', n: '삼성전자', m: 'KOSPI', p: 70000, r: 1 }, { c: '360750', n: 'TIGER 미국S&P500', m: 'US', cur: 'KRW', p: 20000, r: 0.5 }];
     const prevMarket = { demo: { kr: false, us: false, news: false }, asOf: { kr: '20261224', us: '20261224' },
       sources: [{ part: '한국 종목·지수' }, { part: '미국 시장(국내 상장 ETF, 원화)', name: '공공데이터포털', url: 'https://www.data.go.kr/' }],
-      kr: { indices: [{ name: '코스피', close: 2500 }] }, us: { currency: 'KRW', strip: [{ code: '360750' }], rankings: { volume: [] } } };
+      kr: { indices: [{ name: '코스피', date: '20261224', close: 2500, change: 10, changePct: 0.4 }], breadth: { up: 1, down: 0, flat: 0, total: 1 }, themes: { all: [] }, briefing: { headline: '코스피는 0.40% 올랐습니다' } }, us: { currency: 'KRW', strip: [{ code: '360750' }], rankings: { volume: [] } } };
     await mkdir(join(out, 'fred'), { recursive: true });
     await writeFile(join(out, 'fred', 'index.json'), '{"items":[]}');
     await writeFile(join(out, 'market.json'), JSON.stringify(prevMarket));
@@ -192,6 +192,10 @@ test('공공데이터포털이 안 될 때 지난번 실제 시세를 예시 데
     assert.equal(market.extras.fred, true);
     const stocks = JSON.parse(await readFile(join(out, 'stocks.json'), 'utf8'));
     assert.deepEqual(stocks, prevStocks);
+    // 그대로 둔 실제 시세로 그 날짜의 보고서도 만든다(예시 종목이 섞이면 안 된다).
+    const report = JSON.parse(await readFile(join(out, 'reports', '20261224.json'), 'utf8'));
+    assert.equal(report.indices[0].r, 0.4);
+    assert.deepEqual(report.up.map((x) => x.c), ['005930']);
   } finally {
     await rm(out, { recursive: true, force: true });
   }
