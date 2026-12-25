@@ -6,6 +6,7 @@
 // 세계은행 지표는 키 없이 받습니다(예시 모드에서는 받지 않음).
 // 개인용 출처(야후·구글 시트 등)는 여기서 절대 읽지 않습니다. src/personal.mjs만 씁니다.
 
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -299,14 +300,48 @@ export async function build({
     stories
   };
 
+  // 실시간으로 못 받았을 때: 지난번에 받은 실제 시세가 있으면 예시 데이터로 덮지 않고 그대로 둡니다.
+  const prevMarket = demo ? null : await readJson(join(out, 'market.json'), null);
+  const prevStocks = demo ? null : await readJson(join(out, 'stocks.json'), null);
+  let keepKr = null;
+  let keepUs = null;
+  if (krKey && krDemo && prevMarket?.demo?.kr === false && Array.isArray(prevStocks)) {
+    keepKr = prevStocks.filter((r) => r.m !== 'US');
+    market.kr = prevMarket.kr;
+    market.asOf.kr = prevMarket.asOf?.kr ?? null;
+    market.demo.kr = false;
+    market.sources[0] = { ...market.sources[0], demo: false, stale: true };
+    log(`  한국 시세는 지난번 실제 값(${market.asOf.kr})을 그대로 둡니다`);
+  }
+  if (krKey && usDemo && prevMarket?.demo?.us === false && Array.isArray(prevStocks)) {
+    keepUs = prevStocks.filter((r) => r.m === 'US');
+    market.us = { ...market.us, currency: prevMarket.us?.currency, strip: prevMarket.us?.strip, rankings: prevMarket.us?.rankings };
+    market.asOf.us = prevMarket.asOf?.us ?? null;
+    market.demo.us = false;
+    const prevSrc = prevMarket.sources?.find((x) => x.part?.startsWith('미국'));
+    market.sources[1] = { ...(prevSrc ?? market.sources[1]), demo: false, stale: true };
+    log(`  미국 시장은 지난번 실제 값(${market.asOf.us})을 그대로 둡니다`);
+  }
+  // 이번에 못 받은 추가 화면은 지난번 파일이 남아 있으면 그대로 씁니다.
+  if (!demo) {
+    market.extras = {
+      fred: Boolean(fredCatalog) || existsSync(join(out, 'fred', 'index.json')),
+      krx: Boolean(krx) || existsSync(join(out, 'krx.json')),
+      world: Boolean(world) || existsSync(join(out, 'world', 'index.json'))
+    };
+  }
+
   const stockIndex = krStocks
     .map((s) => ({ c: s.code, n: s.name, m: s.market, p: s.close, r: s.changePct, v: s.volume, t: s.turnover, k: s.marketCap }))
     .concat(us.map((s) => ({ c: s.code, n: s.name, m: 'US', cur: s.currency ?? 'USD', p: s.close, r: s.changePct, v: s.volume, t: s.turnover, k: s.currency === 'KRW' ? s.marketCap : null })));
+  const stockRows = keepKr || keepUs
+    ? [...(keepKr ?? stockIndex.filter((r) => r.m !== 'US')), ...(keepUs ?? stockIndex.filter((r) => r.m === 'US'))]
+    : stockIndex;
 
   await mkdir(out, { recursive: true });
   await writeFile(join(out, 'market.json'), JSON.stringify(market));
   await writeFile(join(out, 'news.json'), JSON.stringify({ generatedAt: market.generatedAt, demo: newsDemo, items: news }));
-  await writeFile(join(out, 'stocks.json'), JSON.stringify(stockIndex));
+  await writeFile(join(out, 'stocks.json'), JSON.stringify(stockRows));
   await writeFile(join(out, 'calendar.json'), JSON.stringify(calendar.events ?? []));
   if (!krDemo) await writeFile(historyPath, JSON.stringify(history));
   if (fredCatalog) {

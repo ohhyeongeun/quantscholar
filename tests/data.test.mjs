@@ -167,3 +167,32 @@ test('빌드 전 과정 (가짜 서버): 키가 있으면 실제 경로를 타�
     await rm(out, { recursive: true, force: true });
   }
 });
+
+test('공공데이터포털이 안 될 때 지난번 실제 시세를 예시 데이터로 덮지 않는다', async () => {
+  const { writeFile, mkdir } = await import('node:fs/promises');
+  const out = await mkdtemp(join(tmpdir(), 'qs-keep-'));
+  try {
+    const prevStocks = [{ c: '005930', n: '삼성전자', m: 'KOSPI', p: 70000, r: 1 }, { c: '360750', n: 'TIGER 미국S&P500', m: 'US', cur: 'KRW', p: 20000, r: 0.5 }];
+    const prevMarket = { demo: { kr: false, us: false, news: false }, asOf: { kr: '20261224', us: '20261224' },
+      sources: [{ part: '한국 종목·지수' }, { part: '미국 시장(국내 상장 ETF, 원화)', name: '공공데이터포털', url: 'https://www.data.go.kr/' }],
+      kr: { indices: [{ name: '코스피', close: 2500 }] }, us: { currency: 'KRW', strip: [{ code: '360750' }], rankings: { volume: [] } } };
+    await mkdir(join(out, 'fred'), { recursive: true });
+    await writeFile(join(out, 'fred', 'index.json'), '{"items":[]}');
+    await writeFile(join(out, 'market.json'), JSON.stringify(prevMarket));
+    await writeFile(join(out, 'stocks.json'), JSON.stringify(prevStocks));
+    const fetchImpl = async (url) => {
+      if (String(url).includes('data.go.kr')) throw new TypeError('fetch failed');
+      return { ok: true, status: 200, text: async () => RSS, json: async () => [{}, []] };
+    };
+    const market = await build({ out, today: '2026-12-25', env: { DATA_GO_KR_KEY: 'k' }, fetchImpl, wait: async () => {}, log: () => {}, configDir: undefined });
+    assert.equal(market.demo.kr, false);
+    assert.equal(market.demo.us, false);
+    assert.equal(market.asOf.kr, '20261224');
+    assert.deepEqual(market.kr.indices, prevMarket.kr.indices);
+    assert.equal(market.extras.fred, true);
+    const stocks = JSON.parse(await readFile(join(out, 'stocks.json'), 'utf8'));
+    assert.deepEqual(stocks, prevStocks);
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
