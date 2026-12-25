@@ -1,11 +1,17 @@
 name: pages
-# site/ 폴더를 GitHub Pages로 올립니다. 저장소 Settings → Pages에서 Source를 "GitHub Actions"로 고른 뒤에 동작합니다.
-# 처음에는 손으로만 돌립니다. Pages를 켠 뒤 자동으로 올리려면 아래 주석을 푸세요.
+# site/ 폴더를 GitHub Pages 사이트로 올립니다.
+# 한 번만 켜 주세요: 저장소 Settings → Pages → Build and deployment → Source를 "GitHub Actions"로.
+# (비공개 저장소는 무료 요금제에서 Pages를 쓸 수 없으니, 먼저 저장소를 공개로 바꿔야 합니다.)
+# 켠 뒤에는 main에 화면이 바뀌거나 데이터가 갱신될 때마다 자동으로 다시 올립니다.
+# Pages가 아직 꺼져 있으면 실패하지 않고 안내만 남기고 건너뜁니다.
 on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: [update-data]
+    types: [completed]
   workflow_dispatch:
-  # workflow_run:
-  #   workflows: [update-data]
-  #   types: [completed]
 permissions:
   contents: read
   pages: write
@@ -14,8 +20,25 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  check:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" --silent 2>/dev/null; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Pages 꺼짐::Settings → Pages → Source를 GitHub Actions로 고르면 다음 실행부터 사이트가 올라갑니다."
+          fi
   deploy:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    needs: check
+    if: ${{ needs.check.outputs.enabled == 'true' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -24,6 +47,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: 데이터가 없으면 예시 데이터로 채우기
+        run: test -f site/data/market.json || node src/build.mjs --demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

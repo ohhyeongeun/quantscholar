@@ -86,7 +86,13 @@ DATA_GO_KR_KEY=… TWELVE_DATA_KEY=… npm run build
 
 `.github/workflows/update.yml`이 평일 한국 장 마감 뒤(16:30 KST)와 미국 장 마감 뒤(06:30 KST)에 데이터를 다시 만들어 `site/data/`에 커밋합니다. 저장소 **Settings → Secrets and variables → Actions**에 `DATA_GO_KR_KEY`, `TWELVE_DATA_KEY`를 넣으면 됩니다. 키가 없으면 예시 데이터로 돌아갑니다.
 
-`site/` 폴더를 GitHub Pages나 아무 정적 호스팅에 올리면 웹으로 볼 수 있습니다 (`.github/workflows/pages.yml`).
+`site/` 폴더를 GitHub Pages나 아무 정적 호스팅에 올리면 웹으로 볼 수 있습니다. GitHub Pages는 저장소에서 한 번만 켜면 됩니다.
+
+1. 저장소를 공개로 둡니다 (무료 요금제의 비공개 저장소는 Pages를 쓸 수 없습니다).
+2. Settings → Pages → Build and deployment → Source를 **GitHub Actions**로 고릅니다.
+3. Actions 탭에서 **pages** 작업을 한 번 돌립니다(Run workflow). 이후에는 화면이 바뀌거나 데이터가 갱신될 때마다 자동으로 다시 올라갑니다.
+
+사이트 주소는 `https://<계정>.github.io/quantscholar/`입니다. Pages를 켜기 전에는 pages 작업이 실패하지 않고 안내만 남깁니다.
 
 ## 폴더
 
