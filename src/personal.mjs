@@ -13,11 +13,12 @@ import finnhub from './personal/adapters/finnhub.mjs';
 import gsheet from './personal/adapters/gsheet.mjs';
 import csv from './personal/adapters/csv.mjs';
 import jquants from './personal/adapters/jquants.mjs';
+import openbb from './personal/adapters/openbb.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PERSONAL_DIR = join(ROOT, 'personal');
 export const PERSONAL_OUT = join(PERSONAL_DIR, 'data', 'personal.json');
-const BUILTIN = [finnhub, gsheet, csv, jquants];
+const BUILTIN = [finnhub, gsheet, csv, jquants, openbb];
 
 /** CI(GitHub Actions 등)에서는 개인용 모드를 막습니다 */
 export function assertLocal(env = process.env) {

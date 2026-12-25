@@ -3,6 +3,7 @@
 // 입력은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지 않습니다.
 import { escapeHtml as h } from './format.js';
 import { CLAIM_UNITS, DATA_TYPES, analyzeQuestion } from './inquiry/index.js';
+import { t } from './i18n-dom.js';
 
 const KEY = 'quantscholar-inquiry';
 const EXAMPLES = [
@@ -17,11 +18,14 @@ const EXAMPLES = [
 const MODES = { auto: '자동 판단', reframe: '개념만(Reframe)', sharpen: '깊이만(Sharpen)', both: '둘 다' };
 const DESIGNS = { observational: '관찰 자료', natural: '자연실험(정책 시행 시점 차이 등)', experiment: '무작위 실험' };
 
-let S = { q: EXAMPLES[0], mode: 'auto', research: false, dataType: 'aggregate', claimUnit: 'individual', design: 'observational' };
+// ex: 고른 예시의 번호. 예시를 보는 동안에는 화면 언어가 바뀌면 문장도 따라 바뀝니다. 직접 쓰면 null.
+let S = { q: EXAMPLES[0], ex: 0, mode: 'auto', research: false, dataType: 'aggregate', claimUnit: 'individual', design: 'observational' };
 
 function load() {
   try {
-    S = { ...S, ...(JSON.parse(localStorage.getItem(KEY)) ?? {}) };
+    const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
+    if (saved.q != null && saved.ex === undefined) saved.ex = EXAMPLES.includes(saved.q) ? EXAMPLES.indexOf(saved.q) : null;
+    S = { ...S, ...saved };
   } catch {
     /* 저장된 값이 깨졌으면 기본값 */
   }
@@ -121,6 +125,7 @@ function refresh() {
 
 export function renderInquiry(root) {
   load();
+  if (EXAMPLES[S.ex]) S.q = t(EXAMPLES[S.ex]);
   root.innerHTML = `<div class="view-head"><h1>질문 다듬기</h1><p class="hint">막연한 질문을 전문 용어와 확인 항목으로 바꿔 줍니다. 용어를 알면 찾아볼 문헌과 잴 방법이 생깁니다. 아이디어는 pstack의 Reframe·Sharpen과 NinjaAssist·NinjaStudy에서 빌렸고(출처는 docs/inquiry.md), 이 화면의 규칙과 사전은 새로 썼습니다.</p></div>
   <div class="grid"><article class="card wide-all" id="q-card"><h2>질문 다듬기 <small>Reframe · Sharpen · 연구 점검</small></h2>
     <label class="fld wide"><span>질문</span><textarea id="q-text" rows="2">${h(S.q)}</textarea></label>
@@ -134,7 +139,7 @@ export function renderInquiry(root) {
   refresh();
   root.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.id === 'q-text') S.q = String(t.value).slice(0, 500);
+    if (t.id === 'q-text') [S.q, S.ex] = [String(t.value).slice(0, 500), null];
     else if (t.id === 'q-mode' && t.value in MODES) S.mode = t.value;
     else if (t.id === 'q-research') S.research = !!t.checked;
     else if (t.id === 'q-data' && t.value in DATA_TYPES) S.dataType = t.value;
@@ -146,7 +151,8 @@ export function renderInquiry(root) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest?.('[data-q]');
     if (!b) return;
-    S.q = EXAMPLES[Number(b.dataset.q)] ?? S.q;
+    S.ex = Number(b.dataset.q);
+    S.q = t(EXAMPLES[S.ex] ?? EXAMPLES[0]);
     document.getElementById('q-text').value = S.q;
     refresh();
   });

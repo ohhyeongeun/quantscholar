@@ -2,6 +2,8 @@
 // 문구 사전은 한국어 원문을 키로 씁니다. {0} 같은 자리는 숫자나 이름이 들어가는 곳입니다.
 // 사전에 없는 글자(예: 종목 이름)는 그대로 둡니다.
 import { LANG, LOCALE } from './lang.js';
+import { namesFor } from './i18n/names.js';
+import { etfName } from './i18n/etf.js';
 
 const HANGUL = /[\uac00-\ud7a3]/;
 const NUMERIC = /^[\d.,\s+\-−%$₩~:/]+$/;
@@ -39,6 +41,19 @@ export function tr(text, depth = 0) {
   const core = text.replace(/\s+/g, ' ').trim();
   if (!core || !HANGUL.test(core)) return null;
   if (dict.has(core)) return dict.get(core);
+  const etf = etfName(core, LANG);
+  if (etf) return etf;
+  // 정렬 표시가 붙은 표 머리글
+  const mark = /^(.+) ([▾▴])$/.exec(core);
+  if (mark) {
+    const t = tr(mark[1], depth);
+    if (t != null) return `${t} ${mark[2]}`;
+  }
+  // "가, 나, 다": 모든 조각이 사전에 있을 때만 목록으로 봅니다(문장 속 쉼표와 헷갈리지 않게).
+  if (core.includes(', ')) {
+    const parts = core.split(', ');
+    if (parts.every((s) => dict.has(s) || !HANGUL.test(s))) return parts.map((s) => dict.get(s) ?? s).join(LANG === 'zh' ? '、' : ', ');
+  }
   if (depth < 4) {
     for (const p of patterns) {
       const m = p.re.exec(core);
@@ -156,7 +171,7 @@ export async function startI18n() {
   document.documentElement.lang = LANG === 'zh' ? 'zh-Hans' : LANG;
   if (LANG === 'ko') return;
   const table = (await import(`./i18n/${LANG}.js`)).default;
-  build(table);
+  build({ ...namesFor(LANG), ...table });
   const desc = document.querySelector('meta[name="description"]');
   if (desc) desc.content = convert(desc.content);
   document.title = convert(document.title);

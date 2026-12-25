@@ -2,6 +2,7 @@
 // 입력은 이 브라우저(localStorage)에만 저장됩니다.
 import { escapeHtml as h } from './format.js';
 import { t } from './i18n-dom.js';
+import { LANG } from './lang.js';
 import {
   ACH_LABELS,
   BIAS_CHECKLIST,
@@ -17,17 +18,19 @@ const KEY = 'quantscholar-verify';
 const today = () => new Date().toISOString().slice(0, 10);
 
 const EXAMPLE = () => ({
+  // 손대지 않은 예시는 화면 언어를 바꾸면 그 언어로 다시 만듭니다.
+  example: LANG,
   claim: {
-    text: '(예시) A사가 내년 1분기에 대규모 자사주 매입을 발표한다',
+    text: t('(예시) A사가 내년 1분기에 대규모 자사주 매입을 발표한다'),
     prior: 20,
     reports: [
-      { source: '경제지 B', origin: '익명 관계자', reliability: 'C', credibility: 3, stance: 'support', date: today() },
-      { source: '포털 기사 C', origin: '익명 관계자', reliability: 'D', credibility: 3, stance: 'support', date: today() },
-      { source: 'A사 공시', origin: 'A사 공시', reliability: 'A', credibility: 2, stance: 'neutral', date: today() }
+      { source: t('경제지 B'), origin: t('익명 관계자'), reliability: 'C', credibility: 3, stance: 'support', date: today() },
+      { source: t('포털 기사 C'), origin: t('익명 관계자'), reliability: 'D', credibility: 3, stance: 'support', date: today() },
+      { source: t('A사 공시'), origin: t('A사 공시'), reliability: 'A', credibility: 2, stance: 'neutral', date: today() }
     ]
   },
   ach: {
-    hypotheses: ['실적 악화 우려', '외국인 대량 매도(수급)', '근거 없는 소문'],
+    hypotheses: [t('실적 악화 우려'), t('외국인 대량 매도(수급)'), t('근거 없는 소문')],
     evidence: [
       { text: t('(예시) 증권사 두 곳이 실적 전망을 낮춤'), credibility: 'H', relevance: 'H', ratings: ['CC', 'N', 'I'] },
       { text: t('(예시) 외국인 순매도가 평소의 3배'), credibility: 'H', relevance: 'M', ratings: ['C', 'CC', 'N'] },
@@ -42,6 +45,7 @@ let S;
 function load() {
   try {
     S = JSON.parse(localStorage.getItem(KEY)) ?? EXAMPLE();
+    if (S.example && S.example !== LANG) S = EXAMPLE();
   } catch {
     S = EXAMPLE();
   }
@@ -182,6 +186,7 @@ export function renderVerify(root) {
   root.addEventListener('input', (e) => {
     const t = e.target;
     const i = Number(t.dataset.i);
+    delete S.example;
     if (t.id === 'v-claim-text') S.claim.text = t.value;
     else if (t.id === 'v-prior') S.claim.prior = t.value;
     else if (t.dataset.c) S.claim.reports[i][t.dataset.c] = t.value;
@@ -198,6 +203,7 @@ export function renderVerify(root) {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const i = Number(b.dataset.i);
+    delete S.example;
     switch (b.dataset.act) {
       case 'add-report':
         S.claim.reports.push({ source: '', origin: '', reliability: 'F', credibility: 6, stance: 'support', date: today() });
@@ -212,7 +218,7 @@ export function renderVerify(root) {
         S.ach.evidence.splice(i, 1);
         break;
       case 'add-hyp':
-        S.ach.hypotheses.push(`가설 ${S.ach.hypotheses.length + 1}`);
+        S.ach.hypotheses.push(t('가설 {0}', S.ach.hypotheses.length + 1));
         S.ach.evidence.forEach((ev) => ev.ratings.push('N'));
         break;
       case 'del-hyp':

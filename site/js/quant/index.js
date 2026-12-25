@@ -15,4 +15,5 @@ export * from './futures.js';
 export * from './downside.js';
 export * from './forecast.js';
 export * from './riskdesk.js';
-export const VERSION = '0.3.0';
+export * from './fairvalue.js';
+export const VERSION = '0.4.0';

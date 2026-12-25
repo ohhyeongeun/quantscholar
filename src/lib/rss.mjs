@@ -91,7 +91,7 @@ export function mergeNews(perFeed, { max = 120 } = {}) {
       const key = normalizeTitle(item.title);
       if (!key || seen.has(key)) continue;
       seen.add(key);
-      all.push({ ...item, source: feed.name, sourceId: feed.id, outlet: feed.outlet ?? feed.name, region: feed.region ?? null });
+      all.push({ ...item, source: feed.name, sourceId: feed.id, outlet: feed.outlet ?? feed.name, region: feed.region ?? null, lang: feed.lang ?? 'ko' });
     }
   }
   all.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));

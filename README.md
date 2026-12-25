@@ -24,6 +24,24 @@
 **세계**
 - 세계은행 세계개발지표(CC BY 4.0)로 200여 나라의 성장률·물가·실업·무역·부채·인구 등 지표를 순위표, 나라 비교 차트, 나라별 요약으로 봅니다. 지표마다 라이선스를 확인해 CC BY 4.0인 것만 씁니다.
 
+**종목 고르기**
+- 한국거래소 전 종목을 등락률·종가·거래대금·시가총액·회전율 조건으로 거르고 CSV로 받습니다. 조건은 브라우저에 기억합니다.
+
+**기업 가치 (SEC EDGAR)**
+- 미국 26개 기업(`config/companies.json`)의 최근 8년 재무제표를 공시에서 바로 받습니다. 숫자를 누르면 원문 공시가 열립니다.
+- 현금흐름할인(FCFF DCF)으로 주당 가치를 구합니다. 모든 가정을 바꿀 수 있고, 민감도 표와 몬테카를로 90%·50% 범위, 주가를 넣으면 필요한 성장률을 거꾸로 푸는 계산이 함께 나옵니다. 미국 주가는 무료로 다시 보여 줄 수 있는 출처가 없어 직접 넣습니다.
+
+**논문 (arXiv q-fin)**
+- 계량금융 8개 분야의 새 논문을 모아 검색합니다.
+- 고전 재현: 블랙–숄즈(1973)부터 위험균형(2010)까지 8편의 핵심 결과를 브라우저에서 바로 다시 계산해 맞는지 보여 줍니다.
+
+**모의투자**
+- 가상 현금 1,000만 원으로 공개 종가에 사고파는 연습입니다. 수수료와 거래세를 빼고, 장부는 브라우저에만 저장합니다. 실제 주문 기능은 없습니다.
+
+**언어와 화면**
+- 한국어·영어·중국어 간체. 주요 회사와 ETF 이름도 옮깁니다. 사전에 없는 종목은 한국어 이름과 코드로 나오고, 뉴스 제목은 번역하지 않고 그 언어로 쓰인 기사를 먼저 보여 줍니다. 질문 다듬기는 영어·중국어 질문도 알아듣습니다.
+- 밝게·어둡게, 등락 색(한국식·미국식), 첫 화면 칸 순서와 표시 여부를 고를 수 있습니다.
+
 **순위·뉴스·일정·관심 종목**
 - 한국·미국 거래량, 거래대금, 상승률, 하락률, 시가총액 순위
 - 언론사 RSS 모음: 제목 검색, 출처·테마 필터, 종목 이름 자동 꼬리표
@@ -67,6 +85,22 @@ import { bsmPrice, bondRisk, efficientFrontier } from './site/js/quant/index.js'
 bsmPrice({ S: 100, K: 100, T: 1, r: 0.03, sigma: 0.2, type: 'call' }); // 9.4134…
 ```
 
+## 다른 프로그램과 잇기
+
+```bash
+npm run api          # http://127.0.0.1:6901 에서 화면, REST API, OpenBB 위젯을 함께 엽니다
+```
+
+| 잇는 곳 | 방법 |
+|---|---|
+| REST API | `/api/v1/…`. 목록은 `/openapi.json` 또는 사이트의 "개발자" 탭 |
+| [OpenBB Workspace](https://pro.openbb.co) | Apps → Connect backend에 `http://127.0.0.1:6901`. 위젯 6개와 앱 하나가 생깁니다 |
+| OpenBB Open Data Platform | 반대로 내 컴퓨터의 `openbb-api` 시세를 읽으려면 개인용 모드의 `openbb` 어댑터 ([docs/personal-mode.md](docs/personal-mode.md)) |
+| MCP를 쓰는 AI 도구 | `node src/mcp.mjs`를 표준 입출력 서버로 등록 |
+| Docker | `docker build -t quantscholar . && docker run --rm -p 127.0.0.1:6901:6901 quantscholar` |
+
+API는 저장소에 든 공개 자료만 내보내고 키나 개인용 시세는 읽지 않습니다. 기본으로 내 컴퓨터에서만 열립니다.
+
 ## 바로 써 보기
 
 Node 22 이상이 필요합니다. 설치할 패키지는 없습니다.
@@ -74,7 +108,7 @@ Node 22 이상이 필요합니다. 설치할 패키지는 없습니다.
 ```bash
 npm run build:demo   # 예시 데이터로 site/data/*.json 만들기 (네트워크 안 씀)
 npm run serve        # http://127.0.0.1:8080
-npm test             # 시험 72개
+npm test             # 시험 153개
 ```
 
 예시 데이터는 이름 뒤에 "(예시)"가 붙은 가짜 종목이고, 화면 위에 예시라는 띠가 뜹니다.
@@ -87,6 +121,8 @@ npm test             # 시험 72개
 | 미국 시장 (국내 상장 미국 지수 ETF, 원화) | [공공데이터포털 금융위원회 증권상품시세정보](https://www.data.go.kr/data/15094806/openapi.do) | 위와 같은 인증키, 활용신청 따로. 공공누리 제1유형(출처표시) |
 | 미국 경제 지표 (기준금리, 국채 금리, 원/달러, 물가, 실업률 등) | [FRED®](https://fred.stlouisfed.org/) (세인트루이스 연준) | 무료 [FRED API 키](https://fred.stlouisfed.org/docs/api/api_key.html). 저작권 표시가 있는 시리즈(S&P 500 등)는 빌드가 자동으로 뺍니다 |
 | 미국 ETF·종목 (선택) | [Twelve Data](https://twelvedata.com) | 무료 요금제는 내부·비표시 용도만 허용해 공개 사이트에는 쓸 수 없습니다. 표시 라이선스가 있을 때만 `TWELVE_DATA_KEY`를 넣으세요. |
+| 미국 기업 재무 | [SEC EDGAR](https://www.sec.gov/edgar/search/) XBRL | 없음. `SEC_USER_AGENT`로 연락처를 밝힐 수 있습니다 |
+| 논문 | [arXiv API](https://info.arxiv.org/help/api/index.html) | 없음. 제목·저자·초록만 저장하고 본문은 링크합니다 |
 | 뉴스 | `config/feeds.json`의 각 언론사 RSS | 없음. 제목·링크·시간만 저장하고 본문은 저장하지 않습니다 |
 
 ```bash
@@ -130,6 +166,8 @@ config/          지수·테마·피드·일정 설정
 src/build.mjs    데이터 모으기 → site/data/*.json
 src/providers/   공공데이터포털(주식·지수·증권상품), FRED(대표 지표·분야별 목록), 세계은행, Twelve Data(선택), 예시 데이터
 src/personal/    개인용 모드 어댑터(Finnhub, 구글 시트, CSV)와 FRED 검색 중계기. 공개 빌드는 쓰지 않음
+src/api/         REST API, OpenAPI, OpenBB 위젯 (npm run api)
+src/mcp.mjs      MCP 서버
 src/tokens.mjs   design-tokens.json → site/tokens.css
 src/lib/         RSS 파서, 순위·시장 폭·심리지수·브리핑 계산
 site/            정적 웹 (index.html, js/app.js, js/lab.js, js/verify.js, js/inquiry-view.js)
@@ -157,5 +195,7 @@ tests/           node:test 시험
 ---
 
 ## English summary
+
+New in 0.4: a stock screener, discounted-cash-flow valuation from SEC EDGAR filings, an arXiv q-fin tracker with live replications of eight classic results, paper trading, a local REST API with OpenAPI, OpenBB Workspace widgets, an MCP server, and a UI that works in Korean, English and Simplified Chinese.
 
 QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr stock, index, ETF/ETN/ELW prices for the whole Korea Exchange; a categorized FRED® catalog of public-domain series; World Bank WDI indicators for 200+ countries under CC BY 4.0; with US markets shown through Korea-listed US index ETFs; publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. A "question refiner" turns vague questions into expert concepts and deeper checks; it is an independent, rule-based reimplementation of ideas from Lauren Tan's pstack `reframe`/`sharpen` skills (MIT) and devninjadev's NinjaAssist/NinjaStudy (no license found, so no text or code was copied). See docs/inquiry.md for sources. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.

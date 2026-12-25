@@ -1,0 +1,1143 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "QuantScholar API",
+  "version": "0.4.0",
+  "description": "공개 데이터와 퀀트 엔진을 표준 모델로 내보내는 로컬 API. 투자 권유가 아닙니다.",
+  "license": {
+   "name": "Apache-2.0",
+   "identifier": "Apache-2.0"
+  }
+ },
+ "servers": [
+  {
+   "url": "http://127.0.0.1:6901"
+  }
+ ],
+ "paths": {
+  "/api/v1/providers": {
+   "get": {
+    "operationId": "list_providers",
+    "tags": [
+     "자료"
+    ],
+    "summary": "데이터 공급자와 이용 조건",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/equity/quote": {
+   "get": {
+    "operationId": "equity_quote",
+    "tags": [
+     "주식"
+    ],
+    "summary": "한국거래소 종목의 하루 종가 시세",
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "query",
+      "required": true,
+      "description": "종목 코드. 쉼표로 여러 개 (예: 005930,000660)",
+      "schema": {
+       "type": "string",
+       "maxLength": 400
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/equity/search": {
+   "get": {
+    "operationId": "equity_search",
+    "tags": [
+     "주식"
+    ],
+    "summary": "이름이나 코드로 종목 찾기",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "description": "찾을 이름이나 코드",
+      "schema": {
+       "type": "string",
+       "maxLength": 80
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/equity/screener": {
+   "get": {
+    "operationId": "equity_screener",
+    "tags": [
+     "주식"
+    ],
+    "summary": "조건에 맞는 한국 종목 거르기",
+    "parameters": [
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "description": "시장",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "KOSPI",
+        "KOSDAQ",
+        "KONEX"
+       ]
+      }
+     },
+     {
+      "name": "price_min",
+      "in": "query",
+      "required": false,
+      "description": "최소 종가(원)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "price_max",
+      "in": "query",
+      "required": false,
+      "description": "최대 종가(원)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "change_min",
+      "in": "query",
+      "required": false,
+      "description": "최소 등락률(%)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "change_max",
+      "in": "query",
+      "required": false,
+      "description": "최대 등락률(%)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "turnover_min",
+      "in": "query",
+      "required": false,
+      "description": "최소 거래대금(원)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "market_cap_min",
+      "in": "query",
+      "required": false,
+      "description": "최소 시가총액(원)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "market_cap_max",
+      "in": "query",
+      "required": false,
+      "description": "최대 시가총액(원)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "정렬 기준: p 종가, r 등락률, v 거래량, t 거래대금, k 시가총액, turn 회전율",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "p",
+        "r",
+        "v",
+        "t",
+        "k",
+        "turn"
+       ],
+       "default": "k"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "description": "정렬 방향",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "desc",
+        "asc"
+       ],
+       "default": "desc"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "minimum": 1,
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/index/quotes": {
+   "get": {
+    "operationId": "index_quotes",
+    "tags": [
+     "시장"
+    ],
+    "summary": "코스피·코스닥 지수와 대표 ETF",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/market/summary": {
+   "get": {
+    "operationId": "market_summary",
+    "tags": [
+     "시장"
+    ],
+    "summary": "오늘의 시장 요약·심리·테마",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/economy/search": {
+   "get": {
+    "operationId": "economy_search",
+    "tags": [
+     "경제"
+    ],
+    "summary": "받아 둔 FRED 경제 지표 찾기",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "찾을 말(영문 제목 또는 시리즈 ID)",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "default": ""
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 30,
+       "minimum": 1,
+       "maximum": 300
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/economy/series": {
+   "get": {
+    "operationId": "economy_series",
+    "tags": [
+     "경제"
+    ],
+    "summary": "FRED 지표 시계열",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "required": true,
+      "description": "시리즈 ID (예: DGS10)",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^[A-Za-z0-9_.]{1,40}$"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최근 몇 개",
+      "schema": {
+       "type": "integer",
+       "default": 500,
+       "minimum": 1,
+       "maximum": 5000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/news": {
+   "get": {
+    "operationId": "news",
+    "tags": [
+     "뉴스"
+    ],
+    "summary": "뉴스 제목과 링크",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "제목에 든 말",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "default": ""
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "description": "기사 언어",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "ko",
+        "en",
+        "zh"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 30,
+       "minimum": 1,
+       "maximum": 200
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/papers": {
+   "get": {
+    "operationId": "research_papers",
+    "tags": [
+     "연구"
+    ],
+    "summary": "arXiv 계량금융 새 논문",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "제목·초록에 든 말",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "default": ""
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "분야 (예: q-fin.RM)",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^q-fin\\.[A-Z]{2}$"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 200
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/replications": {
+   "get": {
+    "operationId": "research_replications",
+    "tags": [
+     "연구"
+    ],
+    "summary": "고전 논문의 성질을 엔진으로 다시 계산해 확인",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/company/list": {
+   "get": {
+    "operationId": "company_list",
+    "tags": [
+     "기업"
+    ],
+    "summary": "미국 기업 재무 비율 비교 (SEC EDGAR)",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/company/financials": {
+   "get": {
+    "operationId": "company_financials",
+    "tags": [
+     "기업"
+    ],
+    "summary": "미국 기업 연간 재무제표 (SEC EDGAR)",
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "query",
+      "required": true,
+      "description": "티커 (예: AAPL)",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^[A-Za-z.]{1,8}$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quant/dcf": {
+   "get": {
+    "operationId": "quant_dcf",
+    "tags": [
+     "계산"
+    ],
+    "summary": "가정을 넣어 주당 적정가치와 범위 계산",
+    "parameters": [
+     {
+      "name": "revenue",
+      "in": "query",
+      "required": true,
+      "description": "최근 연 매출",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "fcf_margin",
+      "in": "query",
+      "required": true,
+      "description": "잉여현금흐름 이익률 (0.2 = 20%)",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "growth",
+      "in": "query",
+      "required": true,
+      "description": "첫해 매출 성장률",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "terminal_growth",
+      "in": "query",
+      "required": false,
+      "description": "영구 성장률",
+      "schema": {
+       "type": "number",
+       "default": 0.025
+      }
+     },
+     {
+      "name": "discount_rate",
+      "in": "query",
+      "required": false,
+      "description": "할인율",
+      "schema": {
+       "type": "number",
+       "default": 0.09
+      }
+     },
+     {
+      "name": "years",
+      "in": "query",
+      "required": false,
+      "description": "예측 기간(년)",
+      "schema": {
+       "type": "integer",
+       "default": 10,
+       "minimum": 1,
+       "maximum": 30
+      }
+     },
+     {
+      "name": "net_debt",
+      "in": "query",
+      "required": false,
+      "description": "순부채(부채 − 현금)",
+      "schema": {
+       "type": "number",
+       "default": 0
+      }
+     },
+     {
+      "name": "shares",
+      "in": "query",
+      "required": true,
+      "description": "주식 수",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "price",
+      "in": "query",
+      "required": false,
+      "description": "지금 주가. 넣으면 역산 성장률도 계산",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quant/option": {
+   "get": {
+    "operationId": "quant_option",
+    "tags": [
+     "계산"
+    ],
+    "summary": "블랙–숄즈–머튼 옵션 가격과 그릭스",
+    "parameters": [
+     {
+      "name": "spot",
+      "in": "query",
+      "required": true,
+      "description": "기초자산 가격",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     {
+      "name": "strike",
+      "in": "query",
+      "required": true,
+      "description": "행사가",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     {
+      "name": "years",
+      "in": "query",
+      "required": true,
+      "description": "만기(년)",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     {
+      "name": "rate",
+      "in": "query",
+      "required": false,
+      "description": "무위험 금리",
+      "schema": {
+       "type": "number",
+       "default": 0.03
+      }
+     },
+     {
+      "name": "dividend",
+      "in": "query",
+      "required": false,
+      "description": "배당률",
+      "schema": {
+       "type": "number",
+       "default": 0
+      }
+     },
+     {
+      "name": "volatility",
+      "in": "query",
+      "required": true,
+      "description": "변동성",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "종류",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "call",
+        "put"
+       ],
+       "default": "call"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quant/risk": {
+   "get": {
+    "operationId": "quant_risk",
+    "tags": [
+     "계산"
+    ],
+    "summary": "보유 종목의 VaR·베타·위험 기여도 (시가총액 상위 60종목)",
+    "parameters": [
+     {
+      "name": "holdings",
+      "in": "query",
+      "required": true,
+      "description": "종목코드:비중을 쉼표로 (예: 005930:60,000660:40)",
+      "schema": {
+       "type": "string",
+       "maxLength": 600,
+       "pattern": "^[0-9A-Za-z]+:[0-9.]+(,[0-9A-Za-z]+:[0-9.]+)*$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "error"
+    ]
+   }
+  }
+ }
+}

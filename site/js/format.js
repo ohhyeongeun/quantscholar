@@ -104,11 +104,12 @@ export function searchStocks(list, query, limit = 10) {
   for (const s of list) {
     const name = s.n.toLowerCase();
     const code = s.c.toLowerCase();
+    const alias = s.e?.toLowerCase() ?? ''; // 영어 이름
     let score = -1;
     if (code === q) score = 0;
-    else if (name.startsWith(q)) score = 1;
+    else if (name.startsWith(q) || alias.startsWith(q)) score = 1;
     else if (code.startsWith(q)) score = 2;
-    else if (name.includes(q)) score = 3;
+    else if (name.includes(q) || alias.includes(q)) score = 3;
     if (score >= 0) scored.push([score, s]);
   }
   scored.sort((a, b) => a[0] - b[0] || (b[1].k ?? 0) - (a[1].k ?? 0));

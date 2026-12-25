@@ -22,20 +22,21 @@ export function tokensToCss(t) {
   const decl = (obj, prefix) => Object.entries(obj).map(([k, v]) => `  --${prefix}-${k}: ${v};`);
   const lines = [];
   for (const [group, prefix] of GROUPS) lines.push(...decl(t[group] ?? {}, prefix));
-  const colors = (mode) => Object.entries(t.color[mode]).map(([k, v]) => `  --${k}: ${v};`);
+  const list = (obj) => Object.entries(obj).map(([k, v]) => `  --${k}: ${v};`);
+  const colors = (mode) => [...list(t.color[mode]), `  color-scheme: ${mode};`];
+  // 어두운 화면: 시스템 설정을 따르되, 사용자가 고르면(data-theme) 그것을 먼저 씁니다.
+  const both = (light, dark, attr = '') => [
+    `:root${attr} {`, ...light, '}',
+    '@media (prefers-color-scheme: dark) {', `  :root${attr}:not([data-theme="light"]) {`, ...dark.map((l) => '  ' + l), '  }', '}',
+    `:root${attr}[data-theme="dark"] {`, ...dark, '}'
+  ];
   return [
     '/* 자동 생성 파일입니다. design-tokens.json을 고치고 `npm run tokens`를 실행하세요. */',
     '/* 화면 너비 기준(미디어 쿼리에는 변수를 쓸 수 없어 숫자로 씁니다): ' +
       Object.entries(t.breakpoint).map(([k, v]) => `${k} ${v}`).join(', ') + ' */',
-    ':root {',
-    ...lines,
-    ...colors('light'),
-    '}',
-    '@media (prefers-color-scheme: dark) {',
-    '  :root {',
-    ...colors('dark').map((l) => '  ' + l),
-    '  }',
-    '}',
+    ...both([...lines, ...colors('light')], colors('dark')),
+    '/* 등락 색을 미국식(오름 초록, 내림 빨강)으로 골랐을 때 */',
+    ...both(list(t['updown-us'].light), list(t['updown-us'].dark), '[data-updown="us"]'),
     ''
   ].join('\n');
 }

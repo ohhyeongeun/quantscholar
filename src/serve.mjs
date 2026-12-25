@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createFredProxy, isLocalHost } from './personal/fred-proxy.mjs';
 
 export const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
+export const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 /** 요청 주소 → site/ 안의 파일 경로. 밖으로 나가거나 주소가 깨졌으면 null */
 export function resolveRequest(url, root = SITE) {

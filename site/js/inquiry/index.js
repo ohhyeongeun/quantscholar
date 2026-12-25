@@ -9,9 +9,11 @@
 // 원본처럼 웹에서 용어를 찾아 확인하지 못합니다. 그래서 모든 결과를 "확인됨"과 "확인할 것"으로 나눠 보여 줍니다.
 
 import { CONCEPTS, FAMILIES, NEIGHBORS } from './concepts.js';
+import { withCues } from './cues.js';
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
-const has = (q, re) => new RegExp(re, 'i').test(q);
+// 'od'나 'per'처럼 영문자로만 된 단서는 낱말 하나로 떨어질 때만 셉니다(good, properly 속의 글자는 아님).
+const has = (q, re) => new RegExp(/^[a-z]+$/.test(re) ? `\\b${re}\\b` : re, 'i').test(q);
 
 // ── 질문의 종류 ──
 const LOOKUP = ['(주가|시세|종가|환율|금리)\\s*(얼마|알려|조회)', '얼마(야|임|예요|인가|지)?\\??$', '현재\\s*(가|가격)', '몇\\s*(시|일|원)'];
@@ -24,7 +26,7 @@ const RESEARCH = ['연구', '논문', '가설', '자료', '데이터', '표본',
 // 질문 안에 이미 정해 둔 것: 다시 검토하지 않습니다.
 const SPEC = {
   period: '(\\d+\\s*(년|개월|달|주|일)|20\\d\\d|19\\d\\d|최근\\s*\\d+)',
-  metric: '(mdd|최대\\s*낙폭|샤프|소르티노|var|cvar|베타|변동성|상관|수익률|per|pbr|roe)',
+  metric: '(mdd|최대\\s*낙폭|샤프|소르티노|\\bc?var\\b|베타|변동성|상관|수익률|\\b(per|pbr|roe)\\b)',
   method: '(이동평균|이평|모멘텀|사건 연구|회귀|garch|워크포워드|몬테카를로|dcf)',
   benchmark: '(코스피|코스닥|s&p|나스닥|kospi|kosdaq|nasdaq|벤치마크)',
   cost: '(수수료|거래비용|세금|슬리피지)'
@@ -32,13 +34,13 @@ const SPEC = {
 
 /** 질문에서 이미 정해진 부분 */
 export function specifiedParts(question) {
-  const q = norm(question);
+  const q = withCues(norm(question));
   return Object.fromEntries(Object.entries(SPEC).map(([k, re]) => [k, has(q, re)]));
 }
 
 /** 질문이 가리킬 수 있는 문제 묶음과 점수 */
 export function matchFamilies(question) {
-  const q = norm(question);
+  const q = withCues(norm(question));
   return Object.entries(FAMILIES)
     .map(([id, f]) => ({ id, name: f.name, sign: f.sign, score: f.signals.filter((s) => has(q, s)).length }))
     .filter((f) => f.score > 0)
@@ -53,12 +55,12 @@ export function matchFamilies(question) {
  * force = { reframe: true/false, sharpen: true/false }로 직접 부를 수 있습니다.
  */
 export function route(question, force = {}) {
-  const q = norm(question);
+  const q = withCues(norm(question));
   const families = matchFamilies(q);
   const spec = specifiedParts(q);
   const specCount = Object.values(spec).filter(Boolean).length;
   const isLookup = LOOKUP.some((p) => has(q, p));
-  const isDefinition = DEFINITION.some((p) => has(q, p)) && q.length < 30;
+  const isDefinition = DEFINITION.some((p) => has(q, p)) && norm(question).length < 30;
   const isCalc = CALC.some((p) => has(q, p)) && specCount >= 2;
   const vague = VAGUE.some((p) => has(q, p));
   const analysis = ANALYSIS.some((p) => has(q, p));
@@ -100,7 +102,7 @@ export function reframe(question, { maxTerms = 10 } = {}) {
   const fams = matchFamilies(question);
   const top = fams.slice(0, 3);
   const famIds = new Set(top.map((f) => f.id));
-  const q = norm(question);
+  const q = withCues(norm(question));
   const terms = CONCEPTS.filter((c) => famIds.has(c.family))
     .map((c) => {
       const named = [c.ko, c.en].some((t) => q.includes(norm(t)));

@@ -11,7 +11,9 @@ export const MODELS = {
   'abroad.quote': '나라별 증시(국내 상장 해외 지수 ETF)',
   'economy.series': '경제 지표 시계열',
   'world.indicator': '나라별 연간 지표',
-  'news.headline': '뉴스 제목·링크'
+  'news.headline': '뉴스 제목·링크',
+  'company.financials': '기업 연간 재무제표',
+  'research.paper': '논문 제목·초록'
 };
 
 // use: public = 공개 사이트에 씀, personal = 내 컴퓨터(개인용 모드)에서만, off = 넣지 않음
@@ -22,6 +24,10 @@ export const PROVIDERS = [
   { id: 'fred', name: 'FRED®, Federal Reserve Bank of St. Louis', models: ['economy.series'], use: 'public', credential: 'FRED_API_KEY', license: '저작권 표시 없는 시리즈만(원자료 기관 표시)', url: 'https://fred.stlouisfed.org/docs/api/terms_of_use.html' },
   { id: 'worldbank', name: 'The World Bank: World Development Indicators', models: ['world.indicator'], use: 'public', credential: null, license: 'CC BY 4.0', url: 'https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets' },
   { id: 'rss', name: '각 언론사 RSS', models: ['news.headline'], use: 'public', credential: null, license: '제목과 링크만 저장', url: null },
+  { id: 'centralbanks', name: '중앙은행·감독기관 보도자료 (Fed, ECB, BIS, SEC, HKMA)', models: ['news.headline'], use: 'public', credential: null, license: '제목과 링크만 저장', url: null },
+  { id: 'sec', name: 'SEC EDGAR (U.S. Securities and Exchange Commission)', models: ['company.financials'], use: 'public', credential: null, license: '미국 정부 공개 자료', url: 'https://www.sec.gov/os/accessing-edgar-data' },
+  { id: 'arxiv', name: 'arXiv', models: ['research.paper'], use: 'public', credential: null, license: '메타데이터 CC0, 본문은 링크만', url: 'https://info.arxiv.org/help/api/tou.html' },
+  { id: 'openbb', name: 'OpenBB Open Data Platform (내 컴퓨터의 openbb-api)', models: ['equity.quote'], use: 'personal', credential: null, license: '연결한 공급자의 약관을 따름', url: 'https://github.com/OpenBB-finance/OpenBB' },
   { id: 'finnhub', name: 'Finnhub', models: ['equity.quote'], use: 'personal', credential: '개인 키', license: '무료 요금제는 개인 용도만, 재배포 금지', url: 'https://finnhub.io/terms-of-service' },
   { id: 'jquants', name: 'J-Quants (일본거래소그룹)', models: ['equity.quote'], use: 'personal', credential: '개인 키', license: '데이터 공개·배포·공유 금지, 자기 키로 자기 컴퓨터에서만', url: 'https://jpx-jquants.com/ja/help/usage' },
   { id: 'gsheet', name: '내 구글 시트(GOOGLEFINANCE)', models: ['equity.quote'], use: 'personal', credential: '구글 API 키', license: '현재값만, 개인 열람', url: null },

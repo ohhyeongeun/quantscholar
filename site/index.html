@@ -7,6 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>QuantScholar · 공개 데이터 증시 대시보드와 퀀트 연구실</title>
   <meta name="description" content="공개 데이터로 만든 한국·미국 증시 대시보드, 한국거래소 전 종목, FRED 경제 지표, 세계 각국 지표, 교차 보도 확인 뉴스, 퀀트 연구실, 정보 사실 검증 도구" />
+  <script src="js/boot.js"></script>
+  <link rel="stylesheet" href="fonts/pretendard/pretendard.css" />
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -14,7 +16,6 @@
   <a class="skip" href="#main">본문 바로가기</a>
   <header class="top">
     <div class="brand">
-      <span class="logo" aria-hidden="true">◧</span>
       <strong>QuantScholar</strong>
       <span class="asof" id="asof"></span>
     </div>
@@ -25,29 +26,48 @@
     <div class="top-actions">
       <select id="lang" class="lang" aria-label="언어 / Language / 语言" data-noi18n></select>
       <button id="open-palette" class="palette-btn" type="button" title="명령창 (Ctrl+K 또는 /)" aria-label="명령창 열기 (Ctrl+K)">명령창 <kbd>Ctrl K</kbd></button>
+      <details id="prefs" class="prefs"><summary>화면 설정</summary><div class="prefs-panel">
+        <label class="fld"><span>밝기</span><select id="pref-theme"><option value="system">시스템 설정 따르기</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label>
+        <label class="fld"><span>등락 색</span><select id="pref-updown"><option value="kr">오름 빨강, 내림 파랑</option><option value="us">오름 초록, 내림 빨강</option></select></label>
+      </div></details>
     </div>
   </header>
+  <div class="shell">
   <nav class="tabs" role="tablist" aria-label="화면 고르기">
-    <button role="tab" data-view="home" aria-selected="true">시장 한눈에</button>
-    <button role="tab" data-view="krx">한국거래소</button>
-    <button role="tab" data-view="fred">경제 지표</button>
-    <button role="tab" data-view="world">세계</button>
-    <button role="tab" data-view="rank">순위</button>
-    <button role="tab" data-view="news">뉴스</button>
-    <button role="tab" data-view="calendar">일정</button>
-    <button role="tab" data-view="watch">관심 종목</button>
-    <button role="tab" data-view="risk">위험</button>
-    <button role="tab" data-view="lab">연구실</button>
-    <button role="tab" data-view="verify">검증실</button>
-    <button role="tab" data-view="inquiry">질문 다듬기</button>
-    <button role="tab" data-view="sources">데이터 출처</button>
+    <span class="tab-group" role="presentation">시장</span>
+    <button role="tab" data-view="home" aria-selected="true"><span>시장 한눈에</span><i aria-hidden="true">MKT</i></button>
+    <button role="tab" data-view="krx" aria-selected="false"><span>한국거래소</span><i aria-hidden="true">KRX</i></button>
+    <button role="tab" data-view="screener" aria-selected="false"><span>종목 고르기</span><i aria-hidden="true">SCR</i></button>
+    <button role="tab" data-view="rank" aria-selected="false"><span>순위</span><i aria-hidden="true">RNK</i></button>
+    <button role="tab" data-view="fred" aria-selected="false"><span>경제 지표</span><i aria-hidden="true">ECO</i></button>
+    <button role="tab" data-view="world" aria-selected="false"><span>세계</span><i aria-hidden="true">WLD</i></button>
+    <span class="tab-group" role="presentation">소식</span>
+    <button role="tab" data-view="news" aria-selected="false"><span>뉴스</span><i aria-hidden="true">NWS</i></button>
+    <button role="tab" data-view="calendar" aria-selected="false"><span>일정</span><i aria-hidden="true">CAL</i></button>
+    <button role="tab" data-view="papers" aria-selected="false"><span>논문</span><i aria-hidden="true">PPR</i></button>
+    <span class="tab-group" role="presentation">분석</span>
+    <button role="tab" data-view="company" aria-selected="false"><span>기업 가치</span><i aria-hidden="true">VAL</i></button>
+    <button role="tab" data-view="risk" aria-selected="false"><span>위험</span><i aria-hidden="true">RSK</i></button>
+    <button role="tab" data-view="lab" aria-selected="false"><span>연구실</span><i aria-hidden="true">LAB</i></button>
+    <span class="tab-group" role="presentation">검증</span>
+    <button role="tab" data-view="verify" aria-selected="false"><span>검증실</span><i aria-hidden="true">VRF</i></button>
+    <button role="tab" data-view="inquiry" aria-selected="false"><span>질문 다듬기</span><i aria-hidden="true">ASK</i></button>
+    <span class="tab-group" role="presentation">내 것</span>
+    <button role="tab" data-view="watch" aria-selected="false"><span>관심 종목</span><i aria-hidden="true">WCH</i></button>
+    <button role="tab" data-view="sim" aria-selected="false"><span>모의투자</span><i aria-hidden="true">SIM</i></button>
+    <span class="tab-group" role="presentation">안내</span>
+    <button role="tab" data-view="sources" aria-selected="false"><span>데이터 출처</span><i aria-hidden="true">SRC</i></button>
+    <button role="tab" data-view="dev" aria-selected="false"><span>개발자</span><i aria-hidden="true">DEV</i></button>
   </nav>
+  <div class="page">
   <div id="demo-banner" class="banner" hidden></div>
 
   <main id="main">
     <section id="view-home" class="view">
       <div id="strip" class="strip" aria-label="지수와 대표 ETF"></div>
-      <div class="grid">
+      <div class="home-bar"><button type="button" class="mini" id="layout-edit" aria-expanded="false" aria-controls="layout-panel">첫 화면 편집</button></div>
+      <article class="card" id="layout-panel" hidden></article>
+      <div class="grid" id="home-grid">
         <article class="card wide personal" id="personal" hidden></article>
         <article class="card wide" id="brief"></article>
         <article class="card" id="sentiment"></article>
@@ -80,10 +100,11 @@
     </section>
 
     <section id="view-news" class="view" hidden>
-      <div class="view-head"><h1>뉴스</h1><p class="hint">언론사 RSS의 제목과 링크만 모았습니다. 여러 매체가 함께 전한 소식에는 표시가 붙습니다.</p></div>
+      <div class="view-head"><h1>뉴스</h1><p class="hint">언론사와 중앙은행 RSS의 제목과 링크만 모았습니다. 여러 매체가 함께 전한 소식에는 표시가 붙습니다.</p></div>
       <div class="toolbar">
         <input id="news-q" type="search" placeholder="뉴스 제목 검색" aria-label="뉴스 제목 검색" />
         <select id="news-source" aria-label="출처"></select>
+        <select id="news-lang" aria-label="기사 언어"><option value="">모든 언어</option><option value="ko">한국어 기사</option><option value="en">영어 기사</option><option value="zh">중국어 기사</option></select>
         <select id="news-theme" aria-label="테마"></select>
         <label class="chk"><input id="news-multi" type="checkbox" /> 여러 매체가 전한 것만</label>
       </div>
@@ -102,6 +123,16 @@
 
     <section id="view-risk" class="view" hidden></section>
 
+    <section id="view-screener" class="view" hidden></section>
+
+    <section id="view-company" class="view" hidden></section>
+
+    <section id="view-papers" class="view" hidden></section>
+
+    <section id="view-sim" class="view" hidden></section>
+
+    <section id="view-dev" class="view" hidden></section>
+
     <section id="view-lab" class="view" hidden></section>
 
     <section id="view-verify" class="view" hidden></section>
@@ -116,6 +147,8 @@
     <p id="sources"></p>
     <p id="notices" class="hint"></p>
   </footer>
+  </div>
+  </div>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

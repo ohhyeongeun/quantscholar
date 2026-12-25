@@ -1,0 +1,32 @@
+{
+  "_설명": "기업 분석 화면에 넣을 미국 상장사. 재무 자료는 SEC EDGAR XBRL(미국 정부 공개 자료)에서 받습니다. 은행·보험은 현금흐름 할인이 맞지 않아 뺐습니다. cik는 SEC 회사 번호입니다.",
+  "years": 8,
+  "companies": [
+    { "ticker": "AAPL", "cik": 320193 },
+    { "ticker": "MSFT", "cik": 789019 },
+    { "ticker": "NVDA", "cik": 1045810 },
+    { "ticker": "GOOGL", "cik": 1652044 },
+    { "ticker": "AMZN", "cik": 1018724 },
+    { "ticker": "META", "cik": 1326801 },
+    { "ticker": "AVGO", "cik": 1730168 },
+    { "ticker": "TSLA", "cik": 1318605 },
+    { "ticker": "ORCL", "cik": 1341439 },
+    { "ticker": "AMD", "cik": 2488 },
+    { "ticker": "MU", "cik": 723125 },
+    { "ticker": "QCOM", "cik": 804328 },
+    { "ticker": "INTC", "cik": 50863 },
+    { "ticker": "NFLX", "cik": 1065280 },
+    { "ticker": "COST", "cik": 909832 },
+    { "ticker": "WMT", "cik": 104169 },
+    { "ticker": "HD", "cik": 354950 },
+    { "ticker": "KO", "cik": 21344 },
+    { "ticker": "PEP", "cik": 77476 },
+    { "ticker": "PG", "cik": 80424 },
+    { "ticker": "JNJ", "cik": 200406 },
+    { "ticker": "LLY", "cik": 59478 },
+    { "ticker": "MRK", "cik": 310158 },
+    { "ticker": "XOM", "cik": 34088 },
+    { "ticker": "CVX", "cik": 93410 },
+    { "ticker": "CAT", "cik": 18230 }
+  ]
+}

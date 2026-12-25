@@ -2,15 +2,16 @@
 // node scripts/i18n-extract.mjs > /tmp/keys.json
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const HANGUL = /[\uac00-\ud7a3]/;
-const root = new URL('../site/', import.meta.url).pathname;
-const repo = new URL('../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../site/', import.meta.url));
+const repo = fileURLToPath(new URL('../', import.meta.url));
 
 function walk(dir, out = []) {
   for (const f of readdirSync(dir)) {
     const p = join(dir, f);
-    if (statSync(p).isDirectory()) { if (f !== 'data' && f !== 'i18n') walk(p, out); }
+    if (statSync(p).isDirectory()) { if (f !== 'data' && f !== 'i18n' && f !== 'api') walk(p, out); }
     else if (/\.(js|mjs|html)$/.test(f)) out.push(p);
   }
   return out;
@@ -127,7 +128,7 @@ for (const f of walk(root)) {
 }
 
 // 데이터를 만드는 src/와 화면 이름표가 든 config/도 봅니다.
-const SRC_SKIP = /(personal|serve|tokens|twelvedata|demo)/; // 화면에 안 나오는 로그·개인 모드
+const SRC_SKIP = /(personal|serve|tokens|twelvedata|demo|mcp)\b[^/\\]*$|[/\\]personal[/\\]/; // 화면에 안 나오는 로그·개인 모드
 for (const f of walk(join(repo, 'src')).filter((p) => !SRC_SKIP.test(p))) {
   for (const lit of scanJs(readFileSync(f, 'utf8'))) {
     if (!lit.parts.some((p) => typeof p === 'string' && HANGUL.test(p))) continue;
