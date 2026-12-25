@@ -16,7 +16,7 @@ export function sourcesHtml(reg) {
     if (!rows.length) return '';
     return `<article class="card"><h2>${h(title)} <small>${rows.length}곳</small></h2><div class="table-wrap"><table class="data"><thead><tr><th>출처</th><th>채우는 자료</th><th class="hide-sm">키</th><th>조건</th></tr></thead><tbody>${rows
       .map(
-        (p) => `<tr><td class="wrap">${safe(p.url) ? `<a href="${h(safe(p.url))}" target="_blank" rel="noopener">${h(p.name)}</a>` : h(p.name)}</td>
+        (p) => `<tr><td class="wrap">${safe(p.url) ? `<a href="${h(safe(p.url))}" target="_blank" rel="noopener noreferrer">${h(p.name)}</a>` : h(p.name)}</td>
         <td class="wrap"><small>${p.models.length ? p.models.map((m) => h(model(m))).join(', ') : '—'}</small></td>
         <td class="hide-sm"><small>${p.needsKey ? '필요' : '없음'}</small></td>
         <td class="wrap"><small>${h(p.license)}</small></td></tr>`
