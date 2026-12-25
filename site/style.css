@@ -426,9 +426,9 @@ th.num .th-sort { text-align: right; }
   .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-100) var(--space-150); padding: var(--space-100) var(--space-150); }
   .brand { min-width: 0; }
   .asof { flex-basis: 100%; font-size: var(--fs-xs); }
-  .palette-btn { align-self: start; }
-  .search { grid-column: 1 / -1; }
-  #strip { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: var(--space-100); margin: 0 calc(-1 * var(--space-150)) var(--space-200); padding: 0 var(--space-150) var(--space-050); scrollbar-width: none; }
+  .palette-btn { grid-column: 2; grid-row: 1; align-self: start; }
+  .search { grid-column: 1 / -1; grid-row: 2; }
+  #strip { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-150); gap: var(--space-100); margin: 0 calc(-1 * var(--space-150)) var(--space-200); padding: 0 var(--space-150) var(--space-050); scrollbar-width: none; }
   #strip::-webkit-scrollbar { display: none; }
   #strip .tick { flex: 0 0 44%; scroll-snap-align: start; }
   .rk-row { grid-template-columns: minmax(0, 1fr) 5.5rem auto; }
