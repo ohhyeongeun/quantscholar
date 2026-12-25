@@ -42,3 +42,16 @@ test('공공데이터포털 Encoding 키와 Decoding 키를 같은 값으로 맞
   assert.equal(normalizeServiceKey('ab%2Bcd%2Fef%3D%3D'), 'ab+cd/ef==');
   assert.equal(normalizeServiceKey(' ab+cd/ef== '), 'ab+cd/ef==');
 });
+
+test('공공데이터포털 주소가 없으면 다음 후보로 넘어간다', async () => {
+  const { fetchIndexHistory } = await import('../src/providers/datagokr.mjs');
+  const seen = [];
+  const fetchImpl = async (url) => {
+    seen.push(url.split('?')[0]);
+    if (url.includes('/a/')) return { ok: false, status: 400, text: async () => '{"errMsg":"NO_OPENAPI_SERVICE_ERROR"}' };
+    return { ok: true, status: 200, text: async () => JSON.stringify({ response: { header: { resultCode: '00' }, body: { totalCount: 1, items: { item: { idxNm: '코스피', basDt: '20261224', clpr: '2500', vs: '1', fltRt: '0.04' } } } } }) };
+  };
+  const rows = await fetchIndexHistory({ serviceKey: 'k', config: { indexEndpoints: ['https://x.test/a/op', 'https://x.test/b/op'] }, name: '코스피', fetchImpl, today: new Date('2026-12-25T00:00:00Z') });
+  assert.equal(rows.length, 1);
+  assert.deepEqual(seen, ['https://x.test/a/op', 'https://x.test/b/op']);
+});

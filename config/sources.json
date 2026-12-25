@@ -1,11 +1,25 @@
 {
   "_설명": "데이터 출처 주소. 공공데이터포털 주소가 바뀌면 여기만 고치면 됩니다.",
   "datagokr": {
-    "stockEndpoint": "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo",
-    "indexEndpoint": "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getStockMarketIndex",
-    "indices": ["코스피", "코스닥", "코스피 200"],
+    "indices": [
+      "코스피",
+      "코스닥",
+      "코스피 200"
+    ],
     "historyDays": 90,
-    "lookbackDays": 10
+    "lookbackDays": 10,
+    "stockEndpoints": [
+      "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3",
+      "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo",
+      "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2",
+      "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService/getStockPriceInfo"
+    ],
+    "indexEndpoints": [
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getStockMarketIndex_V3",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getStockMarketIndex",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getStockMarketIndex_V2",
+      "https://apis.data.go.kr/1160100/GetMarketIndexInfoService/getStockMarketIndex"
+    ]
   },
   "twelvedata": {
     "endpoint": "https://api.twelvedata.com/time_series",

@@ -80,7 +80,7 @@ npm test             # 시험 72개
 DATA_GO_KR_KEY=… TWELVE_DATA_KEY=… npm run build
 ```
 
-키가 없거나 요청이 실패한 부분만 예시 데이터로 채우고, 나머지는 실제 데이터를 씁니다. 공공데이터포털 API는 서비스 버전이 바뀌면 주소가 달라질 수 있으니, 활용신청 화면의 요청 주소와 `config/sources.json`의 `stockEndpoint`·`indexEndpoint`가 같은지 확인하세요.
+키가 없거나 요청이 실패한 부분만 예시 데이터로 채우고, 나머지는 실제 데이터를 씁니다. 공공데이터포털 API는 서비스 버전이 바뀌면 주소가 달라질 수 있으니, 활용신청 화면의 요청 주소와 `config/sources.json`의 `stockEndpoints`·`indexEndpoints` 후보 목록에 들어 있는지 확인하세요. 목록의 주소를 앞에서부터 시험해 "서비스 없음"이 아닌 첫 주소를 씁니다.
 
 ### GitHub Actions로 자동 갱신
 

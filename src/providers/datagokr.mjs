@@ -83,6 +83,31 @@ function buildUrl(endpoint, params) {
   return u.toString();
 }
 
+// 포털이 서비스 판(V2, V3)과 기능 이름(getStockPriceInfo, getStockPriceInfo_V3)을 바꿔 왔습니다.
+// 후보 주소를 차례로 시험해 "서비스가 없음"(NO_OPENAPI_SERVICE_ERROR)이 아닌 첫 주소를 씁니다.
+const chosen = new Map();
+export function endpointCandidates(config, kind) {
+  const list = config[`${kind}Endpoints`] ?? [];
+  const one = config[`${kind}Endpoint`];
+  return [...new Set([...(one ? [one] : []), ...list])];
+}
+async function getWithFallback(fetchImpl, kind, config, params) {
+  const key = `${kind}|${endpointCandidates(config, kind).join(',')}`;
+  const cands = chosen.has(key) ? [chosen.get(key)] : endpointCandidates(config, kind);
+  let lastErr;
+  for (const ep of cands) {
+    try {
+      const json = await getJson(fetchImpl, buildUrl(ep, params));
+      chosen.set(key, ep);
+      return json;
+    } catch (err) {
+      lastErr = err;
+      if (!/NO_OPENAPI_SERVICE|HTTP 404/.test(err.message)) throw err;
+    }
+  }
+  throw lastErr ?? new Error('공공데이터포털 주소 후보가 없습니다');
+}
+
 // 가장 최근 영업일의 전 종목 시세를 가져옵니다. 오늘부터 하루씩 거슬러 올라가며 찾습니다.
 export async function fetchLatestStocks({ serviceKey, config, fetchImpl = fetch, today = new Date() }) {
   const lookback = config.lookbackDays ?? 10;
@@ -91,14 +116,14 @@ export async function fetchLatestStocks({ serviceKey, config, fetchImpl = fetch,
     const all = [];
     let page = 1;
     for (;;) {
-      const url = buildUrl(config.stockEndpoint, {
+      const json = await getWithFallback(fetchImpl, 'stock', config, {
         serviceKey: normalizeServiceKey(serviceKey),
         resultType: 'json',
         numOfRows: 1000,
         pageNo: page,
         basDt: ymd(d)
       });
-      const { items, totalCount } = extractItems(await getJson(fetchImpl, url));
+      const { items, totalCount } = extractItems(json);
       all.push(...items);
       if (items.length === 0 || all.length >= totalCount) break;
       page += 1;
@@ -112,7 +137,7 @@ export async function fetchLatestStocks({ serviceKey, config, fetchImpl = fetch,
 // 지수 하나의 최근 기록 (오래된 것 → 최근 순)
 export async function fetchIndexHistory({ serviceKey, config, name, fetchImpl = fetch, today = new Date() }) {
   const begin = new Date(today.getTime() - (config.historyDays ?? 90) * 86400000);
-  const url = buildUrl(config.indexEndpoint, {
+  const json = await getWithFallback(fetchImpl, 'index', config, {
     serviceKey: normalizeServiceKey(serviceKey),
     resultType: 'json',
     numOfRows: 500,
@@ -121,7 +146,7 @@ export async function fetchIndexHistory({ serviceKey, config, name, fetchImpl = 
     beginBasDt: ymd(begin),
     endBasDt: ymd(new Date(today.getTime() + 86400000))
   });
-  const { items } = extractItems(await getJson(fetchImpl, url));
+  const { items } = extractItems(json);
   return items
     .map(normalizeIndex)
     .filter((r) => r.name === name && r.close != null)
