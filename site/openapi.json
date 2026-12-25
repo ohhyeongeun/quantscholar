@@ -1072,6 +1072,590 @@
     }
    }
   },
+  "/api/v1/fixedincome/curve": {
+   "get": {
+    "operationId": "government_yield_curve",
+    "tags": [
+     "채권"
+    ],
+    "summary": "나라별 국채 수익률 곡선 (미국·일본·독일·노르웨이)",
+    "parameters": [
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "나라",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "US",
+        "JP",
+        "DE",
+        "NO"
+       ],
+       "default": "US"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fixedincome/treasuries": {
+   "get": {
+    "operationId": "us_treasuries",
+    "tags": [
+     "채권"
+    ],
+    "summary": "미국 국채 종목 목록과 오늘 곡선으로 계산한 이론 가격",
+    "parameters": [
+     {
+      "name": "maturity_from",
+      "in": "query",
+      "required": false,
+      "description": "만기 시작일 (예: 2030-01-01)",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     {
+      "name": "maturity_to",
+      "in": "query",
+      "required": false,
+      "description": "만기 끝일",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "minimum": 1,
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/equity/taiwan": {
+   "get": {
+    "operationId": "taiwan_equities",
+    "tags": [
+     "주식"
+    ],
+    "summary": "대만 상장·장외 보통주 하루 시세",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "이름이나 코드",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "default": ""
+      }
+     },
+     {
+      "name": "exchange",
+      "in": "query",
+      "required": false,
+      "description": "거래소",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "TWSE",
+        "TPEx"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "최대 개수",
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "minimum": 1,
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/derivatives/futures": {
+   "get": {
+    "operationId": "futures_curve",
+    "tags": [
+     "파생"
+    ],
+    "summary": "대만 지수선물의 만기별 결제가",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/derivatives/chain": {
+   "get": {
+    "operationId": "options_chain",
+    "tags": [
+     "파생"
+    ],
+    "summary": "대만 지수옵션 결제가와 내재변동성·델타",
+    "parameters": [
+     {
+      "name": "contract",
+      "in": "query",
+      "required": false,
+      "description": "만기 (예: 202701). 비우면 20일 넘게 남은 가장 가까운 만기",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "pattern": "^\\d{6}\\w{0,2}$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/derivatives/price": {
+   "get": {
+    "operationId": "price_derivative",
+    "tags": [
+     "계산"
+    ],
+    "summary": "열 가지 모형으로 옵션 가격과 그릭스 계산",
+    "parameters": [
+     {
+      "name": "model",
+      "in": "query",
+      "required": false,
+      "description": "모형",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "bsm",
+        "american",
+        "black76",
+        "fx",
+        "bachelier",
+        "digital",
+        "barrier",
+        "asian",
+        "merton",
+        "heston"
+       ],
+       "default": "bsm"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "종류",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "call",
+        "put"
+       ],
+       "default": "call"
+      }
+     },
+     {
+      "name": "spot",
+      "in": "query",
+      "required": true,
+      "description": "기초자산 가격 (black76은 선물가격)",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     {
+      "name": "strike",
+      "in": "query",
+      "required": true,
+      "description": "행사가",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     {
+      "name": "years",
+      "in": "query",
+      "required": true,
+      "description": "만기(년)",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "maximum": 50
+      }
+     },
+     {
+      "name": "rate",
+      "in": "query",
+      "required": false,
+      "description": "무위험 금리",
+      "schema": {
+       "type": "number",
+       "default": 0.03
+      }
+     },
+     {
+      "name": "dividend",
+      "in": "query",
+      "required": false,
+      "description": "배당률 또는 외국 금리",
+      "schema": {
+       "type": "number",
+       "default": 0
+      }
+     },
+     {
+      "name": "volatility",
+      "in": "query",
+      "required": false,
+      "description": "변동성 (0.2 = 20%)",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "maximum": 5,
+       "default": 0.2
+      }
+     },
+     {
+      "name": "normal_volatility",
+      "in": "query",
+      "required": false,
+      "description": "bachelier의 연 변동폭(가격 단위)",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "default": 20
+      }
+     },
+     {
+      "name": "payout",
+      "in": "query",
+      "required": false,
+      "description": "digital이 주는 금액",
+      "schema": {
+       "type": "number",
+       "default": 1
+      }
+     },
+     {
+      "name": "barrier",
+      "in": "query",
+      "required": false,
+      "description": "barrier의 배리어 가격",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "default": 90
+      }
+     },
+     {
+      "name": "barrier_type",
+      "in": "query",
+      "required": false,
+      "description": "배리어 종류",
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "enum": [
+        "down-out",
+        "down-in",
+        "up-out",
+        "up-in"
+       ],
+       "default": "down-out"
+      }
+     },
+     {
+      "name": "observations",
+      "in": "query",
+      "required": false,
+      "description": "asian의 관찰 횟수",
+      "schema": {
+       "type": "integer",
+       "default": 12,
+       "minimum": 1,
+       "maximum": 365
+      }
+     },
+     {
+      "name": "jumps_per_year",
+      "in": "query",
+      "required": false,
+      "description": "merton의 연 점프 횟수",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 50,
+       "default": 0.5
+      }
+     },
+     {
+      "name": "jump_mean",
+      "in": "query",
+      "required": false,
+      "description": "merton의 평균 점프 폭",
+      "schema": {
+       "type": "number",
+       "default": -0.1
+      }
+     },
+     {
+      "name": "jump_volatility",
+      "in": "query",
+      "required": false,
+      "description": "merton의 점프 표준편차",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "default": 0.15
+      }
+     },
+     {
+      "name": "kappa",
+      "in": "query",
+      "required": false,
+      "description": "heston의 되돌림 속도",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "default": 2
+      }
+     },
+     {
+      "name": "theta",
+      "in": "query",
+      "required": false,
+      "description": "heston의 장기 분산",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "default": 0.04
+      }
+     },
+     {
+      "name": "xi",
+      "in": "query",
+      "required": false,
+      "description": "heston의 변동성의 변동성",
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "default": 0.5
+      }
+     },
+     {
+      "name": "rho",
+      "in": "query",
+      "required": false,
+      "description": "heston의 상관계수",
+      "schema": {
+       "type": "number",
+       "minimum": -1,
+       "maximum": 1,
+       "default": -0.6
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "정상",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "404": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "입력이 틀렸거나 자료가 없음",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/quant/risk": {
    "get": {
     "operationId": "quant_risk",

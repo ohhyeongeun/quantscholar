@@ -27,6 +27,8 @@
 - **OpenBB 어댑터**: 내 컴퓨터의 `openbb-api` 시세를 개인용 모드에서 읽습니다.
 - **종목 고르기, 첫 화면 배치 저장, 모의투자**: OpenBB Workspace와 Fincept의 기능 구성을 참고해 새로 썼습니다.
 - **기업 가치와 논문**: SEC EDGAR 재무제표와 arXiv q-fin. 고전 논문 8편을 엔진으로 다시 계산합니다.
+- **세계 채권·대만 주식·선물옵션**: 어떤 기관이 자료를 여는지는 OpenBB와 Fincept의 공급자 목록에서 단서를 얻고, 각 기관의 이용 조건을 읽은 뒤 `src/providers/sovereign.mjs`, `taiwan.mjs`를 새로 썼습니다. 두 프로젝트의 코드는 넣지 않았습니다.
+- **옵션 모형 열 가지와 전략 손익**: `site/js/quant/derivatives.js`, `pricers.js`. 논문과 교과서의 식으로 새로 썼습니다.
 
 ## 다음 후보
 

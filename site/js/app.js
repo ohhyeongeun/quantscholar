@@ -8,6 +8,9 @@ import { LANG, LANGS, LOCALE, setLang } from './lang.js';
 import { startI18n, t } from './i18n-dom.js';
 import { mountSources } from './sources-view.js';
 import { mountRisk } from './risk-view.js';
+import { mountBonds } from './bonds-view.js';
+import { mountTaiwan } from './taiwan-view.js';
+import { mountDeriv } from './deriv-view.js';
 import { mountScreener } from './screener-view.js';
 import { mountCompany } from './company-view.js';
 import { mountPapers } from './papers-view.js';
@@ -502,6 +505,14 @@ async function main() {
   onShow.fred = mountFred(document.getElementById('view-fred'));
   onShow.krx = mountKrx(document.getElementById('view-krx'), () => state.stocks);
   onShow.world = mountWorld(document.getElementById('view-world'));
+  // 주소의 #만 바뀌어도(주소창 고치기, 화면 사이 링크) 그 화면으로 옮깁니다.
+  window.addEventListener('hashchange', () => {
+    const v = location.hash.slice(1);
+    if (/^\w+$/.test(v) && document.getElementById(`view-${v}`)) show(v);
+  });
+  onShow.bonds = mountBonds(document.getElementById('view-bonds'));
+  onShow.taiwan = mountTaiwan(document.getElementById('view-taiwan'));
+  onShow.deriv = mountDeriv(document.getElementById('view-deriv'));
   onShow.sources = mountSources(document.getElementById('view-sources'));
   onShow.risk = mountRisk(document.getElementById('view-risk'));
   onShow.screener = mountScreener(document.getElementById('view-screener'), () => state.stocks, star);

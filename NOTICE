@@ -18,6 +18,12 @@ https://creativecommons.org/licenses/by/4.0/
 - Twelve Data (선택. 무료 요금제는 공개 표시 불가, 이용 약관 참고)
 - U.S. Securities and Exchange Commission, EDGAR XBRL companyfacts (미국 정부 공개 자료). 공시 원문 번호를 함께 남깁니다.
 - arXiv: Thank you to arXiv for use of its open access interoperability. 메타데이터만 저장하고 논문 본문은 링크합니다. https://info.arxiv.org/help/api/tou.html
+- U.S. Department of the Treasury: Daily Treasury Par Yield Curve Rates, Fiscal Data (미국 정부 공개 자료).
+- 출처: 일본 재무성 홈페이지 国債金利情報 (https://www.mof.go.jp/jgbs/reference/interest_rate/), 公共データ利用規約 第1.0版(PDL1.0). QuantScholar가 가공해 만든 자료이며 일본 정부가 만든 것이 아닙니다.
+- Deutsche Bundesbank, Zinsstrukturkurve (ESCB 통계 재사용 정책, 출처 표시).
+- Norges Bank, Government bonds and Treasury bills (출처 표시).
+- 臺灣證券交易所, 證券櫃檯買賣中心, 臺灣期貨交易所: 政府資料開放授權條款 第1版 (https://data.gov.tw/license). 업종 이름은 한국어로 옮겼고 등락률·시가총액·내재변동성은 계산한 값입니다.
+- 공공데이터포털 금융위원회 채권시세정보 (공공누리 제1유형, 선택).
 뉴스는 각 언론사 RSS의 제목과 링크만 저장하며, 기사 본문은 저장하지 않습니다.
 
 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없습니다.

@@ -2,7 +2,7 @@
 // 데이터를 모아 site/data/*.json을 만듭니다.
 //   node src/build.mjs            인증키가 있는 부분은 실제 데이터, 없는 부분은 예시 데이터
 //   node src/build.mjs --demo     모두 예시 데이터 (네트워크를 쓰지 않음)
-//   node src/build.mjs --only companies,papers   키가 필요 없는 기업·논문 자료만 다시 받기(다른 파일은 그대로)
+//   node src/build.mjs --only companies,papers,bonds,taiwan,derivatives   키가 필요 없는 자료만 골라 다시 받기(다른 파일은 그대로)
 // 환경변수: DATA_GO_KR_KEY (공공데이터포털 일반 인증키, Decoding), FRED_API_KEY, TWELVE_DATA_KEY(선택),
 //           SEC_USER_AGENT(선택. SEC가 권하는 "이름 연락처" 꼴)
 // 세계은행 지표는 키 없이 받습니다(예시 모드에서는 받지 않음).
@@ -28,6 +28,9 @@ import { WB_TERMS_URL, fetchWorld } from './providers/worldbank.mjs';
 import { pickAbroad } from './providers/abroad.mjs';
 import { publicRegistry } from './providers/registry.mjs';
 import { SEC_URL, companySummary, fetchCompanies } from './providers/sec.mjs';
+import { FISCAL_URL, fetchCurves, fetchTreasuries } from './providers/sovereign.mjs';
+import { OGDL_NOTICE, OGDL_URL, fetchTaifex, fetchTaiwanStocks } from './providers/taiwan.mjs';
+import { fetchKrBonds } from './providers/krbonds.mjs';
 import { ARXIV_NOTICE, ARXIV_TERMS_URL, fetchPapers } from './providers/arxiv.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,6 +120,65 @@ export async function buildResearch({ out, parts = ['companies', 'papers'], env 
       }
     }
   }
+  return done;
+}
+
+export const MARKET_PARTS = ['bonds', 'taiwan', 'derivatives'];
+
+/** 세계 채권·대만 주식·선물옵션을 받아 씁니다. 하나가 실패해도 나머지는 쓰고, 실패한 파일은 지난번 것을 그대로 둡니다. */
+export async function buildMarkets({ out, parts = MARKET_PARTS, env = process.env, fetchImpl = fetch, log = console.log, configDir = join(ROOT, 'config'), today = new Date() } = {}) {
+  const generatedAt = new Date().toISOString();
+  const done = { bonds: false, taiwan: false, derivatives: false };
+  await mkdir(out, { recursive: true });
+  const attempt = async (name, fn) => {
+    if (!parts.includes(name)) return;
+    try {
+      const data = await fn();
+      if (!data) {
+        log(`  ! ${name}: 받은 자료가 없어 지난번 파일을 그대로 둡니다`);
+        return;
+      }
+      await writeFile(join(out, `${name}.json`), JSON.stringify({ generatedAt, ...data }));
+      done[name] = true;
+    } catch (err) {
+      log(`  ! ${name}: ${err.message}`);
+    }
+  };
+  log('세계 국채, 대만 주식, 선물·옵션을 가져옵니다…');
+  await attempt('bonds', async () => {
+    const prev = await readJson(join(out, 'bonds.json'), {});
+    const fresh = await fetchCurves({ fetchImpl, today, log });
+    // 이번에 못 받은 나라는 지난번 곡선을 날짜와 함께 둡니다.
+    const curves = [...fresh, ...(prev.curves ?? []).filter((c) => !fresh.some((x) => x.id === c.id))];
+    let treasuries = prev.treasuries ?? null;
+    try {
+      treasuries = (await fetchTreasuries({ fetchImpl })) ?? treasuries;
+    } catch (err) {
+      log(`  ! 미국 국채 목록: ${err.message}`);
+    }
+    let kr = prev.kr ?? null;
+    if (env.DATA_GO_KR_KEY) {
+      try {
+        const cfg = await readJson(join(configDir, 'sources.json'));
+        const items = await fetchKrBonds({ serviceKey: env.DATA_GO_KR_KEY, config: cfg.datagokr, fetchImpl, today });
+        if (items.length) kr = { date: items[0].date, items };
+      } catch (err) {
+        log(`  ! 한국 채권(포털에서 채권시세정보 활용 신청이 필요합니다): ${err.message.split(env.DATA_GO_KR_KEY).join('***')}`);
+      }
+    }
+    log(`  국채 곡선 ${fresh.length}곳, 미국 국채 ${treasuries?.items.length ?? 0}종목, 한국 채권 ${kr?.items.length ?? 0}종목`);
+    return fresh.length ? { curves, treasuries, kr } : null;
+  });
+  await attempt('taiwan', async () => {
+    const d = await fetchTaiwanStocks({ fetchImpl, log });
+    if (d) log(`  대만 주식 ${d.items.length}종목, 기준일 ${d.date}`);
+    return d;
+  });
+  await attempt('derivatives', async () => {
+    const d = await fetchTaifex({ fetchImpl, log });
+    if (d) log(`  선물 ${d.futures.length}개, 옵션 만기 ${d.options.chains.length}개, 기준일 ${d.date}`);
+    return d;
+  });
   return done;
 }
 
@@ -341,6 +403,10 @@ export async function build({
   // 3-8) 기업 재무와 논문 (키 없음)
   const research = demo ? { companies: false, papers: false } : await buildResearch({ out, env, fetchImpl, log, configDir, wait });
 
+  // 3-9) 세계 채권, 대만 주식, 선물·옵션 (키 없음. 한국 채권만 공공데이터포털 키)
+  if (!demo) await buildMarkets({ out, env, fetchImpl, log, configDir, today: now });
+  const has = (name) => !demo && existsSync(join(out, `${name}.json`));
+
   // 4) 계산
   const topN = sources.breadthTopN ?? 200;
   const breadthStats = A.breadth(krStocks, topN);
@@ -385,12 +451,20 @@ export async function build({
       ...(world ? [{ part: '세계 각국 지표', name: 'The World Bank: World Development Indicators (CC BY 4.0)', url: 'https://data.worldbank.org/', demo: false }] : []),
       ...(research.companies ? [{ part: '미국 기업 재무제표', name: 'SEC EDGAR (U.S. Securities and Exchange Commission)', url: SEC_URL, demo: false }] : []),
       ...(research.papers ? [{ part: '논문', name: 'arXiv (메타데이터 CC0)', url: 'https://arxiv.org/list/q-fin/recent', demo: false }] : []),
+      ...(has('bonds') ? [
+        { part: '나라별 국채 금리', name: '미국 재무부, 일본 재무성(PDL1.0), Deutsche Bundesbank, Norges Bank', url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve', demo: false },
+        { part: '미국 국채 목록', name: 'U.S. Treasury Fiscal Data', url: FISCAL_URL, demo: false }
+      ] : []),
+      ...(has('taiwan') ? [{ part: '대만 주식', name: '臺灣證券交易所, 證券櫃檯買賣中心 (정부 데이터 개방 라이선스)', url: 'https://data.gov.tw/dataset/11549', demo: false }] : []),
+      ...(has('derivatives') ? [{ part: '선물·옵션', name: '臺灣期貨交易所 (정부 데이터 개방 라이선스)', url: 'https://data.gov.tw/dataset/11320', demo: false }] : []),
       { part: '뉴스', name: '각 언론사 RSS (제목·링크만)', url: null, demo: newsDemo }
     ],
     notices: [
       ...(macro || fredCatalog ? [{ text: FRED_NOTICE, url: FRED_TERMS_URL, terms: 'FRED® API 이용 약관' }] : []),
       ...(world ? [{ text: 'World Bank data are used under the Creative Commons Attribution 4.0 International License (CC BY 4.0).', url: WB_TERMS_URL, terms: '세계은행 데이터 이용 조건' }] : []),
-      ...(research.papers ? [{ text: ARXIV_NOTICE, url: ARXIV_TERMS_URL, terms: 'arXiv API 이용 조건' }] : [])
+      ...(research.papers ? [{ text: ARXIV_NOTICE, url: ARXIV_TERMS_URL, terms: 'arXiv API 이용 조건' }] : []),
+      ...(has('taiwan') || has('derivatives') ? [{ text: OGDL_NOTICE, url: OGDL_URL, terms: '대만 정부 데이터 개방 라이선스' }] : []),
+      ...(has('bonds') ? [{ text: 'Source: U.S. Department of the Treasury; 財務省ホームページ（国債金利情報を加工して作成）; Deutsche Bundesbank; Norges Bank.', url: 'https://www.mof.go.jp/about_mof/notice/index.html', terms: '일본 재무성 이용 조건' }] : [])
     ],
     extras: { fred: Boolean(fredCatalog), krx: Boolean(krx), world: Boolean(world), abroad: Boolean(abroad), risk: Boolean(risk), companies: research.companies, papers: research.papers },
     kr: {
@@ -438,7 +512,8 @@ export async function build({
       abroad: Boolean(abroad) || existsSync(join(out, 'abroad.json')),
       risk: Boolean(risk) || existsSync(join(out, 'risk.json')),
       companies: existsSync(join(out, 'company', 'index.json')),
-      papers: existsSync(join(out, 'papers.json'))
+      papers: existsSync(join(out, 'papers.json')),
+      ...Object.fromEntries(MARKET_PARTS.map((n) => [n, has(n)]))
     };
   }
 
@@ -497,7 +572,12 @@ export async function build({
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2));
-  const run = args.only ? buildResearch({ out: args.out, parts: args.only }) : build(args);
+  const only = async () => {
+    await buildResearch({ out: args.out, parts: args.only });
+    if (args.only.some((x) => MARKET_PARTS.includes(x))) await buildMarkets({ out: args.out, parts: args.only });
+    await writeFile(join(args.out, 'providers.json'), JSON.stringify(publicRegistry()));
+  };
+  const run = args.only ? only() : build(args);
   run.catch((err) => {
     console.error(err);
     process.exit(1);

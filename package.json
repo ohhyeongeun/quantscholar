@@ -19,6 +19,7 @@
     "tokens": "node src/tokens.mjs",
     "openapi": "node src/api/openapi.mjs",
     "build:research": "node src/build.mjs --only companies,papers",
+    "build:markets": "node src/build.mjs --only bonds,taiwan,derivatives",
     "api": "node src/api/server.mjs",
     "mcp": "node src/mcp.mjs"
   }

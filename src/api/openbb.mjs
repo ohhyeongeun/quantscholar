@@ -29,6 +29,21 @@ export function widgets() {
     qs_financials: widget('US annual statements', 'Annual figures from SEC EDGAR filings', '/company/financials', 24, 9, [
       text('period_ending', 'Year end', { pinned: 'left' }), col('revenue', 'Revenue'), col('operatingIncome', 'Operating income'), col('netIncome', 'Net income'), col('fcf', 'Free cash flow'), col('equity', 'Equity'), col('debt', 'Debt')
     ], [{ paramName: 'symbol', label: 'Ticker', description: 'US ticker', type: 'text', value: 'AAPL' }]),
+    qs_curve: widget('Government yield curves', 'Official curves from the US Treasury, Japan MOF, Bundesbank and Norges Bank', '/fixedincome/curve', 20, 12, [
+      col('maturity_years', 'Maturity (years)', { pinned: 'left' }), col('yield_percent', 'Yield %'), col('change_1d_bp', '1D (bp)', pct), col('change_1m_bp', '1M (bp)', pct), text('date', 'Date')
+    ], [{ paramName: 'country', label: 'Country', description: 'Issuer', type: 'text', value: 'US', options: ['US', 'JP', 'DE', 'NO'].map((x) => ({ label: x, value: x })) }]),
+    qs_treasuries: widget('US Treasury notes and bonds', 'Outstanding issues priced off the official par curve (model prices, not quotes)', '/fixedincome/treasuries', 24, 12, [
+      text('cusip', 'CUSIP', { pinned: 'left' }), text('type', 'Type'), col('coupon', 'Coupon %'), text('maturity', 'Maturity'), col('model_price', 'Model price'), col('model_yield', 'Model yield'), col('modified_duration', 'Mod. duration')
+    ]),
+    qs_taiwan: widget('Taiwan equities', 'TWSE and TPEx common stocks (end of day)', '/equity/taiwan', 24, 12, [
+      text('symbol', 'Code', { pinned: 'left' }), text('name', 'Name'), text('exchange', 'Market'), col('last_price', 'Last (TWD)'), col('change_percent', 'Change %', pct), col('market_cap', 'Market cap (TWD)'), col('pe_ratio', 'P/E'), col('dividend_yield', 'Dividend yield %')
+    ], [{ paramName: 'query', label: 'Search', description: 'Name or code', type: 'text', value: '', optional: true }]),
+    qs_chain: widget('TAIEX option chain', 'Official settlement prices with implied volatility and delta', '/derivatives/chain', 24, 12, [
+      col('strike', 'Strike', { pinned: 'left' }), text('option_type', 'Type'), col('settlement_price', 'Settlement'), col('implied_volatility', 'Implied vol'), col('delta', 'Delta'), col('open_interest', 'Open interest'), text('expiration', 'Expiry')
+    ]),
+    qs_futures: widget('Taiwan index futures', 'Settlement prices by expiry', '/derivatives/futures', 20, 9, [
+      text('symbol', 'Code', { pinned: 'left' }), text('contract', 'Contract'), text('expiration', 'Expiry'), col('settlement_price', 'Settlement'), col('change', 'Change', pct), col('open_interest', 'Open interest')
+    ]),
     qs_papers: widget('Quant finance papers', 'Latest arXiv q-fin papers', '/research/papers', 24, 12, [
       text('date', 'Date'), text('title', 'Title'), text('authors', 'Authors'), text('categories', 'Fields'), text('url', 'Link')
     ], [{ paramName: 'query', label: 'Search', description: 'Words in title or abstract', type: 'text', value: '', optional: true }]),
@@ -48,6 +63,8 @@ export function apps() {
       allowCustomization: true,
       tabs: {
         market: { id: 'market', name: 'Market', layout: [at('qs_indices', 0, 0, 16, 12), at('qs_screener', 16, 0, 24, 12), at('qs_news', 0, 12, 40, 12)] },
+        rates: { id: 'rates', name: 'Rates and derivatives', layout: [at('qs_curve', 0, 0, 16, 12), at('qs_treasuries', 16, 0, 24, 12), at('qs_chain', 0, 12, 24, 12), at('qs_futures', 24, 12, 16, 12)] },
+        taiwan: { id: 'taiwan', name: 'Taiwan', layout: [at('qs_taiwan', 0, 0, 40, 16)] },
         research: { id: 'research', name: 'Research', layout: [at('qs_companies', 0, 0, 40, 12), at('qs_financials', 0, 12, 20, 10), at('qs_papers', 20, 12, 20, 10)] }
       },
       groups: []

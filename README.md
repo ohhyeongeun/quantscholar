@@ -24,6 +24,19 @@
 **세계**
 - 세계은행 세계개발지표(CC BY 4.0)로 200여 나라의 성장률·물가·실업·무역·부채·인구 등 지표를 순위표, 나라 비교 차트, 나라별 요약으로 봅니다. 지표마다 라이선스를 확인해 CC BY 4.0인 것만 씁니다.
 
+**세계 채권**
+- 미국·일본·독일·노르웨이 국채 수익률 곡선을 재무부와 중앙은행에서 바로 받아 한 그림과 표로 비교합니다. 하루·한 달 변화, 장단기 금리 차이, 1년 흐름을 봅니다.
+- 미국 국채 354종목(발행 잔액 기준) 가운데 하나를 골라 이론 가격, 수정 듀레이션, DV01, 곡선이 움직일 때 가격 변화를 계산합니다.
+- 한국 채권은 공공데이터포털에서 채권시세정보를 활용 신청하면 표가 생깁니다.
+
+**대만 주식**
+- 대만증권거래소와 타이베이거래소의 보통주 전 종목(약 1,950개) 하루 시세, PER, PBR, 배당수익률. 이름·업종으로 찾고 정렬합니다.
+
+**선물·옵션**
+- 대만선물거래소가 공개한 지수옵션 결제가에서 선도가격, 금리, 행사가별 내재변동성과 델타를 구합니다. 결제가를 누르면 계산기에 그대로 들어갑니다.
+- 옵션 모형 열 가지: 블랙–숄즈–머튼, 미국형(이항), Black-76, Garman–Kohlhagen, Bachelier, 디지털, 배리어, 아시아, Merton 점프, Heston. 금리는 위 국채 곡선에서 만기에 맞춰 가져올 수 있습니다.
+- 스트래들·스프레드·콘도르 같은 전략의 만기 손익, 손익분기점, 최대 이익과 손실. 선물 이론가와 베타 헤지 계약 수.
+
 **종목 고르기**
 - 한국거래소 전 종목을 등락률·종가·거래대금·시가총액·회전율 조건으로 거르고 CSV로 받습니다. 조건은 브라우저에 기억합니다.
 
@@ -94,7 +107,7 @@ npm run api          # http://127.0.0.1:6901 에서 화면, REST API, OpenBB 위
 | 잇는 곳 | 방법 |
 |---|---|
 | REST API | `/api/v1/…`. 목록은 `/openapi.json` 또는 사이트의 "개발자" 탭 |
-| [OpenBB Workspace](https://pro.openbb.co) | Apps → Connect backend에 `http://127.0.0.1:6901`. 위젯 6개와 앱 하나가 생깁니다 |
+| [OpenBB Workspace](https://pro.openbb.co) | Apps → Connect backend에 `http://127.0.0.1:6901`. 위젯 11개와 앱 하나가 생깁니다 |
 | OpenBB Open Data Platform | 반대로 내 컴퓨터의 `openbb-api` 시세를 읽으려면 개인용 모드의 `openbb` 어댑터 ([docs/personal-mode.md](docs/personal-mode.md)) |
 | MCP를 쓰는 AI 도구 | `node src/mcp.mjs`를 표준 입출력 서버로 등록 |
 | Docker | `docker build -t quantscholar . && docker run --rm -p 127.0.0.1:6901:6901 quantscholar` |
@@ -108,7 +121,7 @@ Node 22 이상이 필요합니다. 설치할 패키지는 없습니다.
 ```bash
 npm run build:demo   # 예시 데이터로 site/data/*.json 만들기 (네트워크 안 씀)
 npm run serve        # http://127.0.0.1:8080
-npm test             # 시험 153개
+npm test             # 시험 172개
 ```
 
 예시 데이터는 이름 뒤에 "(예시)"가 붙은 가짜 종목이고, 화면 위에 예시라는 띠가 뜹니다.
@@ -123,6 +136,9 @@ npm test             # 시험 153개
 | 미국 ETF·종목 (선택) | [Twelve Data](https://twelvedata.com) | 무료 요금제는 내부·비표시 용도만 허용해 공개 사이트에는 쓸 수 없습니다. 표시 라이선스가 있을 때만 `TWELVE_DATA_KEY`를 넣으세요. |
 | 미국 기업 재무 | [SEC EDGAR](https://www.sec.gov/edgar/search/) XBRL | 없음. `SEC_USER_AGENT`로 연락처를 밝힐 수 있습니다 |
 | 논문 | [arXiv API](https://info.arxiv.org/help/api/index.html) | 없음. 제목·저자·초록만 저장하고 본문은 링크합니다 |
+| 나라별 국채 금리, 미국 국채 목록 | [미국 재무부](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve), [Fiscal Data](https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/), [일본 재무성](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm), [분데스방크](https://www.bundesbank.de/en/statistics/money-and-capital-markets/interest-rates-and-yields), [노르웨이 중앙은행](https://www.norges-bank.no/en/topics/Statistics/Interest-rates/) | 없음 |
+| 대만 주식, 지수 선물·옵션 | 대만 정부 데이터 포털 [11549](https://data.gov.tw/dataset/11549), [11370](https://data.gov.tw/dataset/11370), [11319](https://data.gov.tw/dataset/11319), [11320](https://data.gov.tw/dataset/11320), [11321](https://data.gov.tw/dataset/11321) | 없음. 출처 표시 |
+| 한국 채권 (선택) | [공공데이터포털 금융위원회 채권시세정보](https://www.data.go.kr/data/15094784/openapi.do) | 한국 종목과 같은 인증키, 활용신청 따로 |
 | 뉴스 | `config/feeds.json`의 각 언론사 RSS | 없음. 제목·링크·시간만 저장하고 본문은 저장하지 않습니다 |
 
 ```bash
@@ -164,7 +180,7 @@ FRED 지표를 쓰면 화면 아래에 FRED 안내 문구와 약관 링크가 �
 ```
 config/          지수·테마·피드·일정 설정
 src/build.mjs    데이터 모으기 → site/data/*.json
-src/providers/   공공데이터포털(주식·지수·증권상품), FRED(대표 지표·분야별 목록), 세계은행, Twelve Data(선택), 예시 데이터
+src/providers/   공공데이터포털(주식·지수·증권상품), FRED(대표 지표·분야별 목록), 세계은행, 각국 국채(sovereign), 대만(taiwan), 한국 채권(krbonds), Twelve Data(선택), 예시 데이터
 src/personal/    개인용 모드 어댑터(Finnhub, 구글 시트, CSV)와 FRED 검색 중계기. 공개 빌드는 쓰지 않음
 src/api/         REST API, OpenAPI, OpenBB 위젯 (npm run api)
 src/mcp.mjs      MCP 서버
@@ -196,6 +212,6 @@ tests/           node:test 시험
 
 ## English summary
 
-New in 0.4: a stock screener, discounted-cash-flow valuation from SEC EDGAR filings, an arXiv q-fin tracker with live replications of eight classic results, paper trading, a local REST API with OpenAPI, OpenBB Workspace widgets, an MCP server, and a UI that works in Korean, English and Simplified Chinese.
+New in 0.4: official government yield curves (US, Japan, Germany, Norway), Treasury bond pricing, all Taiwan-listed common stocks, a TAIEX futures and options desk with ten pricing models (Black–Scholes–Merton, American, Black-76, Garman–Kohlhagen, Bachelier, digital, barrier, Asian, Merton, Heston), a stock screener, discounted-cash-flow valuation from SEC EDGAR filings, an arXiv q-fin tracker with live replications of eight classic results, paper trading, a local REST API with OpenAPI, OpenBB Workspace widgets, an MCP server, and a UI that works in Korean, English and Simplified Chinese.
 
 QuantScholar is a zero-dependency static dashboard for Korean and US markets built only on free/public data (data.go.kr stock, index, ETF/ETN/ELW prices for the whole Korea Exchange; a categorized FRED® catalog of public-domain series; World Bank WDI indicators for 200+ countries under CC BY 4.0; with US markets shown through Korea-listed US index ETFs; publisher RSS headlines), plus a small quantitative finance engine in plain ES modules: Black–Scholes–Merton with Greeks and implied volatility, CRR binomial trees, Monte Carlo, bond pricing/duration/convexity and bootstrapping, Markowitz frontier and tangency portfolio, risk parity, long-only minimum variance, Black–Litterman, CAPM and multi-factor regression, DCF/DDM/residual income, time-series tests (Jarque–Bera, Ljung–Box, ADF), GARCH(1,1), cost-aware backtests with walk-forward validation, factor IC analysis, futures hedging, and historical/parametric/Cornish–Fisher/Monte Carlo VaR. A "verification room" applies intelligence-analysis tradecraft to market claims: Admiralty source/information grading, Bayesian updating with circular-reporting control, Heuer's Analysis of Competing Hypotheses, ICD 203 estimative language, and a bias checklist; news headlines are clustered to show how many independent outlets carried a story. A "question refiner" turns vague questions into expert concepts and deeper checks; it is an independent, rule-based reimplementation of ideas from Lauren Tan's pstack `reframe`/`sharpen` skills (MIT) and devninjadev's NinjaAssist/NinjaStudy (no license found, so no text or code was copied). See docs/inquiry.md for sources. Run `npm run build:demo && npm run serve`, and `npm test`. Code is Apache-2.0, docs are CC BY 4.0. Not investment advice.

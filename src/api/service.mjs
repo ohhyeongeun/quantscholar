@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { FIELDS, MARKETS, screen } from '../../site/js/screen.js';
 import { searchStocks } from '../../site/js/format.js';
 import { REPRO, runRepro } from '../../site/js/repro.js';
+import { filterTaiwan } from '../../site/js/taiwan-view.js';
+import { BARRIERS, EXTRA_DEFAULTS, PRICERS, priceOption } from '../../site/js/quant/pricers.js';
 import * as Q from '../../site/js/quant/index.js';
 
 export const DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'site', 'data');
@@ -212,6 +214,72 @@ export const ROUTES = [
     async run(a) {
       const o = { S: a.spot, K: a.strike, T: a.years, r: a.rate, q: a.dividend, sigma: a.volatility, type: a.type };
       return { price: Q.bsmPrice(o), ...Q.bsmGreeks(o) };
+    }
+  },
+  {
+    path: '/fixedincome/curve', tool: 'government_yield_curve', tag: '채권', summary: '나라별 국채 수익률 곡선 (미국·일본·독일·노르웨이)',
+    params: { country: str('나라', { enum: ['US', 'JP', 'DE', 'NO'], default: 'US' }) },
+    async run({ country }, read) {
+      const c = (await read('bonds')).curves.find((x) => x.id === country);
+      if (!c) throw new ApiError(404, '그 나라의 곡선이 없습니다');
+      const change = (row, i) => (row?.[i] == null || c.now[i] == null ? null : Math.round((c.now[i] - row[i]) * 1e4) / 100);
+      return c.tenors.map((t, i) => ({ country: c.id, date: c.date, maturity_years: t, yield_percent: c.now[i], change_1d_bp: change(c.prev?.y, i), change_1m_bp: change(c.month?.y, i), curve_type: c.kind, currency: c.currency, source: c.source }));
+    }
+  },
+  {
+    path: '/fixedincome/treasuries', tool: 'us_treasuries', tag: '채권', summary: '미국 국채 종목 목록과 오늘 곡선으로 계산한 이론 가격',
+    params: { maturity_from: str('만기 시작일 (예: 2030-01-01)', { pattern: '^\\d{4}-\\d{2}-\\d{2}$' }), maturity_to: str('만기 끝일', { pattern: '^\\d{4}-\\d{2}-\\d{2}$' }), limit: int('최대 개수', 50) },
+    async run({ maturity_from: from = '', maturity_to: to = '9999', limit }, read) {
+      const { curves, treasuries } = await read('bonds');
+      const us = curves.find((c) => c.id === 'US');
+      if (!us || !treasuries) throw new ApiError(404, '미국 국채 자료가 없습니다');
+      const curve = Q.zeroCurve(us);
+      return treasuries.items.filter((b) => b.maturity > us.date && b.maturity >= from && b.maturity <= to).slice(0, limit).map((b) => {
+        const v = Q.priceOnCurve({ curve, settle: us.date, maturity: b.maturity, couponRate: b.coupon / 100 });
+        return { cusip: b.id, type: b.type, coupon: b.coupon, issue_date: b.issue, maturity: b.maturity, outstanding_musd: b.amount, model_price: v.clean, accrued: v.accrued, model_yield: v.ytm, modified_duration: v.modified, date: us.date };
+      });
+    }
+  },
+  {
+    path: '/equity/taiwan', tool: 'taiwan_equities', tag: '주식', summary: '대만 상장·장외 보통주 하루 시세',
+    params: { query: str('이름이나 코드', { default: '' }), exchange: str('거래소', { enum: ['TWSE', 'TPEx'] }), limit: int('최대 개수', 50) },
+    async run({ query, exchange, limit }, read) {
+      const { items, date, dateTpex } = await read('taiwan');
+      return filterTaiwan(items, { q: query, market: exchange }).slice(0, limit).map((s) => ({ symbol: s.c, name: s.e || s.n, local_name: s.n, exchange: s.m, last_price: s.p, change_percent: s.r, volume: s.v, turnover: s.t, market_cap: s.k, pe_ratio: s.pe, price_to_book: s.pb, dividend_yield: s.dy, currency: 'TWD', date: s.m === 'TPEx' ? (dateTpex ?? date) : date }));
+    }
+  },
+  {
+    path: '/derivatives/futures', tool: 'futures_curve', tag: '파생', summary: '대만 지수선물의 만기별 결제가',
+    async run(_, read) {
+      const d = await read('derivatives');
+      return d.futures.map((x) => ({ symbol: x.code, name: x.name, contract: x.month, expiration: x.expiry, settlement_price: x.settle, last_price: x.last, change: x.change, volume: x.volume, open_interest: x.oi, date: d.date }));
+    }
+  },
+  {
+    path: '/derivatives/chain', tool: 'options_chain', tag: '파생', summary: '대만 지수옵션 결제가와 내재변동성·델타',
+    params: { contract: str('만기 (예: 202701). 비우면 20일 넘게 남은 가장 가까운 만기', { pattern: '^\\d{6}\\w{0,2}$' }) },
+    async run({ contract }, read) {
+      const d = await read('derivatives');
+      const { chains } = d.options;
+      const c = contract ? chains.find((x) => x.month === contract) : (chains.find((x) => x.days >= 20) ?? chains[0]);
+      if (!c) throw new ApiError(404, `그 만기가 없습니다. 있는 만기: ${chains.map((x) => x.month).join(', ')}`);
+      return Q.chainSmile(c).flatMap((r) => ['call', 'put'].filter((t) => r[t]).map((t) => ({ contract: c.month, expiration: c.expiry, strike: r.K, option_type: t, settlement_price: r[t].price, implied_volatility: r[t].iv, delta: r[t].delta, open_interest: r[t].oi, volume: r[t].volume, implied_forward: c.forward, implied_rate: c.rate, date: d.date })));
+    }
+  },
+  {
+    path: '/derivatives/price', tool: 'price_derivative', tag: '계산', summary: '열 가지 모형으로 옵션 가격과 그릭스 계산',
+    params: {
+      model: str('모형', { enum: Object.keys(PRICERS), default: 'bsm' }), type: str('종류', { enum: ['call', 'put'], default: 'call' }),
+      spot: num('기초자산 가격 (black76은 선물가격)', { exclusiveMinimum: 0 }), strike: num('행사가', { exclusiveMinimum: 0 }), years: num('만기(년)', { exclusiveMinimum: 0, maximum: 50 }),
+      rate: num('무위험 금리', { default: 0.03 }), dividend: num('배당률 또는 외국 금리', { default: 0 }), volatility: num('변동성 (0.2 = 20%)', { exclusiveMinimum: 0, maximum: 5, default: 0.2 }),
+      normal_volatility: num('bachelier의 연 변동폭(가격 단위)', { exclusiveMinimum: 0, default: EXTRA_DEFAULTS.sigmaN }), payout: num('digital이 주는 금액', { default: EXTRA_DEFAULTS.payout }),
+      barrier: num('barrier의 배리어 가격', { exclusiveMinimum: 0, default: EXTRA_DEFAULTS.H }), barrier_type: str('배리어 종류', { enum: BARRIERS, default: EXTRA_DEFAULTS.barrier }),
+      observations: int('asian의 관찰 횟수', EXTRA_DEFAULTS.n, 365), jumps_per_year: num('merton의 연 점프 횟수', { minimum: 0, maximum: 50, default: EXTRA_DEFAULTS.lambda }), jump_mean: num('merton의 평균 점프 폭', { default: EXTRA_DEFAULTS.jumpMean }), jump_volatility: num('merton의 점프 표준편차', { minimum: 0, default: EXTRA_DEFAULTS.jumpVol }),
+      kappa: num('heston의 되돌림 속도', { exclusiveMinimum: 0, default: EXTRA_DEFAULTS.kappa }), theta: num('heston의 장기 분산', { exclusiveMinimum: 0, default: EXTRA_DEFAULTS.theta }), xi: num('heston의 변동성의 변동성', { exclusiveMinimum: 0, default: EXTRA_DEFAULTS.xi }), rho: num('heston의 상관계수', { minimum: -1, maximum: 1, default: EXTRA_DEFAULTS.rho })
+    },
+    required: ['spot', 'strike', 'years'],
+    async run(a) {
+      return { model: a.model, type: a.type, ...priceOption(a.model, { type: a.type, S: a.spot, K: a.strike, T: a.years, r: a.rate, q: a.dividend, sigma: a.volatility, sigmaN: a.normal_volatility, payout: a.payout, H: a.barrier, barrier: a.barrier_type, n: a.observations, lambda: a.jumps_per_year, jumpMean: a.jump_mean, jumpVol: a.jump_volatility, kappa: a.kappa, theta: a.theta, xi: a.xi, rho: a.rho }) };
     }
   },
   {
