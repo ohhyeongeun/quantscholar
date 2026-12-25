@@ -1,0 +1,14 @@
+{
+  "_설명": "논문 화면에 넣을 arXiv 계량금융(q-fin) 분야. 제목·저자·초록 같은 메타데이터는 CC0입니다. 논문 본문은 저자 저작권이라 링크만 둡니다.",
+  "perCategory": 25,
+  "categories": [
+    { "id": "q-fin.PM", "label": "포트폴리오 관리" },
+    { "id": "q-fin.RM", "label": "위험 관리" },
+    { "id": "q-fin.PR", "label": "증권 가격결정" },
+    { "id": "q-fin.ST", "label": "통계적 금융" },
+    { "id": "q-fin.TR", "label": "거래와 시장 미시구조" },
+    { "id": "q-fin.CP", "label": "계산 금융" },
+    { "id": "q-fin.MF", "label": "수리 금융" },
+    { "id": "q-fin.GN", "label": "일반 금융" }
+  ]
+}

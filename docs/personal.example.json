@@ -46,6 +46,17 @@
           "name": "도쿄일렉트론"
         }
       ]
+    },
+    {
+      "adapter": "openbb",
+      "enabled": false,
+      "_설명": "내 컴퓨터에서 openbb-api를 켜 두면 OpenBB가 연결한 공급자의 시세를 읽습니다. provider는 OpenBB에 등록한 공급자 이름이고, 그 공급자의 약관을 직접 확인하세요.",
+      "url": "http://127.0.0.1:6900",
+      "provider": "fmp",
+      "symbols": [
+        "AAPL",
+        "MSFT"
+      ]
     }
   ]
 }

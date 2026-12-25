@@ -28,6 +28,11 @@ npm test              # 시험 (node:test)
 npm run build:demo    # 예시 데이터로 site/data 만들기 (키 없이)
 npm run serve         # http://127.0.0.1:8080 에서 보기
 npm run personal      # 개인용 모드 (docs/personal-mode.md)
+npm run api           # 화면 + REST API + OpenBB 위젯 (127.0.0.1:6901)
+npm run mcp           # MCP 서버 (표준 입출력)
+npm run openapi       # src/api를 고친 뒤 site/openapi.json 다시 만들기
+npm run build:research  # 기업 재무(SEC)와 논문(arXiv)만 다시 받기
+npm run build:markets   # 세계 국채·대만 주식·선물옵션만 다시 받기 (키 없이)
 node scripts/i18n-extract.mjs --missing   # 영어·중국어 사전에 아직 없는 화면 문구
 ```
 
@@ -36,7 +41,9 @@ node scripts/i18n-extract.mjs --missing   # 영어·중국어 사전에 아직 �
 - `src/build.mjs` 데이터 빌더, `src/providers/` 출처별 받아오기, `src/lib/` 가공
 - `site/js/app.js` 탭 연결, `site/js/*-view.js` 탭별 화면, `site/js/quant/` 계산 엔진(브라우저·Node 공용)
 - 화면 언어: `site/js/lang.js`(한국어·영어·중국어 간체, 고른 언어는 `qs-lang`에 기억), `site/js/i18n-dom.js`가 그린 뒤 글자를 옮깁니다. 사전은 `site/js/i18n/en.js`, `zh.js`이고 키는 한국어 원문입니다. 화면 문구를 새로 쓰면 두 사전에 같은 키로 넣습니다(`tests/i18n.test.mjs`가 맞는지 봅니다).
-- `site/js/palette.js` 명령창 탭 코드(MKT, KRX, ECO, WLD, RSK …). 새 탭을 만들면 여기와 `site/index.html`에 함께 넣습니다.
+- `src/api/service.mjs`의 `ROUTES` 하나에서 REST·OpenAPI·MCP 도구가 모두 나옵니다. OpenBB 위젯은 `src/api/openbb.mjs`.
+- 회사 이름 옮기기는 `site/js/i18n/names.js`, ETF 이름은 낱말 사전 `etf.js`, 질문 다듬기의 영어·중국어 단서는 `site/js/inquiry/cues.js`.
+- `site/js/palette.js` 명령창 탭 코드(MKT, KRX, ECO, WLD, BND, TWN, RSK, OPT …). 새 탭을 만들면 여기와 `site/index.html`에 함께 넣습니다.
 
 ## 여러 에이전트가 함께 일할 때
 
@@ -47,10 +54,8 @@ node scripts/i18n-extract.mjs --missing   # 영어·중국어 사전에 아직 �
 
 ## 맡길 일 (누구든 골라서)
 
-1. **종목 고르기(스크리너)**: 한국거래소 탭에 등락률·거래대금·시가총액 조건 거르기. 자료는 `site/data/stocks.json`. 새 시험 필수.
-2. **위험 한도 표시**: 위험 탭(`site/js/risk-view.js`)에 내가 정한 VaR·최대 낙폭 한도를 넣으면 넘었을 때 표시. 한도는 localStorage에만.
-3. **조건부 예측(VAR)**: `site/js/quant/forecast.js` 옆에 두 지표를 함께 쓰는 VAR(1) 모형과 "이 지표의 앞날을 내가 정하면" 조건부 예측. BIS BISTRO의 조건부 예측 개념 참고(코드는 가져오지 않음).
-4. **내 컴퓨터용 REST API**: `npm run personal` 서버에 `/api/v1/equity/quote` 같은 길. 127.0.0.1에서만 열고 키는 밖으로 내보내지 않음. OpenBB `openbb-api` 구조 참고(Apache-2.0).
-5. **MCP 서버**: 같은 표준 모델을 도구로 내보내는 로컬 MCP 서버(`src/mcp.mjs`). 의존성 없이 stdio JSON-RPC로.
-6. **첫 화면 위젯 배치 저장**: 시장 한눈에 칸 순서·표시 여부를 브라우저에 저장. OpenBB Workspace 참고.
-7. **화면 점검**: 휴대폰 너비(390px)에서 모든 탭을 열어 보고 넘치는 표·글자를 고치기. DESIGN.md 규칙대로.
+1. **위험 한도 표시**: 위험 탭(`site/js/risk-view.js`)에 내가 정한 VaR·최대 낙폭 한도를 넣으면 넘었을 때 표시. 한도는 localStorage에만.
+2. **조건부 예측(VAR)**: `site/js/quant/forecast.js` 옆에 두 지표를 함께 쓰는 VAR(1) 모형과 "이 지표의 앞날을 내가 정하면" 조건부 예측. BIS BISTRO의 조건부 예측 개념 참고(코드는 가져오지 않음).
+3. **한국 기업 재무**: OpenDART(무료 키)로 `기업 가치`에 한국 기업 더하기. 재배포 조건을 먼저 확인하고 `registry.mjs`에 적기.
+4. **화면 점검**: 휴대폰 너비(390px)에서 모든 탭을 열어 보고 넘치는 표·글자를 고치기. DESIGN.md 규칙대로.
+5. **코스피200 선물·옵션**: 공공데이터포털 파생상품시세정보(15094802, 공공누리 제1유형)로 `선물·옵션`에 한국 만기 더하기. 활용 신청한 키로 실제 응답의 종목 이름 형식을 먼저 확인하기.

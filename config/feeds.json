@@ -6,42 +6,88 @@
       "name": "연합뉴스 경제",
       "url": "https://www.yna.co.kr/rss/economy.xml",
       "region": "국내",
-      "outlet": "연합뉴스"
+      "outlet": "연합뉴스",
+      "lang": "ko"
     },
     {
       "id": "yna-market",
       "name": "연합뉴스 마켓+",
       "url": "https://www.yna.co.kr/rss/market.xml",
       "region": "국내",
-      "outlet": "연합뉴스"
+      "outlet": "연합뉴스",
+      "lang": "ko"
     },
     {
       "id": "hankyung-finance",
       "name": "한국경제 증권",
       "url": "https://www.hankyung.com/feed/finance",
       "region": "국내",
-      "outlet": "한국경제"
+      "outlet": "한국경제",
+      "lang": "ko"
     },
     {
       "id": "mk-stock",
       "name": "매일경제 증권",
       "url": "https://www.mk.co.kr/rss/50200011/",
       "region": "국내",
-      "outlet": "매일경제"
+      "outlet": "매일경제",
+      "lang": "ko"
     },
     {
       "id": "marketwatch",
       "name": "MarketWatch",
       "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
       "region": "해외",
-      "outlet": "MarketWatch"
+      "outlet": "MarketWatch",
+      "lang": "en"
     },
     {
       "id": "cnbc-markets",
       "name": "CNBC Markets",
       "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
       "region": "해외",
-      "outlet": "CNBC"
+      "outlet": "CNBC",
+      "lang": "en"
+    },
+    {
+      "id": "fed-press",
+      "name": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "region": "해외",
+      "outlet": "Federal Reserve",
+      "lang": "en"
+    },
+    {
+      "id": "ecb-press",
+      "name": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/rss/press.html",
+      "region": "해외",
+      "outlet": "European Central Bank",
+      "lang": "en"
+    },
+    {
+      "id": "bis-press",
+      "name": "BIS",
+      "url": "https://www.bis.org/doclist/all_pressrels.rss",
+      "region": "해외",
+      "outlet": "BIS",
+      "lang": "en"
+    },
+    {
+      "id": "sec-press",
+      "name": "SEC",
+      "url": "https://www.sec.gov/news/pressreleases.rss",
+      "region": "해외",
+      "outlet": "SEC",
+      "lang": "en"
+    },
+    {
+      "id": "hkma-press",
+      "name": "香港金融管理局",
+      "url": "https://www.hkma.gov.hk/gb_chi/other-information/rss/rss_press-release.xml",
+      "region": "해외",
+      "outlet": "香港金融管理局",
+      "lang": "zh"
     }
   ]
 }

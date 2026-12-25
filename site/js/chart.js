@@ -48,8 +48,10 @@ export function prepare(series) {
 }
 
 /** el 안에 그래프를 그리고 마우스·손가락을 올리면 값을 보여 줍니다. */
-export function mountChart(el, series, { yearly = false, unit = '', height = 260 } = {}) {
+export function mountChart(el, series, { yearly = false, unit = '', height = 260, xLabel = null, xTicks = null } = {}) {
   const data = prepare(series);
+  // xLabel을 주면 가로축이 날짜·연도가 아닌 값(만기, 행사가 등)입니다.
+  const showX = (x) => (xLabel ? xLabel(x) : fmtX(yearly ? Math.round(x) : x, yearly));
   if (!data.length) {
     el.innerHTML = '<p class="hint">그릴 값이 없습니다.</p>';
     return;
@@ -69,17 +71,17 @@ export function mountChart(el, series, { yearly = false, unit = '', height = 260
   y1 = Math.max(y1, yt[yt.length - 1] ?? y1);
   const sx = (x) => pad.l + ((x - x0) / (x1 - x0)) * (W - pad.l - pad.r);
   const sy = (y) => pad.t + (1 - (y - y0) / (y1 - y0)) * (H - pad.t - pad.b);
-  const xt = [x0, x0 + (x1 - x0) / 3, x0 + (2 * (x1 - x0)) / 3, x1];
+  const xt = xTicks?.filter((v) => v >= x0 && v <= x1) ?? [x0, x0 + (x1 - x0) / 3, x0 + (2 * (x1 - x0)) / 3, x1];
   const paths = data
     .map((s) => `<path d="${s.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('')}" stroke="${s.color}"${s.dash ? ' stroke-dasharray="4 3"' : ''} />`)
     .join('');
   const zero = y0 < 0 && y1 > 0 ? `<line class="zero" x1="${pad.l}" x2="${W - pad.r}" y1="${sy(0)}" y2="${sy(0)}" />` : '';
   el.innerHTML = `<div class="chart">
     ${data.length > 1 ? `<ul class="legend">${data.map((s) => `<li><i style="background:${s.color}"></i>${h(s.name)}</li>`).join('')}</ul>` : ''}
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(data.map((s) => s.name).join(', '))} 추이">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="선 그래프: ${h(data.map((s) => s.name).join(', '))}">
       ${yt.map((v) => `<line class="grid-line" x1="${pad.l}" x2="${W - pad.r}" y1="${sy(v)}" y2="${sy(v)}" /><text class="ax" x="${pad.l - 6}" y="${sy(v) + 4}" text-anchor="end">${fmtNum(v)}</text>`).join('')}
       ${zero}
-      ${xt.map((v, i) => `<text class="ax" x="${sx(v)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === 3 ? 'end' : 'middle'}">${fmtX(yearly ? Math.round(v) : v, yearly)}</text>`).join('')}
+      ${xt.map((v, i) => `<text class="ax" x="${sx(v)}" y="${H - 8}" text-anchor="${v === x0 ? 'start' : v === x1 ? 'end' : 'middle'}">${h(showX(v))}</text>`).join('')}
       <g class="lines">${paths}</g>
       <line class="cursor" y1="${pad.t}" y2="${H - pad.b}" visibility="hidden" />
     </svg>
@@ -97,7 +99,7 @@ export function mountChart(el, series, { yearly = false, unit = '', height = 260
     cursor.setAttribute('x1', sx(at));
     cursor.setAttribute('x2', sx(at));
     cursor.setAttribute('visibility', 'visible');
-    readout.innerHTML = `<b>${fmtX(at, yearly)}${yearly ? '년' : ''}</b> ` + data.map((s, i) => `<span><i style="background:${s.color}"></i>${data.length > 1 ? h(s.name) + ' ' : ''}${fmtNum(near[i][1])}</span>`).join(' ') + (unit ? ` <small>${h(unit)}</small>` : '');
+    readout.innerHTML = `<b>${h(showX(at))}${yearly && !xLabel ? '년' : ''}</b> ` + data.map((s, i) => `<span><i style="background:${s.color}"></i>${data.length > 1 ? h(s.name) + ' ' : ''}${fmtNum(near[i][1])}</span>`).join(' ') + (unit ? ` <small>${h(unit)}</small>` : '');
   };
   svg.addEventListener('pointermove', move);
   svg.addEventListener('pointerdown', move);

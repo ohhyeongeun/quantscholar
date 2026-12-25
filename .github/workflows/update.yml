@@ -23,6 +23,7 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
         run: npm run build
       - name: 바뀐 데이터 커밋

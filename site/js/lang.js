@@ -43,5 +43,7 @@ export function setLang(code) {
   }
   const url = new URL(location.href);
   url.searchParams.delete('lang');
-  location.replace(url.toString());
+  // 주소에 #이 있으면 location.replace는 같은 문서 안의 이동으로 끝나 새로 읽지 않습니다. 그래서 꼭 reload를 부릅니다.
+  history.replaceState(null, '', url);
+  location.reload();
 }

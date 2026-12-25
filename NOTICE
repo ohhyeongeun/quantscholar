@@ -16,6 +16,17 @@ https://creativecommons.org/licenses/by/4.0/
   지표마다 메타데이터의 라이선스를 확인해 CC BY 4.0인 것만 씁니다. 이용 조건: https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets
   The World Bank does not endorse this project.
 - Twelve Data (선택. 무료 요금제는 공개 표시 불가, 이용 약관 참고)
+- U.S. Securities and Exchange Commission, EDGAR XBRL companyfacts (미국 정부 공개 자료). 공시 원문 번호를 함께 남깁니다.
+- arXiv: Thank you to arXiv for use of its open access interoperability. 메타데이터만 저장하고 논문 본문은 링크합니다. https://info.arxiv.org/help/api/tou.html
+- U.S. Department of the Treasury: Daily Treasury Par Yield Curve Rates, Fiscal Data (미국 정부 공개 자료).
+- 출처: 일본 재무성 홈페이지 国債金利情報 (https://www.mof.go.jp/jgbs/reference/interest_rate/), 公共データ利用規約 第1.0版(PDL1.0). QuantScholar가 가공해 만든 자료이며 일본 정부가 만든 것이 아닙니다.
+- Deutsche Bundesbank, Zinsstrukturkurve (ESCB 통계 재사용 정책, 출처 표시).
+- Norges Bank, Government bonds and Treasury bills (출처 표시).
+- 臺灣證券交易所, 證券櫃檯買賣中心, 臺灣期貨交易所: 政府資料開放授權條款 第1版 (https://data.gov.tw/license). 업종 이름은 한국어로 옮겼고 등락률·시가총액·내재변동성은 계산한 값입니다.
+- 공공데이터포털 금융위원회 채권시세정보 (공공누리 제1유형, 선택).
+- Source: European Central Bank, euro foreign exchange reference rates. 원화 값은 유로 환율 둘을 나눠 계산한 것입니다.
+- U.S. Securities and Exchange Commission, Fails-to-Deliver Data (미국 정부 공개 자료, 선택). 종가의 정확성은 SEC가 보장하지 않습니다.
+- 야후 파이낸스와 구글 파이낸스는 약관이 자동 수집이나 저장·재배포를 막아 쓰지 않습니다.
 뉴스는 각 언론사 RSS의 제목과 링크만 저장하며, 기사 본문은 저장하지 않습니다.
 
 이 프로젝트는 어떤 유료 증시 정보 서비스와도 관계가 없습니다.
@@ -28,3 +39,7 @@ https://creativecommons.org/licenses/by/4.0/
 - pstack, Lauren Tan (poteto): reframe·sharpen 스킬, https://github.com/cursor/plugins/tree/main/pstack (MIT, cursor/plugins README 기준)
 - NinjaAssist·NinjaStudy, devninjadev: https://github.com/devninjadev/NinjaAssist , https://github.com/devninjadev/NinjaStudy (라이선스 표시 없음, 아이디어만 참고)
 - 소개 글: https://arca.live/b/stock/193267042 (2026-12-24)
+
+글꼴 Pretendard 1.3.9 (site/fonts/pretendard/), Copyright (c) 2021, Kil Hyung-jin, SIL Open Font License 1.1. 라이선스 전문은 site/fonts/pretendard/OFL.txt.
+
+REST API의 칸 이름(symbol, last_price, change_percent 등)은 OpenBB 표준 모델을, widgets.json·apps.json은 OpenBB Workspace의 공개 형식(https://github.com/OpenBB-finance/backends-for-openbb)을 따랐습니다. 형식만 따르고 코드는 가져오지 않았습니다. OpenBB와 Fincept는 각 소유자의 상표이며 이 프로젝트와 관계가 없습니다.

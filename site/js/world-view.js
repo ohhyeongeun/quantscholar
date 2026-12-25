@@ -2,6 +2,7 @@
 import { LOCALE } from './lang.js';
 import { dir, escapeHtml as h, pct, sparkPath, ymdLabel } from './format.js';
 import { fmtNum, mountChart } from './chart.js';
+import { fxHtml, usListedHtml } from './fx-view.js';
 
 const KO = {
   KOR: '한국', USA: '미국', CHN: '중국', JPN: '일본', DEU: '독일', GBR: '영국', FRA: '프랑스', ITA: '이탈리아', CAN: '캐나다',
@@ -85,6 +86,8 @@ export function mountWorld(el) {
       <p class="hint">세계은행 세계개발지표(World Development Indicators)를 나라별로 비교합니다. 연간 자료라 최신 값은 1~2년 전일 수 있습니다.</p>
     </div>
     <div id="w-markets"></div>
+    <div id="w-fx"></div>
+    <div id="w-us"></div>
     <div class="toolbar">
       <select id="w-ind" aria-label="지표"></select>
       <select id="w-region" aria-label="지역"><option value="">모든 지역</option>${REGION_KO.map(([, ko]) => `<option>${ko}</option>`).join('')}</select>
@@ -200,6 +203,10 @@ export function mountWorld(el) {
         $('#w-markets').innerHTML = marketsHtml(st.abroad);
       }
     } catch {}
+    const json = (n) => fetch(`data/${n}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    $('#w-fx').innerHTML = fxHtml(await json('fx'));
+    // 연락처(SEC_USER_AGENT)를 넣지 않은 빌드에는 이 파일이 없습니다.
+    $('#w-us').innerHTML = usListedHtml(await json('uslisted'), (id) => koName({ id, name: id, iso2: null }));
     try {
       const res = await fetch('data/world/index.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error();

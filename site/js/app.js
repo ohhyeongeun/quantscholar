@@ -8,6 +8,17 @@ import { LANG, LANGS, LOCALE, setLang } from './lang.js';
 import { startI18n, t } from './i18n-dom.js';
 import { mountSources } from './sources-view.js';
 import { mountRisk } from './risk-view.js';
+import { mountBonds } from './bonds-view.js';
+import { mountTaiwan } from './taiwan-view.js';
+import { mountDeriv } from './deriv-view.js';
+import { mountScreener } from './screener-view.js';
+import { mountCompany } from './company-view.js';
+import { mountPapers } from './papers-view.js';
+import { mountSim } from './sim-view.js';
+import { mountDev } from './dev-view.js';
+import { mountHomeLayout } from './home-layout.js';
+import { setupPrefs } from './prefs.js';
+import { NAMES } from './i18n/names.js';
 import { mountPalette } from './palette.js';
 import { corroborationLabel } from './intel/corroboration.js';
 import { ago, bigKr, bigUs, dir, escapeHtml as h, gaugePoint, intensity, pct, price, searchStocks, sparkPath, ymdLabel } from './format.js';
@@ -144,6 +155,9 @@ function renderHeatmap() {
   $('#heatmap').innerHTML = `<h2>시가총액 상위</h2><div class="heat">${cells}</div>`;
 }
 
+// 예전 자료에는 기사 언어가 없어 국내·해외로 짐작합니다.
+const newsLang = (n) => n.lang ?? (n.region === '해외' ? 'en' : 'ko');
+
 function newsItem(n) {
   const c = n.outlets ? corroborationLabel(n.outlets) : null;
   const badge = c ? ` · <span class="cor ${c.level}" title="같은 소식을 전한 독립 매체 수. 여러 곳이 같은 통신사 기사를 받아 썼을 수도 있습니다.">${h(c.text)}</span>` : '';
@@ -162,7 +176,10 @@ function renderStories() {
 }
 
 function renderLatest() {
-  $('#latest').innerHTML = `<h2>최신 뉴스</h2><ul class="news compact">${state.news.items.slice(0, 6).map(newsItem).join('')}</ul>
+  // 고른 언어, 영어, 나머지 순서로 채웁니다.
+  const rank = (n) => (newsLang(n) === LANG ? 0 : newsLang(n) === 'en' ? 1 : 2);
+  const items = [...state.news.items].sort((a, b) => rank(a) - rank(b));
+  $('#latest').innerHTML = `<h2>최신 뉴스</h2><ul class="news compact">${items.slice(0, 6).map(newsItem).join('')}</ul>
     <button class="more" data-goto="news">뉴스 전체 보기 ›</button>`;
 }
 
@@ -224,11 +241,13 @@ function renderNews() {
   const q = $('#news-q').value.trim().toLowerCase();
   const src = $('#news-source').value;
   const theme = $('#news-theme').value;
+  const lang = $('#news-lang').value;
   const multi = $('#news-multi').checked;
   const items = state.news.items.filter(
     (n) =>
       (!q || n.title.toLowerCase().includes(q)) &&
       (!src || n.sourceId === src) &&
+      (!lang || newsLang(n) === lang) &&
       (!theme || (n.themes ?? []).includes(theme)) &&
       (!multi || (n.outlets ?? 1) > 1)
   );
@@ -238,6 +257,8 @@ function renderNews() {
 function setupNewsFilters() {
   const sources = [...new Map(state.news.items.map((n) => [n.sourceId, n.source])).entries()];
   $('#news-source').innerHTML = `<option value="">모든 출처</option>${sources.map(([id, name]) => `<option value="${h(id)}">${h(name)}</option>`).join('')}`;
+  // 화면 언어로 된 기사부터 보여 주고, 하나도 없으면 영어 기사를 보여 줍니다.
+  if (LANG !== 'ko') $('#news-lang').value = [LANG, 'en'].find((l) => state.news.items.some((n) => newsLang(n) === l)) ?? '';
   $('#news-theme').innerHTML = `<option value="">모든 테마</option>${state.market.kr.themes.all
     .map((t) => `<option value="${h(t.id)}">${h(t.name)}</option>`)
     .join('')}`;
@@ -337,6 +358,17 @@ function renderMeta() {
     .join(' ');
 }
 
+// 고른 메뉴가 보이게 메뉴 상자만 움직입니다. scrollIntoView는 화면 전체까지 밀어서 쓰지 않습니다.
+function revealTab(b) {
+  const box = b.closest('.tabs');
+  const r = b.getBoundingClientRect();
+  const o = box.getBoundingClientRect();
+  if (r.top < o.top) box.scrollTop -= o.top - r.top;
+  else if (r.bottom > o.bottom) box.scrollTop += r.bottom - o.bottom;
+  if (r.left < o.left) box.scrollLeft -= o.left - r.left;
+  else if (r.right > o.right) box.scrollLeft += r.right - o.right;
+}
+
 function show(view, target) {
   const before = document.querySelector('.view:not([hidden])')?.id;
   document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== `view-${view}`));
@@ -344,11 +376,13 @@ function show(view, target) {
     const on = b.dataset.view === view;
     b.setAttribute('aria-selected', String(on));
     b.tabIndex = on ? 0 : -1;
-    if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (on && b.offsetParent) revealTab(b);
   });
   history.replaceState(null, '', `#${view}`);
-  const tabs = document.querySelector('.tabs');
-  if (before && before !== `view-${view}` && tabs && window.scrollY > tabs.offsetTop) window.scrollTo({ top: tabs.offsetTop });
+  // 머리줄이 붙어 있는 넓은 화면은 맨 위로, 좁은 화면은 메뉴 줄이 위에 오게 옮깁니다.
+  const top = document.querySelector('.top');
+  const y = getComputedStyle(top).position === 'sticky' ? 0 : top.offsetHeight;
+  if (before && before !== `view-${view}` && window.scrollY > y) window.scrollTo({ top: y });
   onShow[view]?.(target);
 }
 
@@ -367,7 +401,7 @@ function setupTabs() {
   bar.addEventListener('keydown', (e) => {
     const i = tabs.indexOf(document.activeElement);
     if (i < 0) return;
-    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
     if (next === undefined) return;
     e.preventDefault();
     const t = tabs[(next + tabs.length) % tabs.length];
@@ -462,6 +496,7 @@ function setupLang() {
 
 async function main() {
   setupLang();
+  setupPrefs(document.getElementById('prefs'));
   await startI18n().catch(() => {});
   setupTabs();
   renderLab(document.getElementById('view-lab'));
@@ -470,8 +505,21 @@ async function main() {
   onShow.fred = mountFred(document.getElementById('view-fred'));
   onShow.krx = mountKrx(document.getElementById('view-krx'), () => state.stocks);
   onShow.world = mountWorld(document.getElementById('view-world'));
+  // 주소의 #만 바뀌어도(주소창 고치기, 화면 사이 링크) 그 화면으로 옮깁니다.
+  window.addEventListener('hashchange', () => {
+    const v = location.hash.slice(1);
+    if (/^\w+$/.test(v) && document.getElementById(`view-${v}`)) show(v);
+  });
+  onShow.bonds = mountBonds(document.getElementById('view-bonds'));
+  onShow.taiwan = mountTaiwan(document.getElementById('view-taiwan'));
+  onShow.deriv = mountDeriv(document.getElementById('view-deriv'));
   onShow.sources = mountSources(document.getElementById('view-sources'));
   onShow.risk = mountRisk(document.getElementById('view-risk'));
+  onShow.screener = mountScreener(document.getElementById('view-screener'), () => state.stocks, star);
+  onShow.company = mountCompany(document.getElementById('view-company'));
+  onShow.papers = mountPapers(document.getElementById('view-papers'));
+  onShow.sim = mountSim(document.getElementById('view-sim'), () => state.stocks, () => state.market?.asOf.kr ?? '');
+  onShow.dev = mountDev(document.getElementById('view-dev'));
   const palette = mountPalette({
     getStocks: () => state.stocks ?? [],
     show,
@@ -493,6 +541,7 @@ async function main() {
     if (document.getElementById(`view-${initial}`)) show(initial);
     return;
   }
+  for (const s of state.stocks) if (NAMES[s.n]) s.e = NAMES[s.n][0];
   renderBanner();
   renderMeta();
   renderStrip();
@@ -505,6 +554,7 @@ async function main() {
   renderStories();
   renderUpcoming();
   renderMacro();
+  mountHomeLayout({ grid: $('#home-grid'), button: $('#layout-edit'), panel: $('#layout-panel') });
   fetch('data/personal.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
     .then(renderPersonal)
@@ -515,7 +565,7 @@ async function main() {
   renderCalendar();
   renderWatch();
   setupSearch();
-  ['#news-q', '#news-source', '#news-theme', '#news-multi'].forEach((s) => $(s).addEventListener('input', renderNews));
+  ['#news-q', '#news-source', '#news-lang', '#news-theme', '#news-multi'].forEach((s) => $(s).addEventListener('input', renderNews));
   const initial = location.hash.slice(1);
   if (document.getElementById(`view-${initial}`)) show(initial);
 }
