@@ -32,4 +32,4 @@ jobs:
           git add site/data
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
           git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ) 갱신"
-          git push
+          git pull --rebase origin main && git push
