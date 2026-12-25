@@ -113,7 +113,7 @@ function renderSentiment() {
       <text x="100" y="88" class="g-num">${s.score}</text>
       <text x="100" y="108" class="g-label">${h(s.label)}</text>
     </svg>
-    <div class="gauge-ends"><span>0 겁먹음</span><span>들뜸 100</span></div>
+    <div class="gauge-ends"><span>0 공포</span><span>탐욕 100</span></div>
     <ul class="parts">${s.parts.map((x) => `<li><span>${h(x.label)}</span><b>${x.score}</b></li>`).join('')}</ul>
     <p class="fine">공식은 저장소 README에 공개돼 있습니다.</p>`;
 }

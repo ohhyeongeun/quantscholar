@@ -513,7 +513,7 @@ export async function build({
   let keepUs = null;
   if (krKey && krDemo && prevMarket?.demo?.kr === false && Array.isArray(prevStocks)) {
     keepKr = prevStocks.filter((r) => r.m !== 'US');
-    market.kr = prevMarket.kr;
+    market.kr = A.relabelSentiment(prevMarket.kr);
     market.asOf.kr = prevMarket.asOf?.kr ?? null;
     market.demo.kr = false;
     market.sources[0] = { ...market.sources[0], demo: false, stale: true };

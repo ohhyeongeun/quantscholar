@@ -200,3 +200,12 @@ test('공공데이터포털이 안 될 때 지난번 실제 시세를 예시 데
     await rm(out, { recursive: true, force: true });
   }
 });
+
+test('심리 구간은 공포·탐욕으로 부르고, 지난번 자료의 옛 이름표도 맞춘다', () => {
+  assert.deepEqual([10, 30, 50, 74, 90].map(A.sentimentLabel), ['극단적 공포', '공포', '중립', '탐욕', '극단적 탐욕']);
+  const old = { sentiment: { score: 74, label: '들뜸' }, briefing: { headline: 'x', bullets: ['그대로', "시장 심리 점수는 74점, '들뜸' 구간입니다."] } };
+  const kr = A.relabelSentiment(old);
+  assert.equal(kr.sentiment.label, '탐욕');
+  assert.deepEqual(kr.briefing.bullets, ['그대로', "시장 심리 점수는 74점, '탐욕' 구간입니다."]);
+  assert.equal(A.relabelSentiment(undefined), undefined);
+});
