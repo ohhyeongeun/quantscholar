@@ -113,15 +113,23 @@ export function stdev(values) {
 }
 
 export const SENTIMENT_LABELS = [
-  { max: 20, label: '매우 겁먹음' },
-  { max: 40, label: '겁먹음' },
+  { max: 20, label: '극단적 공포' },
+  { max: 40, label: '공포' },
   { max: 60, label: '중립' },
-  { max: 80, label: '들뜸' },
-  { max: 100, label: '매우 들뜸' }
+  { max: 80, label: '탐욕' },
+  { max: 100, label: '극단적 탐욕' }
 ];
 
 export function sentimentLabel(score) {
   return SENTIMENT_LABELS.find((l) => score <= l.max).label;
+}
+
+/** 지난번에 받아 둔 시장 자료의 심리 이름표를 지금 쓰는 말로 맞춥니다. */
+export function relabelSentiment(kr) {
+  if (!kr?.sentiment) return kr;
+  const label = sentimentLabel(kr.sentiment.score);
+  const bullets = kr.briefing?.bullets?.map((b) => b.replace(/^(시장 심리 점수는 \d+점, ').*(' 구간입니다\.)$/, `$1${label}$2`));
+  return { ...kr, sentiment: { ...kr.sentiment, label }, briefing: bullets ? { ...kr.briefing, bullets } : kr.briefing };
 }
 
 /*
