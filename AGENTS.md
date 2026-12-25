@@ -28,12 +28,14 @@ npm test              # 시험 (node:test)
 npm run build:demo    # 예시 데이터로 site/data 만들기 (키 없이)
 npm run serve         # http://127.0.0.1:8080 에서 보기
 npm run personal      # 개인용 모드 (docs/personal-mode.md)
+node scripts/i18n-extract.mjs --missing   # 영어·중국어 사전에 아직 없는 화면 문구
 ```
 
 ## 구조
 
 - `src/build.mjs` 데이터 빌더, `src/providers/` 출처별 받아오기, `src/lib/` 가공
 - `site/js/app.js` 탭 연결, `site/js/*-view.js` 탭별 화면, `site/js/quant/` 계산 엔진(브라우저·Node 공용)
+- 화면 언어: `site/js/lang.js`(한국어·영어·중국어 간체, 고른 언어는 `qs-lang`에 기억), `site/js/i18n-dom.js`가 그린 뒤 글자를 옮깁니다. 사전은 `site/js/i18n/en.js`, `zh.js`이고 키는 한국어 원문입니다. 화면 문구를 새로 쓰면 두 사전에 같은 키로 넣습니다(`tests/i18n.test.mjs`가 맞는지 봅니다).
 - `site/js/palette.js` 명령창 탭 코드(MKT, KRX, ECO, WLD, RSK …). 새 탭을 만들면 여기와 `site/index.html`에 함께 넣습니다.
 
 ## 여러 에이전트가 함께 일할 때

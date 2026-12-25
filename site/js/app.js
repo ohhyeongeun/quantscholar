@@ -4,6 +4,8 @@ import { renderInquiry } from './inquiry-view.js';
 import { mountFred } from './fred-view.js';
 import { mountKrx } from './krx-view.js';
 import { koName, mountWorld } from './world-view.js';
+import { LANG, LANGS, LOCALE, setLang } from './lang.js';
+import { startI18n, t } from './i18n-dom.js';
 import { mountSources } from './sources-view.js';
 import { mountRisk } from './risk-view.js';
 import { mountPalette } from './palette.js';
@@ -269,7 +271,7 @@ function renderWatch() {
 function unitValue(v, unit) {
   if (v == null || !Number.isFinite(v)) return '—';
   if (unit === '$') return `$${v.toFixed(2)}`;
-  if (unit === '원') return `${v.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원`;
+  if (unit === '원') return `${v.toLocaleString(LOCALE, { maximumFractionDigits: 2 })}원`;
   return `${v.toFixed(2)}${unit}`;
 }
 
@@ -330,7 +332,7 @@ function renderMeta() {
       .map((s) => (s.url ? `<a href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer">${h(s.name)}</a>` : h(s.name)) + (s.demo ? ' (지금은 예시)' : ''))
       .join(' · ');
   $('#notices').innerHTML = (m.notices ?? [])
-    .map((n) => `${h(n.text)} 이 사이트를 쓰면 <a href="${safeHref(n.url)}" target="_blank" rel="noopener noreferrer">${h(n.terms)}</a>에 동의하는 것으로 봅니다.`)
+    .map((n) => `<span>${h(n.text)}</span> ${t('이 사이트를 쓰면 {0}에 동의하는 것으로 봅니다.', `<a href="${safeHref(n.url)}" target="_blank" rel="noopener noreferrer">${h(n.terms)}</a>`)}`)
     .concat(m.notices?.length ? ['이 사이트는 방문자 개인정보를 모으지 않습니다. 관심 종목은 내 브라우저에만 저장됩니다.'] : [])
     .join(' ');
 }
@@ -451,7 +453,16 @@ document.addEventListener('click', (e) => {
   }
 });
 
+function setupLang() {
+  const sel = document.getElementById('lang');
+  if (!sel) return;
+  sel.innerHTML = LANGS.map(([code, name]) => `<option value="${code}" ${code === LANG ? 'selected' : ''}>${name}</option>`).join('');
+  sel.addEventListener('change', () => setLang(sel.value));
+}
+
 async function main() {
+  setupLang();
+  await startI18n().catch(() => {});
   setupTabs();
   renderLab(document.getElementById('view-lab'));
   renderVerify(document.getElementById('view-verify'));

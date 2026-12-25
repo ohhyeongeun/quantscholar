@@ -1,5 +1,6 @@
 // 경제 지표 탭: Actions가 미리 받아 둔 FRED 분야별 목록(공개 저작권 지표만)과 차트.
 // 개인용 모드(npm run personal)에서 본인 FRED 키가 있으면 FRED 전체 검색 상자가 더 나옵니다.
+import { LOCALE } from './lang.js';
 import { escapeHtml as h, ymdLabel } from './format.js';
 import { fmtNum, mountChart } from './chart.js';
 import { forecastSeries, futureDates } from './quant/forecast.js';
@@ -134,7 +135,7 @@ export function mountFred(el) {
       out.innerHTML = '<p class="hint">찾는 중…</p>';
       try {
         const r = await getJson(`api/fred/search?q=${encodeURIComponent(q)}`);
-        out.innerHTML = `<p class="hint">${r.count.toLocaleString('ko-KR')}개 중 인기순 ${r.items.length}개</p><ul class="list">${r.items
+        out.innerHTML = `<p class="hint">${r.count.toLocaleString(LOCALE)}개 중 인기순 ${r.items.length}개</p><ul class="list">${r.items
           .map((s) => `<li><button class="link" data-fp="${h(s.id)}">${h(s.title)}</button> <small>${h(s.id)} · ${h(s.units ?? '')} · ${h(freqLabel(s.freq))} · ~${h(s.end ?? '')}</small>${s.copyrighted ? ' <em class="tag warn">개인 열람만</em>' : ''}</li>`)
           .join('')}</ul>`;
       } catch {

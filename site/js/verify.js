@@ -1,6 +1,7 @@
 // 검증실: 정보 분석에서 쓰는 사실 검증 절차를 투자 판단에 쓰도록 만든 화면.
 // 입력은 이 브라우저(localStorage)에만 저장됩니다.
 import { escapeHtml as h } from './format.js';
+import { t } from './i18n-dom.js';
 import {
   ACH_LABELS,
   BIAS_CHECKLIST,
@@ -15,7 +16,7 @@ import {
 const KEY = 'quantscholar-verify';
 const today = () => new Date().toISOString().slice(0, 10);
 
-const EXAMPLE = {
+const EXAMPLE = () => ({
   claim: {
     text: '(예시) A사가 내년 1분기에 대규모 자사주 매입을 발표한다',
     prior: 20,
@@ -28,21 +29,21 @@ const EXAMPLE = {
   ach: {
     hypotheses: ['실적 악화 우려', '외국인 대량 매도(수급)', '근거 없는 소문'],
     evidence: [
-      { text: '(예시) 증권사 두 곳이 실적 전망을 낮춤', credibility: 'H', relevance: 'H', ratings: ['CC', 'N', 'I'] },
-      { text: '(예시) 외국인 순매도가 평소의 3배', credibility: 'H', relevance: 'M', ratings: ['C', 'CC', 'N'] },
-      { text: '(예시) 회사가 소문을 공시로 부인', credibility: 'H', relevance: 'H', ratings: ['N', 'N', 'II'] },
-      { text: '(예시) 업종 전체가 함께 하락', credibility: 'M', relevance: 'M', ratings: ['C', 'C', 'I'] }
+      { text: t('(예시) 증권사 두 곳이 실적 전망을 낮춤'), credibility: 'H', relevance: 'H', ratings: ['CC', 'N', 'I'] },
+      { text: t('(예시) 외국인 순매도가 평소의 3배'), credibility: 'H', relevance: 'M', ratings: ['C', 'CC', 'N'] },
+      { text: t('(예시) 회사가 소문을 공시로 부인'), credibility: 'H', relevance: 'H', ratings: ['N', 'N', 'II'] },
+      { text: t('(예시) 업종 전체가 함께 하락'), credibility: 'M', relevance: 'M', ratings: ['C', 'C', 'I'] }
     ]
   },
   checks: {}
-};
+});
 
 let S;
 function load() {
   try {
-    S = JSON.parse(localStorage.getItem(KEY)) ?? structuredClone(EXAMPLE);
+    S = JSON.parse(localStorage.getItem(KEY)) ?? EXAMPLE();
   } catch {
-    S = structuredClone(EXAMPLE);
+    S = EXAMPLE();
   }
 }
 function save() {
@@ -222,7 +223,7 @@ export function renderVerify(root) {
         S.checks = {};
         break;
       case 'reset-all':
-        S = structuredClone(EXAMPLE);
+        S = EXAMPLE();
         break;
       default:
         return;

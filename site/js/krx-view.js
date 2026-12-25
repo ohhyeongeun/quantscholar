@@ -1,5 +1,6 @@
 // 한국거래소 탭: 공공데이터포털(금융위원회) 시세로 상장 주식 전 종목, 지수, ETF·ETN·ELW를 봅니다.
 // KRX 정보데이터시스템·KRX Open API 자료는 약관상 제3자 제공이 안 되어 쓰지 않습니다.
+import { LOCALE } from './lang.js';
 import { bigKr, dir, escapeHtml as h, pct, ymdLabel } from './format.js';
 import { fmtNum } from './chart.js';
 
@@ -101,7 +102,7 @@ export function mountKrx(el, getStocks) {
     const [key, desc] = st.sort[st.kind];
     const all = rowsOf(st.kind);
     const rows = sortRows(matchRows(all, st.q), key, desc);
-    $('#krx-count').textContent = all.length ? `${rows.length.toLocaleString('ko-KR')} / ${all.length.toLocaleString('ko-KR')}개` : '';
+    $('#krx-count').textContent = all.length ? `${rows.length.toLocaleString(LOCALE)} / ${all.length.toLocaleString(LOCALE)}개` : '';
     if (!all.length) {
       $('#krx-table').innerHTML = `<tbody><tr><td class="hint">${st.kind === 'stock' ? '종목 목록이 없습니다.' : '이 자료는 아직 받지 못했습니다. 다음 데이터 갱신 때 다시 시도합니다.'}</td></tr></tbody>`;
       $('#krx-more').hidden = true;
@@ -114,7 +115,7 @@ export function mountKrx(el, getStocks) {
       .map((r) => `<tr>${cols.map(([, f, , num]) => `<td class="${num ? 'num' : 'wrap'}">${f(r)}</td>`).join('')}</tr>`)
       .join('')}</tbody>`;
     $('#krx-more').hidden = rows.length <= st.shown;
-    $('#krx-more').textContent = `더 보기 (${(rows.length - st.shown).toLocaleString('ko-KR')}개 남음)`;
+    $('#krx-more').textContent = `더 보기 (${(rows.length - st.shown).toLocaleString(LOCALE)}개 남음)`;
   }
 
   el.addEventListener('click', (e) => {

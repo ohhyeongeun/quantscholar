@@ -1,8 +1,9 @@
 // 연구실: 퀀트 엔진(js/quant)을 바로 써 보는 계산기들. 입력값은 모두 브라우저 안에서만 계산합니다.
+import { LOCALE } from './lang.js';
 import * as Q from './quant/index.js';
 import { escapeHtml as h } from './format.js';
 
-const f = (v, d = 4) => (Number.isFinite(v) ? v.toLocaleString('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: Math.min(d, 2) }) : '—');
+const f = (v, d = 4) => (Number.isFinite(v) ? v.toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: Math.min(d, 2) }) : '—');
 const pc = (v, d = 2) => (Number.isFinite(v) ? `${(v * 100).toFixed(d)}%` : '—');
 
 function field(id, label, value, step = 'any', hint = '') {

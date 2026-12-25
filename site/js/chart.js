@@ -1,4 +1,5 @@
 // 의존성 없는 SVG 선 그래프. 날짜(YYYY-MM-DD) 또는 연도(숫자) 축을 모두 받습니다.
+import { LOCALE } from './lang.js';
 import { escapeHtml as h } from './format.js';
 
 export const PALETTE = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
@@ -15,13 +16,13 @@ function fmtX(x, yearly) {
   return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-const COMPACT = new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 2 });
+const COMPACT = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
 export function fmtNum(v, digits) {
   if (v == null || !Number.isFinite(v)) return '–';
   const a = Math.abs(v);
   if (a >= 1e5 && digits == null) return COMPACT.format(v);
   const d = digits ?? (a >= 1000 ? 0 : a >= 10 ? 1 : 2);
-  return v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  return v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
 // 보기 좋은 눈금 값을 고릅니다 (1, 2, 5 × 10^n).

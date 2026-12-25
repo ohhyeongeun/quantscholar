@@ -22,7 +22,10 @@
       <input id="q" type="search" placeholder="종목 이름이나 코드 찾기" autocomplete="off" aria-label="종목 찾기" aria-autocomplete="list" aria-controls="results" />
       <ul id="results" class="results" role="listbox" hidden></ul>
     </div>
-    <button id="open-palette" class="palette-btn" type="button" title="명령창 (Ctrl+K 또는 /)" aria-label="명령창 열기 (Ctrl+K)">명령창 <kbd>Ctrl K</kbd></button>
+    <div class="top-actions">
+      <select id="lang" class="lang" aria-label="언어 / Language / 语言" data-noi18n></select>
+      <button id="open-palette" class="palette-btn" type="button" title="명령창 (Ctrl+K 또는 /)" aria-label="명령창 열기 (Ctrl+K)">명령창 <kbd>Ctrl K</kbd></button>
+    </div>
   </header>
   <nav class="tabs" role="tablist" aria-label="화면 고르기">
     <button role="tab" data-view="home" aria-selected="true">시장 한눈에</button>

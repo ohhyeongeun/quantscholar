@@ -1,4 +1,5 @@
 // 화면과 테스트가 같이 쓰는 표시 도우미. 브라우저와 Node 모두에서 돌아갑니다.
+import { LANG, LOCALE } from './lang.js';
 
 export function pct(v) {
   if (v == null || !Number.isFinite(v)) return '—';
@@ -13,7 +14,7 @@ export function dir(v) {
 export function price(v, market) {
   if (v == null || !Number.isFinite(v)) return '—';
   if (market === 'US') return `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  return v.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+  return v.toLocaleString(LOCALE, { maximumFractionDigits: 2 });
 }
 
 // 큰 수를 한국식 단위로: 1.2조, 3,400억, 56만
@@ -21,6 +22,7 @@ export function bigKr(v) {
   if (v == null || !Number.isFinite(v)) return '—';
   const a = Math.abs(v);
   const sign = v < 0 ? '-' : '';
+  if (LANG !== 'ko') return new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
   if (a >= 1e12) return `${sign}${(a / 1e12).toFixed(a >= 1e14 ? 0 : 1)}조`;
   if (a >= 1e8) return `${sign}${Math.round(a / 1e8).toLocaleString('ko-KR')}억`;
   if (a >= 1e4) return `${sign}${Math.round(a / 1e4).toLocaleString('ko-KR')}만`;
@@ -48,6 +50,11 @@ export function ago(iso, now = Date.now()) {
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return '';
   const m = Math.round((now - t) / 60000);
+  if (LANG !== 'ko' && m < 1440) {
+    const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
+    return m < 1 ? rtf.format(0, 'second') : m < 60 ? rtf.format(-m, 'minute') : rtf.format(-Math.round(m / 60), 'hour');
+  }
+  if (LANG !== 'ko') return new Date(t).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' });
   if (m < 1) return '방금';
   if (m < 60) return `${m}분 전`;
   const h = Math.round(m / 60);

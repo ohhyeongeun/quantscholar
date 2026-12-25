@@ -427,10 +427,16 @@ th.num .th-sort { text-align: right; }
   .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-100) var(--space-150); padding: var(--space-100) var(--space-150); }
   .brand { min-width: 0; }
   .asof { flex-basis: 100%; font-size: var(--fs-xs); }
-  .palette-btn { grid-column: 2; grid-row: 1; align-self: start; }
+  .top-actions { grid-column: 2; grid-row: 1; align-self: start; }
   .search { grid-column: 1 / -1; grid-row: 2; }
   #strip { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-150); gap: var(--space-100); margin: 0 calc(-1 * var(--space-150)) var(--space-200); padding: 0 var(--space-150) var(--space-050); scrollbar-width: none; }
   #strip::-webkit-scrollbar { display: none; }
   #strip .tick { flex: 0 0 44%; scroll-snap-align: start; }
   .rk-row { grid-template-columns: minmax(0, 1fr) 5.5rem auto; }
 }
+
+/* 언어 고르기 (2026-12-25) */
+.top-actions { display: flex; align-items: center; gap: var(--space-100); }
+.lang { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: var(--radius-md); padding: var(--space-075) var(--space-100); font: inherit; font-size: var(--fs-sm); cursor: pointer; max-width: 9rem; }
+.lang:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+@media (max-width: 600px) { .lang { max-width: 6.5rem; } }

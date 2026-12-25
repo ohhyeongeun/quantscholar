@@ -1,4 +1,5 @@
 // 세계 탭: 세계은행 세계개발지표(WDI, CC BY 4.0)로 나라별 지표를 비교합니다. 키가 필요 없습니다.
+import { LOCALE } from './lang.js';
 import { dir, escapeHtml as h, pct, sparkPath, ymdLabel } from './format.js';
 import { fmtNum, mountChart } from './chart.js';
 
@@ -26,7 +27,21 @@ const REGION_KO = [
 const DEFAULT_PICK = ['KOR', 'USA', 'CHN', 'JPN', 'DEU'];
 const MAX_PICK = 6;
 
-export const koName = (c) => KO[c.id] ?? c.name;
+let ZH;
+// 나라 이름: 한국어는 위 표, 영어는 세계은행 이름, 중국어는 브라우저의 지역 이름(없으면 사전이 옮김)
+export const koName = (c) => {
+  if (LOCALE === 'en-US') return c.name;
+  if (LOCALE === 'zh-CN' && c.iso2 && /^[A-Z]{2}$/.test(c.iso2)) {
+    try {
+      ZH ??= new Intl.DisplayNames(['zh-CN'], { type: 'region' });
+      const n = ZH.of(c.iso2);
+      if (n && n !== c.iso2) return n;
+    } catch {
+      /* 지역 이름을 모르는 브라우저 */
+    }
+  }
+  return KO[c.id] ?? c.name;
+};
 export const regionKo = (r) => REGION_KO.find(([en]) => String(r ?? '').startsWith(en))?.[1] ?? r ?? '';
 
 export function rankCountries(countries, latest, ind, { region = '', q = '' } = {}) {
@@ -43,7 +58,7 @@ function tick(e) {
   const path = sparkPath(e.spark, 100, 30);
   return `<div class="tick" title="${h(e.name)} · 기초지수 ${h(e.base)}">
     <div class="tick-name">${h(e.slot)} · ${h(e.name)}</div>
-    <div class="tick-price">${e.close == null ? '—' : e.close.toLocaleString('ko-KR')}<small> 원</small></div>
+    <div class="tick-price">${e.close == null ? '—' : e.close.toLocaleString(LOCALE)}<small> 원</small></div>
     <div class="chg ${d}">${pct(e.changePct)}</div>
     ${path ? `<svg class="spark ${d}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" /></svg>` : ''}
   </div>`;
