@@ -2,6 +2,7 @@
 import { escapeHtml as h, ymdLabel } from './format.js';
 import { REPRO, runRepro } from './repro.js';
 import { mountFrontier } from './frontier-view.js';
+import { mountMarkovAsset } from './markov-view.js';
 
 const PAGE = 20;
 const SRC = 'https://github.com/ohhyeongeun/quantscholar/blob/main/site/js/quant/';
@@ -28,12 +29,13 @@ export function reproHtml() {
 export function mountPapers(el) {
   const st = { data: null, tab: 'new', q: '', cat: '', shown: PAGE, loaded: false };
   el.innerHTML = `<div class="view-head"><h1>논문</h1><p class="hint">계량금융 분야의 새 논문을 모으고, 그 안의 모형을 이 사이트의 자료로 직접 계산합니다. 고전 논문의 핵심도 계산 엔진으로 확인합니다.</p></div>
-    <div class="toolbar"><div class="seg"><button type="button" data-ptab="new" class="on" aria-pressed="true">새 논문</button><button type="button" data-ptab="models" aria-pressed="false">최신 논문 모형</button><button type="button" data-ptab="repro" aria-pressed="false">고전 재현</button></div>
+    <div class="toolbar"><div class="seg"><button type="button" data-ptab="new" class="on" aria-pressed="true">새 논문</button><button type="button" data-ptab="models" aria-pressed="false">최신 논문 모형</button><button type="button" data-ptab="repro" aria-pressed="false">고전 재현</button><button type="button" data-ptab="markov" aria-pressed="false">연구 모형 재현</button></div>
       <input id="pp-q" type="search" placeholder="제목·초록·저자 찾기" aria-label="논문 찾기" /><select id="pp-cat" aria-label="분야"></select><span class="hint" id="pp-count"></span></div>
-    <div id="pp-body"></div><div id="pp-models" hidden></div>`;
+    <div id="pp-body"></div><div id="pp-models" hidden></div><div id="pp-markov" hidden></div>`;
   const $ = (s) => el.querySelector(s);
   const showModels = mountFrontier($('#pp-models'));
   let modelsReady = false;
+  const showMarkov = mountMarkovAsset($('#pp-markov'));
 
   function render() {
     el.querySelectorAll('[data-ptab]').forEach((b) => {
@@ -42,8 +44,13 @@ export function mountPapers(el) {
     });
     const isNew = st.tab === 'new';
     for (const s of ['#pp-q', '#pp-cat', '#pp-count']) $(s).hidden = !isNew;
-    $('#pp-body').hidden = st.tab === 'models';
+    $('#pp-body').hidden = st.tab === 'models' || st.tab === 'markov';
+    $('#pp-markov').hidden = st.tab !== 'markov';
     $('#pp-models').hidden = st.tab !== 'models';
+    if (st.tab === 'markov') {
+      showMarkov();
+      return;
+    }
     if (st.tab === 'models') {
       if (!modelsReady) showModels();
       modelsReady = true;

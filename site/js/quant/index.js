@@ -21,3 +21,5 @@ export * from './pricers.js';
 export * from './frontier-options.js';
 export * from './frontier-portfolio.js';
 export const VERSION = '0.4.0';
+
+export * from './markov-asset.js';

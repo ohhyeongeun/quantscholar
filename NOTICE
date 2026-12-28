@@ -43,3 +43,8 @@ https://creativecommons.org/licenses/by/4.0/
 글꼴 Pretendard 1.3.9 (site/fonts/pretendard/), Copyright (c) 2021, Kil Hyung-jin, SIL Open Font License 1.1. 라이선스 전문은 site/fonts/pretendard/OFL.txt.
 
 REST API의 칸 이름(symbol, last_price, change_percent 등)은 OpenBB 표준 모델을, widgets.json·apps.json은 OpenBB Workspace의 공개 형식(https://github.com/OpenBB-finance/backends-for-openbb)을 따랐습니다. 형식만 따르고 코드는 가져오지 않았습니다. OpenBB와 Fincept는 각 소유자의 상표이며 이 프로젝트와 관계가 없습니다.
+
+유한상태 자산가격 모형(site/js/quant/markov-asset.js, site/js/markov-view.js):
+Thomas J. Sargent 및 John Stachurski, QuantEcon, “Asset Pricing: Finite State Models” (§142),
+https://python.quantecon.org/markov_asset.html (원문 CC BY-SA 4.0, 2026-12-27 확인).
+수식·수치 설정·연습 기준값을 참고하여 독립 구현했으며 원문의 코드, 그림 파일, 설명 문구를 복제하지 않았습니다.
