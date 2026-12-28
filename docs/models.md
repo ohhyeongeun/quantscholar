@@ -232,3 +232,15 @@
 - 콜옵션: 반복 계산 w = max(Bw, p−K), 유한 만기는 0부터 기간 수만큼 반복합니다. 할인 행렬의 안정성은 양의 벡터 z=(I−A)⁻¹1, Az<z로 검사합니다.
 - 강의와 동일한 수치 설정으로 6개 그림(시계열 4패널 포함 총 9개 패널)을 브라우저에서 그립니다. 첫 시계열 그림은 원문이 난수 시드를 명시하지 않으므로 시드 42의 별도 경로이며 동일한 통계 모형의 재현이지 동일 경로는 아닙니다.
 - 연습 142.2의 가격/배당 비율과 영구채 공개 수치 허용오차 1e−7, 원문 옵션 반복 종료 오차를 감안한 허용오차 2e−6. 수익률 예측이나 시장 자료의 추정이 아닌 가상의 모형입니다.
+
+### Deflated Sharpe Ratio (DSR)
+
+[Bailey & López de Prado (2014), The Journal of Portfolio Management 40(5)](https://doi.org/10.3905/jpm.2014.40.5.094), [author manuscript, pp. 8–10](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf).
+[OpenAlex W3124863268](https://openalex.org/W3124863268): 531 citations observed 2026-12-28; citation count is a discovery signal, not proof of empirical validity.
+Independent implementation of Eq. (2), no source code, figures, or dataset copied. Menu: Papers → Overfitting check.
+Let A be observations/year, s = annual Sharpe / sqrt(A), v = annual cross-trial Sharpe variance / A,
+N the (effective) independent trial count, T the selected return count, g skewness, k Pearson kurtosis.
+SR0 = sqrt(v) [(1−EulerGamma) Φ⁻¹(1−1/N) + EulerGamma Φ⁻¹(1−1/(e N))].
+For N=1 use SR0=0. DSR = Φ((s−SR0) sqrt(T−1) / sqrt(1−g s + (k−1)s²/4)).
+The paper example (2.5, 0.5, A=250, T=1250, g=-3, k=10, N=100) gives nonannual hurdle 0.11317209 and DSR 0.9003963. N=46 gives 0.9505018; normal moments and N=88 give 0.9504906.
+Enter independent/effective trial count separately from raw configuration count. If trial information is unavailable, outputs are conditional sensitivity only. Neither a probability of future profit nor a substitute for chronological holdout, realistic costs, or accounting for serial dependence. The Python OpenQuant AI repository has a separate approximate DSR; this panel uses the paper's quantile formula and explicit cross-trial variance.
